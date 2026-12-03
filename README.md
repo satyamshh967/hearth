@@ -5,7 +5,16 @@
 [![Hearth CI](https://github.com/satyamshh967/hearth/actions/workflows/ci.yml/badge.svg)](https://github.com/satyamshh967/hearth/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25_Offline_Zero_Telemetry-emerald.svg)](docs/privacy.md)
-[![Status](https://img.shields.io/badge/Status-Production_Ready-green.svg)](docs/benchmarks.md)
+[![Status](https://img.shields.io/badge/Status-Beta-yellow.svg)](docs/benchmarks.md)
+
+---
+
+## TL;DR
+
+- **What it is:** A private captioning and speech-translation app that runs entirely on your own machine: no cloud, no telemetry.
+- **What I built:** Streaming speech-to-text on local Whisper models, clause-level offline translation trailing speech by about 140 ms, speaker diarization, vocabulary profiles, and a network egress guard with automated tests.
+- **Stack:** Python, FastAPI, Whisper (CTranslate2), React
+- **Where to look first:** the Quickstart below, then the feature tables.
 
 ---
 
@@ -46,6 +55,8 @@ Every single feature listed below is fully implemented, verified with automated 
 - **Translation trailing latency**: **~140 ms** [Target: $\le$ 400 ms]
 - **Frontend render latency**: **~8 ms** with zero layout jumps [Target: $\le$ 16 ms]
 - **Offline memory footprint**: ~280 MB RAM for ASR base model
+
+> **Honest status:** median latencies and the ~140 ms translation lag meet their targets, but the p95 first-word (about 845 ms) and p95 stable-word (about 3.1 s) latencies are still above target. Work in progress.
 
 ---
 
