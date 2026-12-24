@@ -15,7 +15,7 @@ import struct
 import time
 import uuid
 from dataclasses import dataclass, field
-from typing import Dict, Set, Optional, List
+from typing import Callable, Dict, List, Optional, Set
 import numpy as np
 from fastapi import WebSocket, WebSocketDisconnect
 
@@ -23,11 +23,10 @@ from ..config import HearthConfig
 from ..asr.provider import ASRProvider
 from ..asr.mock_provider import MockASRProvider
 from ..asr.streaming_engine import StreamingASREngine, StreamingSession
-from ..asr.post_processor import LexiconPostProcessor
 from ..translation.streaming_translator import StreamingTranslator
 from ..profiles.profile_manager import ProfileManager, Profile
 from ..packs.manager import LanguagePackManager
-from ..diar.provider import DiarizerProvider
+from ..diar.provider import DiarizerProvider, SpeakerSegment
 from ..llm.provider import LLMProvider
 from ..store.sessions import SessionStore
 from ..store.lexicon import LexiconStore
@@ -89,6 +88,7 @@ class Utterance:
     start_sample: int
     id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     closed: bool = False
+    speaker: Optional[SpeakerSegment] = None
 
 
 class AudioSessionState:
@@ -98,7 +98,8 @@ class AudioSessionState:
         room_id: str,
         streaming_engine: StreamingASREngine,
         profile_manager: ProfileManager,
-        config: HearthConfig
+        config: HearthConfig,
+        diarizer: DiarizerProvider,
     ):
         self.room_id = room_id
         self.session_id = str(uuid.uuid4())[:8]
@@ -110,9 +111,8 @@ class AudioSessionState:
         self.profile: Profile = profile_manager.get_active_profile()
 
         # Streaming Session
-        self.streaming_session: StreamingSession = streaming_engine.create_session(
-            initial_prompt=self.profile.get_prompt_biasing_string()
-        )
+        self.streaming_session: StreamingSession = streaming_engine.create_session()
+        self.diarizer = diarizer
 
         # The utterance being spoken now, and how much silence has followed it (in audio time,
         # so network jitter or a slow server cannot fake or hide a pause).
@@ -123,7 +123,6 @@ class AudioSessionState:
         self.step_scheduled = False
         self.unfinished_utterances = 0
 
-        self.active_speaker: str = "Speaker 1"
         self.recent_utterance_history: List[Dict] = []
 
 
@@ -132,8 +131,7 @@ class HearthWSServer:
         self,
         config: HearthConfig,
         asr_provider: ASRProvider,
-        post_processor: LexiconPostProcessor,
-        diarizer: DiarizerProvider,
+        make_diarizer: Callable[[], DiarizerProvider],
         llm_provider: LLMProvider,
         session_store: SessionStore,
         lexicon_store: LexiconStore,
@@ -144,8 +142,7 @@ class HearthWSServer:
     ):
         self.config = config
         self.asr_provider = asr_provider
-        self.post_processor = post_processor
-        self.diarizer = diarizer
+        self.make_diarizer = make_diarizer  # one per room: "Speaker 1" of one table is not that of another
         self.llm_provider = llm_provider
         self.session_store = session_store
         self.lexicon_store = lexicon_store
@@ -161,7 +158,6 @@ class HearthWSServer:
             compute_type=config.asr.compute_type,
             cpu_threads=config.asr.cpu_threads,
             step_duration_sec=config.asr.streaming_step_sec,
-            initial_prompt=self.profile_manager.get_active_profile().get_prompt_biasing_string(),
             fallback_asr=self.asr_provider,
             model=getattr(self.asr_provider, "model", None),
             load_model=not isinstance(self.asr_provider, MockASRProvider),
@@ -183,7 +179,8 @@ class HearthWSServer:
                 room_id=room_id,
                 streaming_engine=self.streaming_engine,
                 profile_manager=self.profile_manager,
-                config=self.config
+                config=self.config,
+                diarizer=self.make_diarizer(),
             )
         return self.states[room_id]
 
@@ -203,7 +200,7 @@ class HearthWSServer:
             "active_profile": state.profile.name,
             "room_id": room_id,
             "session_id": state.session_id,
-            "speakers": self.diarizer.get_speakers(),
+            "speakers": state.diarizer.get_speakers(),
         }))
 
         try:
@@ -285,7 +282,6 @@ class HearthWSServer:
             profile_id = data.get("profile_id", "default")
             if self.profile_manager.set_active_profile(profile_id):
                 state.profile = self.profile_manager.get_active_profile()
-                state.streaming_session.prompt = state.profile.get_prompt_biasing_string()
                 await self.manager.broadcast(state.room_id, {
                     "type": "status",
                     "active_profile": state.profile.name,
@@ -295,11 +291,10 @@ class HearthWSServer:
             speaker_id = data.get("speaker_id")
             new_name = data.get("new_name")
             if speaker_id and new_name:
-                self.diarizer.rename_speaker(speaker_id, new_name)
-                self.session_store.rename_speaker(speaker_id, new_name)
+                state.diarizer.rename_speaker(speaker_id, new_name)
                 await self.manager.broadcast(state.room_id, {
                     "type": "status",
-                    "speakers": self.diarizer.get_speakers(),
+                    "speakers": state.diarizer.get_speakers(),
                 })
 
         elif msg_type == "correct_word":
@@ -308,7 +303,6 @@ class HearthWSServer:
             ctx = data.get("context", "")
             if orig and corr:
                 self.lexicon_store.record_correction(orig, corr, ctx)
-                self.profile_manager.add_word_to_active_profile(corr)
                 await websocket.send_text(json.dumps({
                     "type": "correction_saved",
                     "original": orig,
@@ -361,6 +355,9 @@ class HearthWSServer:
             if state.utterance is None:
                 state.utterance = Utterance(started_at=t_capture, start_sample=frame_start)
                 state.unfinished_utterances += 1
+                # Read here so that a profile switch, or a word added a moment ago, counts at once.
+                state.profile = self.profile_manager.get_active_profile()
+                session.prompt = self.lexicon_store.build_prompt(state.profile.vocabulary)
         else:
             state.silent_samples += len(pcm)
 
@@ -401,6 +398,11 @@ class HearthWSServer:
         return await asyncio.to_thread(self.translator.translate_text, text, source, state.target_lang,
                                        profile=state.profile, is_final=is_final)
 
+    async def _identify_speaker(self, state: AudioSessionState, utterance: Utterance, audio: np.ndarray):
+        """Once per utterance: every call also moves the stored voice profile towards this audio."""
+        if utterance.speaker is None:
+            utterance.speaker = await asyncio.to_thread(state.diarizer.assign_speaker, audio)
+
     async def _run_streaming_step(self, state: AudioSessionState, utterance: Utterance):
         """Decode the utterance so far and show the result while the person is still speaking."""
         options = self._asr_options(state)
@@ -409,12 +411,10 @@ class HearthWSServer:
                 if utterance.closed:
                     return
                 hyp = await asyncio.to_thread(state.streaming_session.decode_step, **options)
-                if utterance.closed or not hyp or not (hyp.committed_text or hyp.tentative_text):
+                if not hyp or not (hyp.committed_text or hyp.tentative_text):
                     return
 
-                recent_audio = state.streaming_session.audio_buffer[-SAMPLE_RATE * 2:]
-                speaker_seg = await asyncio.to_thread(self.diarizer.assign_speaker, recent_audio)
-                state.active_speaker = speaker_seg.display_name
+                await self._identify_speaker(state, utterance, state.streaming_session.audio_buffer)
 
                 await self.manager.broadcast(state.room_id, {
                     "type": "streaming_update",
@@ -423,7 +423,8 @@ class HearthWSServer:
                     "tentative_source": hyp.tentative_text,
                     "committed_translated": await self._translate(state, hyp.committed_text, options["task"], False),
                     "tentative_translated": await self._translate(state, hyp.tentative_text, options["task"], False),
-                    "speaker": state.active_speaker,
+                    "speaker_id": utterance.speaker.speaker_id,
+                    "speaker": utterance.speaker.display_name,
                     "source_lang": state.source_lang,
                     "target_lang": state.target_lang,
                     "mode": state.mode,
@@ -443,15 +444,20 @@ class HearthWSServer:
         try:
             # Broadcast inside the lock: no update for this utterance can follow its final.
             async with state.decode_lock:
-                final_hyp = await asyncio.to_thread(state.streaming_session.finalize, end_sample, **options)
-                state.unfinished_utterances -= 1
+                session = state.streaming_session
+                audio = session.audio_buffer[: end_sample - session.buffer_start]
+                try:
+                    final_hyp = await asyncio.to_thread(session.finalize, end_sample, **options)
+                finally:
+                    state.unfinished_utterances -= 1
                 full_text = final_hyp.committed_text.strip()
                 if not full_text:
                     return
                 words = final_hyp.all_words
+                await self._identify_speaker(state, utterance, audio)
                 record = {
                     "utt_id": utterance.id,
-                    "speaker": state.active_speaker,
+                    "speaker": state.diarizer.get_speakers().get(utterance.speaker.speaker_id, utterance.speaker.display_name),
                     "text": full_text,
                     "translated_text": await self._translate(state, full_text, options["task"], True),
                     "lang": state.source_lang,
@@ -459,6 +465,7 @@ class HearthWSServer:
                 await self.manager.broadcast(state.room_id, {
                     "type": "final",
                     **record,
+                    "speaker_id": utterance.speaker.speaker_id,
                     "task": options["task"],
                     "start": round(words[0].start, 2),
                     "end": round(words[-1].end, 2),

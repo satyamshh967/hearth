@@ -159,13 +159,3 @@ class ProfileManager:
             }
             for p in self.profiles.values()
         ]
-
-    def add_word_to_active_profile(self, word: str) -> bool:
-        prof = self.get_active_profile()
-        if word and word not in prof.vocabulary:
-            prof.vocabulary.append(word)
-            pfile = self.profiles_dir / f"{prof.id}.yaml"
-            with open(pfile, "w", encoding="utf-8") as f:
-                yaml.dump(prof.model_dump(), f, sort_keys=False)
-            return True
-        return False

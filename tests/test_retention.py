@@ -45,8 +45,8 @@ def test_delete_everything_leaves_no_trace_in_the_database_file():
     main.session_store.append_utterance("s", "u", "Speaker 1", secret)
     main.session_store.rename_speaker("Speaker 1", secret + "-name")
     main.lexicon_store.record_correction("x", secret + "-word", secret + "-context")
-    main.diarizer.name_map["Speaker 1"] = secret
     state = main.ws_server.get_or_create_state("R")
+    state.diarizer.name_map["Speaker 1"] = secret
     state.recent_utterance_history.append({"speaker": "a", "text": secret})
     defaults = {"Hello", "Water"}
 
@@ -56,7 +56,7 @@ def test_delete_everything_leaves_no_trace_in_the_database_file():
     with open(main.session_store.db_path, "rb") as f:
         assert secret.encode() not in f.read()
     assert state.recent_utterance_history == []
-    assert secret not in str(main.diarizer.get_speakers())
+    assert secret not in str(state.diarizer.get_speakers())
     assert defaults <= {i["word"] for i in main.lexicon_store.get_all()}, "built-in words stay"
     del main.ws_server.states["R"]
 

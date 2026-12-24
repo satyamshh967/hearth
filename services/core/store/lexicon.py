@@ -63,6 +63,9 @@ DEFAULT_LEXICON = [
 ]
 
 
+MAX_PROMPT_WORDS = 40
+
+
 class LexiconStore:
     def __init__(self, db_path: Optional[str] = None):
         if db_path is None:
@@ -174,11 +177,14 @@ class LexiconStore:
             cursor = conn.execute("SELECT id, original, corrected, context, timestamp FROM corrections ORDER BY timestamp DESC")
             return [dict(row) for row in cursor.fetchall()]
 
-    def get_prompt_biasing_string(self) -> str:
-        """Returns comma-separated top words for Whisper initial_prompt biasing."""
-        items = self.get_all()
-        words = [item["word"] for item in items]
-        return ", ".join(words[:45])
+    def build_prompt(self, profile_words: List[str]) -> str:
+        """Words to prime Whisper with: the profile's, then the newest ones the user added.
+        Whisper keeps only the end of a long prompt, so the user's own words go last."""
+        with self._get_conn() as conn:
+            rows = conn.execute("SELECT word FROM lexicon ORDER BY id DESC").fetchall()
+        built_in = {item["word"] for item in DEFAULT_LEXICON} | set(profile_words)
+        added = [r["word"] for r in rows if r["word"] not in built_in][:MAX_PROMPT_WORDS]
+        return ", ".join([*profile_words, *reversed(added)])
 
     def find_best_match(self, candidate: str, threshold: float = 80.0) -> Optional[Tuple[str, float]]:
         """Fuzzy match candidate against all words in lexicon."""

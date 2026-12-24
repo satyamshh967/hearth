@@ -222,3 +222,14 @@ def test_language_pack_manager(tmp_path):
     langs = lpm.get_installed_languages()
     assert "en" in langs
 
+
+
+def test_prompt_is_bounded_and_ends_with_the_newest_words(tmp_path):
+    """Whisper keeps only the end of a long prompt, so what matters most goes last."""
+    store = LexiconStore(str(tmp_path / "l.db"))
+    assert store.build_prompt(["Hello"]) == "Hello"
+    for i in range(200):
+        store.add_or_update(f"word{i}")
+    words = store.build_prompt(["Hello"]).split(", ")
+    assert words[0] == "Hello" and words[-1] == "word199"
+    assert len(words) == 41

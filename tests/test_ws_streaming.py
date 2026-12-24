@@ -9,7 +9,6 @@ import pytest
 from services.core.api import ws as ws_module
 from services.core.api.ws import HearthWSServer
 from services.core.asr.mock_provider import MockASRProvider
-from services.core.asr.post_processor import LexiconPostProcessor
 from services.core.asr.streaming_engine import StreamingASREngine
 from services.core.config import DiarizationConfig, HearthConfig
 from services.core.diar.lightweight_centroid import LightweightCentroidDiarizer
@@ -51,8 +50,8 @@ class FakeSocket:
 def server(tmp_path):
     store = str(tmp_path / "t.db")
     return HearthWSServer(
-        config=HearthConfig(), asr_provider=MockASRProvider(), post_processor=LexiconPostProcessor(LexiconStore(store)),
-        diarizer=LightweightCentroidDiarizer(DiarizationConfig()), llm_provider=RuleBasedLLMFallback(),
+        config=HearthConfig(), asr_provider=MockASRProvider(),
+        make_diarizer=lambda: LightweightCentroidDiarizer(DiarizationConfig()), llm_provider=RuleBasedLLMFallback(),
         session_store=SessionStore(store), lexicon_store=LexiconStore(store),
         streaming_engine=StreamingASREngine(model=FakeWhisper(delay=0.02), step_duration_sec=0.02),
     )
@@ -196,3 +195,82 @@ async def test_a_client_leaving_during_a_broadcast_does_not_break_the_others(ser
     await m.broadcast("R", {"type": "x"})
     await m.broadcast("R", {"type": "y"})
     assert [s["type"] for s in stays.sent] == ["x", "y"]
+
+
+@pytest.mark.asyncio
+async def test_words_the_user_adds_reach_the_model(server):
+    """H7: they were only stored, never used, while a 'fuzzy correction' step made accuracy worse."""
+    audio = np.concatenate([speech([1, 2, 3]), silence(0.6)])
+    sock, task = await converse(server, audio, finals=1)
+    assert "Khichdi" not in server.streaming_engine.model.prompts[-1]
+
+    server.lexicon_store.add_or_update("Khichdi")
+    sock.inbox.put_nowait({"type": "websocket.receive",
+                           "text": json.dumps({"type": "correct_word", "original": "matt", "corrected": "Metformin"})})
+    sock.feed(audio)
+    await until(lambda: len(sock.of("final")) == 2)
+    assert server.streaming_engine.model.prompts[-1].endswith("Khichdi, Metformin")
+
+    server.lexicon_store.reset()
+    sock.feed(audio)
+    await until(lambda: len(sock.of("final")) == 3)
+    assert "Khichdi" not in server.streaming_engine.model.prompts[-1]
+    task.cancel()
+
+
+@pytest.mark.asyncio
+async def test_corrections_do_not_rewrite_the_profile_files(server):
+    """M7: they are tracked by git."""
+    before = {p.name: p.read_bytes() for p in server.profile_manager.profiles_dir.glob("*.yaml")}
+    await server._process_json_message(FakeSocket(), server.get_or_create_state("R"),
+                                       json.dumps({"type": "correct_word", "original": "a", "corrected": "Zanzibar"}))
+    after = {p.name: p.read_bytes() for p in server.profile_manager.profiles_dir.glob("*.yaml")}
+    changed = [n for n in before if after[n] != before[n]]
+    for n in changed:
+        (server.profile_manager.profiles_dir / n).write_bytes(before[n])
+    assert changed == []
+
+
+@pytest.mark.asyncio
+async def test_a_failed_decode_does_not_leak_audio_for_the_rest_of_the_session(server, monkeypatch):
+    model, real = server.streaming_engine.model, server.streaming_engine.model.transcribe
+    monkeypatch.setattr(model, "transcribe", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("decode failed")))
+    sock = FakeSocket()
+    task = asyncio.create_task(server.handle_websocket(sock, "R"))
+    sock.feed(np.concatenate([speech([1, 2, 3]), silence(0.6)]))
+    await until(lambda: sock.inbox.empty() and not server._tasks)
+    monkeypatch.setattr(model, "transcribe", real)
+    sock.feed(silence(60))
+    await until(lambda: sock.inbox.empty())
+    await asyncio.sleep(0.1)
+    assert len(server.states["R"].streaming_session.audio_buffer) <= SR
+    sock.feed(np.concatenate([speech([4, 5]), silence(0.6)]))
+    await until(lambda: sock.of("final"))
+    assert sock.of("final")[0]["text"] == text([4, 5])
+    task.cancel()
+
+
+@pytest.mark.asyncio
+async def test_words_heard_just_before_the_end_are_shown_while_the_final_is_prepared(server):
+    server.streaming_engine.model.delay = 0.4
+    audio = np.concatenate([speech(range(4)), silence(0.6)])  # the first decode is still running when speech ends
+    sock, task = await converse(server, audio, finals=1, speed=4)
+    assert [m["type"] for m in sock.sent if m["type"] in ("streaming_update", "final")] == ["streaming_update", "final"]
+    task.cancel()
+
+
+@pytest.mark.asyncio
+async def test_each_room_has_its_own_speakers_and_each_utterance_is_judged_once(server):
+    """M9: one shared diarizer mixed up rooms, and re-judging every step dragged voices together."""
+    audio = np.concatenate([speech(range(10)), silence(0.6)])
+    first, task = await converse(server, audio, finals=1, speed=8)
+    final = first.of("final")[0]
+    assert (final["speaker_id"], final["speaker"]) == ("Speaker 1", "Speaker 1")
+    assert {m["speaker"] for m in first.of("streaming_update")} == {"Speaker 1"}
+    assert server.states["R"].diarizer.counts == {"Speaker 1": 1}
+
+    await server._process_json_message(first, server.states["R"],
+                                       json.dumps({"type": "rename_speaker", "speaker_id": "Speaker 1", "new_name": "Ann"}))
+    assert server.states["R"].diarizer.get_speakers() == {"Speaker 1": "Ann"}
+    assert server.get_or_create_state("other room").diarizer.get_speakers() == {}
+    task.cancel()

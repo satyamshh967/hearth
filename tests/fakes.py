@@ -39,9 +39,11 @@ class FakeWhisper:
         self.longest_audio = 0.0
         self.calls = 0
         self.languages_asked = []
+        self.prompts = []
 
-    def transcribe(self, audio, language=None, **_):
+    def transcribe(self, audio, language=None, initial_prompt=None, **_):
         self.calls += 1
+        self.prompts.append(initial_prompt or "")
         self.languages_asked.append(language)
         self.longest_audio = max(self.longest_audio, len(audio) / SR)
         time.sleep(self.delay)

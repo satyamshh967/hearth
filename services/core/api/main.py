@@ -14,7 +14,6 @@ from .. import offline
 from ..config import load_config, HearthConfig
 from ..store.lexicon import LexiconStore
 from ..store.sessions import SessionStore
-from ..asr.post_processor import LexiconPostProcessor
 from ..asr.faster_whisper_provider import FasterWhisperProvider
 from ..asr.mock_provider import MockASRProvider
 from ..diar.lightweight_centroid import LightweightCentroidDiarizer
@@ -88,8 +87,6 @@ translator = StreamingTranslator()
 lexicon_store = LexiconStore()
 session_store = SessionStore()
 
-# Initialize Post Processor
-post_processor = LexiconPostProcessor(lexicon_store)
 
 def build_asr_provider(cfg: HearthConfig, use_mock: bool):
     """The mock emits a fixed sentence, so it is only ever used on explicit request.
@@ -106,9 +103,6 @@ if offline.STRICT:
     offline.install()
 asr_provider = build_asr_provider(config, use_mock_asr)
 
-# Initialize Diarizer
-diarizer = LightweightCentroidDiarizer(config.diarization)
-
 # Initialize LLM Provider
 if config.llm.provider == "openai_local":
     llm_provider = OpenAILocalLLMProvider(config.llm)
@@ -124,8 +118,7 @@ offline.install(allowed_hosts=llm_hosts)
 ws_server = HearthWSServer(
     config=config,
     asr_provider=asr_provider,
-    post_processor=post_processor,
-    diarizer=diarizer,
+    make_diarizer=lambda: LightweightCentroidDiarizer(config.diarization),
     llm_provider=llm_provider,
     session_store=session_store,
     lexicon_store=lexicon_store,
@@ -145,11 +138,6 @@ class CorrectionRequest(BaseModel):
     original: str
     corrected: str
     context: Optional[str] = None
-
-
-class SpeakerRenameRequest(BaseModel):
-    speaker_id: str
-    new_name: str
 
 
 class PlainLanguageRequest(BaseModel):
@@ -267,7 +255,7 @@ def get_config():
 def get_lexicon():
     return {
         "items": lexicon_store.get_all(),
-        "prompt_biasing_string": lexicon_store.get_prompt_biasing_string()
+        "prompt_biasing_string": lexicon_store.build_prompt(profile_manager.get_active_profile().vocabulary)
     }
 
 
@@ -349,18 +337,6 @@ def export_ics(session_id: str):
     return Response(content=ics, media_type="text/calendar", headers={"Content-Disposition": f"attachment; filename=hearth_{session_id}.ics"})
 
 
-@app.post("/api/speakers/rename")
-def rename_speaker(req: SpeakerRenameRequest):
-    diarizer.rename_speaker(req.speaker_id, req.new_name)
-    session_store.rename_speaker(req.speaker_id, req.new_name)
-    return {"success": True, "speakers": diarizer.get_speakers()}
-
-
-@app.get("/api/speakers")
-def get_speakers():
-    return diarizer.get_speakers()
-
-
 @app.post("/api/plain_language")
 async def simplify_plain_language(req: PlainLanguageRequest):
     res = await llm_provider.simplify_plain_language(req.text)
@@ -371,8 +347,8 @@ async def simplify_plain_language(req: PlainLanguageRequest):
 def delete_all_data():
     session_store.delete_everything()
     lexicon_store.reset()
-    diarizer.reset()
     for state in ws_server.states.values():
+        state.diarizer.reset()
         state.recent_utterance_history.clear()
     return {"success": True, "message": "All transcripts, memories, speaker names, corrections and added words were deleted."}
 

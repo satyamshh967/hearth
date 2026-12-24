@@ -102,7 +102,7 @@ PERSONAL_WORDS = ["Dadaji", "Metformin", "Priya", "Dal makhani", "Rohan", "Roti"
 
 
 def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig, runs: int = 1):
-    """Offline WER of four arms that differ in exactly one thing each, scored on normalised text."""
+    """Offline WER of arms that differ in exactly one thing each, scored on normalised text."""
     metadata = json.loads((recordings_dir / "metadata.json").read_text(encoding="utf-8"))
     asr = FasterWhisperProvider(config.asr)
     # A throwaway lexicon: the developer's own database must never influence published numbers.
@@ -112,8 +112,10 @@ def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig, runs: int = 1
     for w in PERSONAL_WORDS:
         personal_store.add_or_update(w)
     personal_post = LexiconPostProcessor(personal_store)
-    default_prompt = DEFAULT_PROFILES["default"].get_prompt_biasing_string()
-    personal_prompt = ", ".join(PERSONAL_WORDS)
+    # Built by the same code as in the live app, before and after the user adds their words.
+    profile_words = DEFAULT_PROFILES["default"].vocabulary
+    default_prompt = LexiconStore(str(lex_dir / "default.db")).build_prompt(profile_words)
+    personal_prompt = personal_store.build_prompt(profile_words)
 
     clips = [(m, load_clip_16k(recordings_dir / m["file"]).astype(np.float32) / 32768.0) for m in metadata]
     everything = list(range(len(clips)))

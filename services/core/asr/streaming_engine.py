@@ -8,6 +8,7 @@ change afterwards). The last two agreed words stay tentative.
 All word times are seconds since the stream began, not since the start of the decode window.
 """
 
+import logging
 import re
 import threading
 import time
@@ -19,6 +20,8 @@ try:
     from .whisper_model import WhisperModel
 except Exception:
     WhisperModel = None
+
+logger = logging.getLogger(__name__)
 
 
 def normalize_token(w: str) -> str:
@@ -235,7 +238,12 @@ class StreamingSession:
         end = start + len(audio) if end is None else end
         t0 = time.time()
         if end > start:
-            self._commit(self._new_words(audio[: end - start], start, task, language))
+            try:
+                words = self._new_words(audio[: end - start], start, task, language)
+            except Exception:
+                logger.exception("Final decode failed; keeping the words already recognised")
+                words = self.last_hypothesis_words
+            self._commit(words)
         final = self._hypothesis([], (time.time() - t0) * 1000)
         self._drop_before(end)
         self.committed_words, self.last_hypothesis_words, self.detected_language = [], [], None

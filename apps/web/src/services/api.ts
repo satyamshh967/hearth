@@ -100,15 +100,6 @@ export async function toggleMemoryConfirmed(memoryId: number) {
   return res.json();
 }
 
-export async function renameSpeakerApi(speakerId: string, newName: string) {
-  const res = await apiFetch(`${API_BASE}/speakers/rename`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ speaker_id: speakerId, new_name: newName }),
-  });
-  return res.json();
-}
-
 export async function simplifyPlainLanguageApi(text: string) {
   const res = await apiFetch(`${API_BASE}/plain_language`, {
     method: 'POST',

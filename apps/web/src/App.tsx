@@ -34,7 +34,6 @@ import {
   addLexiconWord,
   deleteLexiconWord,
   recordCorrection,
-  renameSpeakerApi,
   simplifyPlainLanguageApi,
   withToken,
 } from './services/api';
@@ -362,7 +361,6 @@ export const App: React.FC = () => {
 
   const handleSaveCorrection = async (original: string, corrected: string) => {
     await recordCorrection(original, corrected, correctionTarget.context);
-    sendJson({ type: 'correct_word', original, corrected, context: correctionTarget.context });
     setUtterances((prev) =>
       prev.map((u) => ({
         ...u,
@@ -380,11 +378,10 @@ export const App: React.FC = () => {
   };
 
   const handleSaveSpeakerRename = async (speakerId: string, newName: string) => {
-    await renameSpeakerApi(speakerId, newName);
     sendJson({ type: 'rename_speaker', speaker_id: speakerId, new_name: newName });
     setUtterances((prev) =>
       prev.map((u) =>
-        (u.speaker_id === speakerId || u.speaker === speakerId || u.speaker === renameTarget?.name)
+        u.speaker_id === speakerId
           ? { ...u, speaker: newName }
           : u
       )
