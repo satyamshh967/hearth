@@ -1,49 +1,56 @@
-# Hearth — Privacy & Security Architecture
+# Privacy and security
 
-Hearth is built on an uncompromising privacy promise: **Family conversations and medical appointments belong to the family. Zero bytes leave your device.**
+What Hearth does, how it is enforced, and where the limits are.
 
----
+## What stays on the computer
 
-## 1. Zero Cloud Calls & Zero Telemetry Proof
+- **Audio** is processed in memory and never written to disk.
+- **Speech recognition** runs on this computer, with faster-whisper.
+- **Transcripts** are stored in `services/core/data/hearth.db` (SQLite, not encrypted).
+- There is no telemetry.
 
-Unlike cloud captioning services that continuously stream personal conversation audio to third-party tech company infrastructure, Hearth guarantees 100% on-device processing.
+## When Hearth uses the network
 
-- **No Cloud Telemetry**: Zero Google Analytics, PostHog, Mixpanel, Sentry, or cloud logging.
-- **No Third-Party ASR APIs**: Speech is decoded directly by a local, open-weight CTranslate2 Whisper model running on the host CPU or local GPU.
-- **Audio Never Persisted to Disk**: Audio frames are processed entirely in memory as rolling Int16 buffers and purged immediately once an utterance transcription is complete.
-- **Audio-Free Speaker Profiles**: Speaker clustering tracks only mathematical spectral centroids (128-dimensional feature vectors). No voice prints or raw recordings are preserved.
+1. **The first run downloads the speech model** from Hugging Face. Later starts load it from disk and make
+   no outside connection.
+2. **A local language model**, only if you set `llm.provider: openai_local`. Its address may be another
+   machine; the privacy panel then names it.
+3. **The "Speak" buttons** use the browser's speech voices. Some browsers offer voices that run in the cloud.
+   Hearth does not control that.
 
----
+## How offline mode is enforced
 
-## 2. Programmatic Verification
+`services/core/offline.py` replaces the functions Python uses to open connections, inside the server process.
+Anything that is not addressed to this computer is refused and counted. It switches on once the model is
+loaded, or from the very start with:
 
-Hearth includes an automated verification endpoint (`GET /api/privacy/verify-offline`) that confirms the local execution state:
-```json
-{
-  "local_only": true,
-  "cloud_telemetry_disabled": true,
-  "asr_provider": "faster_whisper",
-  "asr_device": "cpu",
-  "diarization_local": true,
-  "network_call_count": 0,
-  "retention_days": 7
-}
+```bash
+python scripts/launch_hearth.py --offline
 ```
 
-### Automated Offline Sandbox Test (`tests/test_offline_privacy.py`)
-To prove that Hearth cannot send data externally, our test suite runs in a network-sandboxed environment where all outbound socket connections to non-loopback addresses trigger an immediate `IOError`:
-```python
-def guarded_connect(self, address):
-    host = address[0]
-    if host not in ("127.0.0.1", "localhost", "::1"):
-        raise IOError(f"PRIVACY VIOLATION: Blocked attempt to connect to external host: {host}")
-    return original_connect(self, address)
-```
-The entire test suite passes cleanly with zero violations.
+`GET /api/privacy/verify-offline`, and the privacy panel in the app, report what the guard has seen.
 
----
+**Limit:** it is a guard inside Python, not a firewall. Native code in a library could bypass it. For a
+hard guarantee, block the process in your firewall or unplug the network.
 
-## 3. Data Retention & Permanent Deletion
+## Who can reach the server
 
-1. **Auto-Purge**: All transcripts and session memories stored in the local SQLite database (`hearth.db`) are automatically cleaned up after a configurable retention window (default: 7 days).
-2. **One-Tap "Delete Everything"**: The user can press the *Delete Everything* button in the privacy settings at any time (`POST /api/privacy/delete-all`), which immediately truncates all tables and purges all conversation history.
+- By default it listens on `127.0.0.1` only.
+- Requests from other websites are refused, including through DNS rebinding (a site pointing its own domain
+  at your computer).
+- Other devices need the pairing token in the QR code. It changes at every start unless you set
+  `HEARTH_PAIRING_TOKEN`.
+- Anyone who can use this computer's account can read the database file.
+
+## Deleting
+
+- Transcripts older than 7 days (`privacy.transcript_retention_days`) are erased at start and every hour.
+  Sentences stored with word corrections expire at the same age.
+- **Delete Everything** removes transcripts, reminders, speaker names, corrections and added words, clears what
+  is in memory, and rewrites the database file so that the text does not remain in unused space.
+- Copies made by backups, disk snapshots or a synced folder such as OneDrive are outside Hearth's control.
+
+## Tests
+
+`tests/test_offline.py`, `tests/test_offline_privacy.py`, `tests/test_retention.py`, `tests/test_security.py`,
+`tests/test_frontend_privacy.py`.

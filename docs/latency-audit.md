@@ -1,3 +1,8 @@
+> **Historical document (October 2026), kept for its description of the first version.** Its numbers came from a
+> script that was found to measure incorrectly and has been removed, and section 5 lists plans, not features: there
+> is no process isolation, sherpa-onnx, machine-translation engine or automatic downgrade. Current, reproducible
+> numbers are in [benchmarks.md](benchmarks.md); what was wrong is in [../AUDIT.md](../AUDIT.md).
+
 # Hearth Latency Audit & Root-Cause Waterfall
 
 > **Audit Date**: October 5, 2026  

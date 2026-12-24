@@ -1,16 +1,16 @@
-# Hearth WebSocket Protocol Specification (v1.0.0)
+# Hearth WebSocket Protocol Specification 
 
-This document formalizes the real-time bidirectional WebSocket protocol between Hearth client display/microphone devices and the Hearth core server.
+The messages between the web app and the server.
 
 ---
 
 ## 1. Connection Endpoint
 
 ```
-ws://<HOST>:<PORT>/ws?room=<ROOM_ID>&role=<ROLE>
+ws://<HOST>:<PORT>/ws?room=<ROOM_ID>&role=<ROLE>[&token=<PAIRING_TOKEN>]
 ```
 
-- **`room`** (string): Unique pairing identifier (e.g., `TABLE-4821`). All clients connected to the same room code share audio and receive synchronized captions.
+- **`room`** (string): Unique pairing identifier (e.g., `TABLE-4821`). All clients in a room see the same captions.
 - **`role`** (string):
   - `all`: Standard mode (device acts as both microphone and caption display).
   - `mic`: Microphone-only device (e.g. smartphone placed in the center of the dining table).
@@ -20,14 +20,21 @@ ws://<HOST>:<PORT>/ws?room=<ROOM_ID>&role=<ROLE>
 
 ## 2. Client -> Server Messages
 
+- **`token`**: needed by every client that is not on the server's own computer. The connection is refused
+  without it, or when it comes from another website.
+
+A room and its session survive 60 seconds without clients, so a client that reconnects carries on.
+
 ### 2.1 Audio Frames (Binary)
-- **Format**: Raw Int16 PCM mono audio samples at 16,000 Hz (Little Endian, 2 bytes per sample).
-- **Frequency**: Transmitted continuously during active speech in chunks of 1024–4096 samples (~64–256 ms).
+- **Format**: int16 mono PCM at 16,000 Hz, little endian. The web app sends 640 samples (40 ms) at a time.
+- **Optional header**: 8 bytes, a little-endian float64 with the capture time in Unix seconds.
+- Send continuously, including silence: pauses are how the server knows that a sentence has ended.
+- Frames that are not a whole number of samples are ignored.
 
 ### 2.2 Text / JSON Messages
 
 #### Rename Speaker
-Updates a speaker cluster identifier to a real family member name across all connected displays and past session logs:
+Names a speaker in this room, for sentences from now on:
 ```json
 {
   "type": "rename_speaker",
@@ -37,7 +44,7 @@ Updates a speaker cluster identifier to a real family member name across all con
 ```
 
 #### Correct Word ("Correct-to-Learn Loop")
-Registers a user correction from tapping an imperfect word on screen:
+Stores a correction. The corrected word is given to the speech model from the next sentence on:
 ```json
 {
   "type": "correct_word",
@@ -70,60 +77,66 @@ Translates medical/complex captions into everyday language for doctor visit mode
 ## 3. Server -> Client Messages
 
 #### 3.1 Status
-Sent upon connection or profile/speaker map changes:
+Sent on connection, and with only the changed fields when a setting changes:
 ```json
 {
   "type": "status",
-  "latency_ms": 989.5,
   "profile": "balanced",
   "model": "base",
+  "mode": "captions",
+  "source_lang": "auto",
+  "target_lang": "en",
+  "active_profile": "Default (General)",
   "room_id": "TABLE-4821",
   "session_id": "a1b2c3d4",
-  "speakers": {
-    "Speaker 1": "Dadaji",
-    "Speaker 2": "Priya"
-  }
+  "speakers": {"Speaker 1": "Priya"}
 }
 ```
 
-#### 3.2 Partial Caption
-Rolling streaming preview while a family member is speaking:
+#### 3.2 Streaming update
+Sent while someone is speaking. Committed words no longer change; tentative ones may.
 ```json
 {
-  "type": "partial",
+  "type": "streaming_update",
   "utt_id": "c4d5e6f7",
-  "text": "Priya is coming for dinner",
-  "lang": "en"
+  "speaker_id": "Speaker 1",
+  "speaker": "Priya",
+  "committed_source": "Priya is coming",
+  "tentative_source": "for dinner",
+  "committed_translated": "",
+  "tentative_translated": "",
+  "source_lang": "auto",
+  "target_lang": "en",
+  "mode": "captions",
+  "t_capture": 1798102800.12,
+  "t_audio": 1798102802.4,
+  "latency_breakdown": {"asr_inference_ms": 512.3}
 }
 ```
+- `t_capture`: when the sentence started. `t_audio`: when the newest audio behind this update was captured, so
+  *now − t_audio* is how far captions are behind speech. Both are on the clock of the device with the microphone.
 
-#### 3.3 Final Caption
-Emitted when an utterance ends:
+#### 3.3 Final caption
+Sent once per sentence. No update with the same `utt_id` follows it.
 ```json
 {
   "type": "final",
   "utt_id": "c4d5e6f7",
-  "speaker": "Rohan",
-  "speaker_id": "Speaker 3",
-  "text": "Priya is coming for dinner, shall we prepare dal makhani?",
-  "lang": "en",
-  "start": 0.0,
-  "end": 4.51,
-  "latency_ms": 996.0,
-  "words": [
-    {"w": "Priya", "conf": 0.98},
-    {"w": "is", "conf": 0.99},
-    {"w": "coming", "conf": 0.97},
-    {"w": "for", "conf": 0.99},
-    {"w": "dinner,", "conf": 0.98},
-    {"w": "shall", "conf": 0.96},
-    {"w": "we", "conf": 0.99},
-    {"w": "prepare", "conf": 0.95},
-    {"w": "dal", "conf": 0.97},
-    {"w": "makhani?", "conf": 0.99}
-  ]
+  "speaker_id": "Speaker 1",
+  "speaker": "Priya",
+  "text": "Priya is coming for dinner.",
+  "translated_text": "",
+  "lang": "auto",
+  "task": "transcribe",
+  "start": 12.4,
+  "end": 14.9,
+  "latency_ms": 1010.0,
+  "words": [{"w": "Priya", "conf": 0.98}]
 }
 ```
+- `latency_ms`: from the end of speech to this message. It includes the 0.5 s pause that ends a sentence.
+- `start`, `end`: seconds of audio received since the room was opened.
+- `translated_text` is empty when there is no translation (see the README).
 
 #### 3.4 Addressed-to-Me Alert
 Emitted when the speech directly addresses the target user:

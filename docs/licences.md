@@ -1,59 +1,34 @@
-# Open-Source Licenses & Model Provenance
+# Licences
 
-All models, frameworks, and weights bundled in Hearth are verified open-source, commercially permissive (MIT, Apache-2.0, BSD-3, CC-BY-4.0). **Zero non-commercial-only (CC-BY-NC) or gated weights are used.**
+Checked on 2026-12-24 against the metadata of the installed packages, at the versions pinned in
+`services/core/requirements.txt` and `apps/web/package-lock.json`. Hearth itself is Apache-2.0.
 
----
+## Models
 
-## 1. Core Frameworks & Inference Engines
-
-| Component | Repository / Author | License | Permissible Use |
+| Model | Used for | Licence | How it arrives |
 |---|---|---|---|
-| **CTranslate2** | [OpenNMT/CTranslate2](https://github.com/OpenNMT/CTranslate2) | **MIT** | Free commercial and personal offline use |
-| **faster-whisper** | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) | **MIT** | Free commercial and personal offline use |
-| **sherpa-onnx** | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | **Apache-2.0** | Free commercial and personal offline use |
-| **FastAPI** | [tiangolo/fastapi](https://github.com/tiangolo/fastapi) | **MIT** | Free commercial and personal use |
-| **Uvicorn** | [encode/uvicorn](https://github.com/encode/uvicorn) | **BSD-3-Clause** | Free commercial and personal use |
-| **RapidFuzz** | [maxbachmann/RapidFuzz](https://github.com/maxbachmann/RapidFuzz) | **MIT** | Free commercial and personal use |
-| **WebSockets** | [python-websockets](https://github.com/python-websockets/websockets) | **BSD-3-Clause** | Free commercial and personal use |
+| Whisper tiny / base / small, converted by Systran for faster-whisper | Speech recognition, and speech translation into English | MIT | Downloaded from Hugging Face on the first run |
+| Silero VAD v6 | Noticing when someone speaks | MIT | Inside the faster-whisper package |
 
----
+No machine-translation or text-to-speech model is used. "Speak" buttons use the browser's own voices.
 
-## 2. ASR & Speech Models
+## Python packages
 
-| Model | Weights Provider | License | Hardware Profile |
-|---|---|---|---|
-| **Whisper Tiny (int8)** | OpenAI / Systran | **MIT** | Fast Profile (Raspberry Pi / Mobile / Low CPU) |
-| **Whisper Base (int8)** | OpenAI / Systran | **MIT** | Balanced Profile (Standard Laptop / Desktop CPU) |
-| **Whisper Small (int8)** | OpenAI / Systran | **MIT** | Accurate Profile (High-performance Multi-core CPU) |
-| **Zipformer Transducer** | k2-fsa (sherpa-onnx) | **Apache-2.0** | Fast Monolingual Streaming Profile |
-
----
-
-## 3. Machine Translation (MT) Models
-
-| Language Pair | Architecture / Model | License | Offline Provenance |
-|---|---|---|---|
-| **Any $\rightarrow$ English** | Whisper Direct Translation | **MIT** | Built into CTranslate2 Whisper engine |
-| **English $\leftrightarrow$ Spanish** | OPUS-MT (Helsinki-NLP) | **CC-BY-4.0 / Apache-2.0** | Helsinki-NLP Marian CTranslate2 quantized weights |
-| **English $\leftrightarrow$ Hindi** | IndicTrans2 (AI4Bharat) | **MIT** | AI4Bharat open multilingual Indian MT |
-| **English $\leftrightarrow$ French** | OPUS-MT (Helsinki-NLP) | **CC-BY-4.0 / Apache-2.0** | Helsinki-NLP Marian CTranslate2 quantized weights |
-| **English $\leftrightarrow$ German** | OPUS-MT (Helsinki-NLP) | **CC-BY-4.0 / Apache-2.0** | Helsinki-NLP Marian CTranslate2 quantized weights |
-
----
-
-## 4. Frontend & User Interface
-
-| Dependency | License |
+| Package | Licence |
 |---|---|
-| **React 18 & React DOM** | **MIT** |
-| **Vite** | **MIT** |
-| **Tailwind CSS** | **MIT** |
-| **Lucide Icons** | **ISC** (Permissive MIT equivalent) |
-| **Atkinson Hyperlegible Font** | **OFL-1.1** (Open Font License) |
-| **Inter Font** | **OFL-1.1** (Open Font License) |
+| faster-whisper, CTranslate2, onnxruntime, FastAPI, pydantic, PyYAML, RapidFuzz, pytest | MIT |
+| uvicorn, Starlette, httpx, websockets, NumPy, SciPy, soundfile, PyAV | BSD-3-Clause |
+| huggingface-hub, tokenizers, jiwer, pytest-asyncio | Apache-2.0 |
+| cryptography | Apache-2.0 or BSD-3-Clause |
 
----
+PyAV's wheels contain FFmpeg libraries (LGPL). Check their terms before redistributing a bundled build.
 
-## 5. Air-Gapped & Offline Verification
+## Web packages
 
-All weights and licenses can be inspected and verified offline directly within the `packs/` directory via `manifest.json`. No proprietary telemetry, authentication keys, or remote API tokens are required.
+| Package | Licence |
+|---|---|
+| React, React DOM, qrcode, Vite, Tailwind CSS, PostCSS, Autoprefixer | MIT |
+| lucide-react | ISC |
+| TypeScript | Apache-2.0 |
+
+No fonts are bundled: the page uses fonts already on the device.

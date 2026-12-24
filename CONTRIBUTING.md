@@ -8,8 +8,8 @@ Whether you're fixing a typo, adding a new language pack, or optimizing model in
 ## Quickstart (Under 5 Minutes)
 
 ### 1. Prerequisites
-- Python 3.11+
-- Node.js 18+ and npm
+- Python 3.12 (the version the pinned dependencies were tested with)
+- Node.js 24 and npm (the web tests use its built-in TypeScript support)
 - Git
 
 ### 2. Setup
@@ -30,13 +30,14 @@ pip install -r services/core/requirements.txt
 
 # Setup frontend
 cd apps/web
-npm install
+npm ci
 cd ../..
 ```
 
 ### 3. Run Tests
 ```bash
 python -m pytest tests/ -v
+cd apps/web && npm test
 ```
 
 ### 4. Start Development Servers

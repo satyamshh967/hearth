@@ -1,73 +1,18 @@
-# Hearth — Language Pack Plugin Specification
+# Language packs
 
-Hearth is engineered to support regional dialects, multilingual code-switching, and specialized vocabulary sets across the globe through swappable language packs.
+**Status: importer only. Nothing in Hearth loads a pack's models yet.**
 
----
+Speech recognition uses one multilingual Whisper model for every language, so no pack is needed to
+caption another language. Packs were meant to add translation models and voices.
 
-## 1. Directory Structure
+What exists is `POST /api/packs/import` with `{"source_folder": "..."}`. It copies a pack folder into
+`packs/`, and refuses it if:
 
-A language pack is a standalone folder placed under `configs/language_packs/<pack_id>/`:
+- the pack id is anything but lower-case letters, digits and hyphens (an id like `../../x` could
+  otherwise make the importer delete and replace another folder);
+- the SHA-256 of the files does not match `checksum_sha256` in `manifest.json`. The hash covers every file
+  except the manifest: sorted relative path, a zero byte, then the bytes. See `pack_content_sha256()` in
+  `services/core/packs/manager.py`.
 
-```
-configs/language_packs/hi_in/
-  manifest.json
-  lexicon.json
-  prompts/
-    addressed_check.yaml
-    quick_replies.yaml
-  phonetics.json
-```
-
----
-
-## 2. Manifest Schema (`manifest.json`)
-
-```json
-{
-  "id": "hi_in",
-  "name": "Hindi-English Colloquial (Hinglish)",
-  "version": "1.0.0",
-  "author": "Hearth Open-Source Community",
-  "license": "Apache-2.0",
-  "asr": {
-    "recommended_model": "base",
-    "language_code": "hi",
-    "allow_multilingual_autodetect": true
-  },
-  "tts_voice": "hi-IN",
-  "honorifics": ["ji", "sahab", "babu", "dada", "nana", "chachi", "tauji"]
-}
-```
-
----
-
-## 3. Seed Lexicon (`lexicon.json`)
-
-Defines regional dishes, medicines, kinship titles, and cultural terms with pre-computed phonetic codes:
-
-```json
-[
-  {
-    "word": "Dal makhani",
-    "category": "food",
-    "phonetic": "D452",
-    "aliases": ["daal makhni", "dal makhny", "dal nakhani"]
-  },
-  {
-    "word": "Metformin",
-    "category": "medicine",
-    "phonetic": "M316",
-    "aliases": ["metformant", "matt forman"]
-  }
-]
-```
-
----
-
-## 4. Contributing a New Language Pack
-
-Adding a new language pack takes less than 30 minutes:
-1. Copy the template from `configs/language_packs/template/`.
-2. Add your culture's top 30–50 kinship terms, common household dishes, and local phrases to `lexicon.json`.
-3. Provide culturally appropriate affirmative, polite declining, and deferring quick replies in `quick_replies.yaml`.
-4. Open a Pull Request!
+`GET /api/packs` lists the packs that were imported. The fields of `manifest.json` are defined by
+`PackManifest` in the same file. Tests: `tests/test_packs.py`.
