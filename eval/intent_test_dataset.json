@@ -9,7 +9,7 @@
   },
   {
     "id": "utt_02",
-    "text": "Dadaji went for a morning walk in the park with Rohan.",
+    "text": "Dadaji went for a morning walk in the park with Bhaiya.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "Dadaji",
@@ -17,7 +17,7 @@
   },
   {
     "id": "utt_03",
-    "text": "Rohan, please pass the dal makhani to Dadaji.",
+    "text": "Bhaiya, please pass the dal makhani to Dadaji.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "Dadaji",
@@ -25,7 +25,7 @@
   },
   {
     "id": "utt_04",
-    "text": "Listen Dadaji, we have an appointment with Doctor Verma on Thursday.",
+    "text": "Listen Dadaji, we have an appointment with the doctor on Thursday.",
     "addressed_to_me": true,
     "is_question": false,
     "vocative": "Dadaji",
@@ -41,7 +41,7 @@
   },
   {
     "id": "utt_06",
-    "text": "Priya was telling me that Dadaji really enjoyed the vegetable pulao yesterday.",
+    "text": "Chachi was telling me that Dadaji really enjoyed the vegetable pulao yesterday.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "Dadaji",
@@ -65,10 +65,10 @@
   },
   {
     "id": "utt_09",
-    "text": "Rameshji, please sign these medical insurance documents when you are free.",
+    "text": "Nanaji, please sign these medical insurance documents when you are free.",
     "addressed_to_me": true,
     "is_question": false,
-    "vocative": "Rameshji",
+    "vocative": "Nanaji",
     "context": "formal_name_direct_request"
   },
   {
@@ -105,7 +105,7 @@
   },
   {
     "id": "utt_14",
-    "text": "Sunita, did you give Dadaji his Telmisartan tablet?",
+    "text": "Auntie, did you give Dadaji his Telmisartan tablet?",
     "addressed_to_me": false,
     "is_question": true,
     "vocative": "Dadaji",
@@ -121,10 +121,10 @@
   },
   {
     "id": "utt_16",
-    "text": "Did you take your afternoon rest, Ramesh?",
+    "text": "Did you take your afternoon rest, Grandpa?",
     "addressed_to_me": true,
     "is_question": true,
-    "vocative": "Ramesh",
+    "vocative": "Grandpa",
     "context": "first_name_direct_question"
   },
   {
@@ -137,7 +137,7 @@
   },
   {
     "id": "utt_18",
-    "text": "Suno Dadaji, Priya's train is arriving at 8:30 PM.",
+    "text": "Suno Dadaji, Chachi's train is arriving at 8:30 PM.",
     "addressed_to_me": true,
     "is_question": false,
     "vocative": "Dadaji",
@@ -161,10 +161,10 @@
   },
   {
     "id": "utt_21",
-    "text": "Ramesh likes his tea with very little sugar.",
+    "text": "Grandpa likes his tea with very little sugar.",
     "addressed_to_me": false,
     "is_question": false,
-    "vocative": "Ramesh",
+    "vocative": "Grandpa",
     "context": "third_person_preference"
   },
   {
@@ -201,7 +201,7 @@
   },
   {
     "id": "utt_26",
-    "text": "Aarav showed Dadaji his school science drawing book.",
+    "text": "The little one showed Dadaji a school science drawing book.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "Dadaji",
@@ -225,10 +225,10 @@
   },
   {
     "id": "utt_29",
-    "text": "Rameshji, how did you find today's doctor consultation?",
+    "text": "Nanaji, how did you find today's doctor consultation?",
     "addressed_to_me": true,
     "is_question": true,
-    "vocative": "Rameshji",
+    "vocative": "Nanaji",
     "context": "direct_feedback_question"
   },
   {
@@ -249,7 +249,7 @@
   },
   {
     "id": "utt_32",
-    "text": "Tell Rohan that Dadaji's spectacles are on the bedside table.",
+    "text": "Tell Bhaiya that Dadaji's spectacles are on the bedside table.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "Dadaji",
@@ -281,7 +281,7 @@
   },
   {
     "id": "utt_36",
-    "text": "Sunita cooked this mild paneer subzi especially for Dadaji.",
+    "text": "Auntie cooked this mild paneer subzi especially for Dadaji.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "Dadaji",
@@ -305,7 +305,7 @@
   },
   {
     "id": "utt_39",
-    "text": "Dadaji, Dr. Verma sent your updated fasting blood sugar report.",
+    "text": "Dadaji, the doctor sent your updated fasting blood sugar report.",
     "addressed_to_me": true,
     "is_question": false,
     "vocative": "Dadaji",
@@ -313,7 +313,7 @@
   },
   {
     "id": "utt_40",
-    "text": "Rohan asked Dadaji about his ancestral village memories.",
+    "text": "Bhaiya asked Dadaji about his ancestral village memories.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "Dadaji",
@@ -337,15 +337,15 @@
   },
   {
     "id": "utt_43",
-    "text": "Ramesh, should we schedule the ophthalmologist eye check next week?",
+    "text": "Grandpa, should we schedule the ophthalmologist eye check next week?",
     "addressed_to_me": true,
     "is_question": true,
-    "vocative": "Ramesh",
+    "vocative": "Grandpa",
     "context": "medical_planning_question"
   },
   {
     "id": "utt_44",
-    "text": "Dadaji was smiling seeing Aarav's funny mimicry.",
+    "text": "Dadaji was smiling seeing the little one's funny mimicry.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "Dadaji",
@@ -377,7 +377,7 @@
   },
   {
     "id": "utt_48",
-    "text": "Priya reminded Rohan to drive carefully in the evening traffic.",
+    "text": "Chachi reminded Bhaiya to drive carefully in the evening traffic.",
     "addressed_to_me": false,
     "is_question": false,
     "vocative": "None",

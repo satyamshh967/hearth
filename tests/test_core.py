@@ -30,7 +30,7 @@ def test_lexicon_and_soundex(tmp_path):
     # Soundex check
     assert soundex("Dadaji") == "D320"
     assert soundex("Metformin") == "M316"
-    assert soundex("Ramesh") == "R520"
+    assert soundex("Rajma") == "R250"
 
     items = store.get_all()
     assert len(items) >= 20
@@ -116,7 +116,7 @@ def test_diarization_clustering():
     # Synthetic audio signals (different frequency contents)
     t = np.linspace(0, 1.0, 16000, dtype=np.float32)
     sig1 = np.sin(2 * np.pi * 200 * t) # Low pitch speaker (e.g., Dadaji)
-    sig2 = np.sin(2 * np.pi * 500 * t) # Higher pitch speaker (e.g., Priya)
+    sig2 = np.sin(2 * np.pi * 500 * t) # Higher pitch speaker (e.g., Chachi)
 
     res1 = diarizer.assign_speaker(sig1)
     assert res1.speaker_id == "Speaker 1"
@@ -137,7 +137,7 @@ def test_diarization_clustering():
 @pytest.mark.asyncio
 async def test_rule_based_llm_intelligence():
     llm = RuleBasedLLMFallback()
-    user_names = ["Dadaji", "Dada", "Ramesh", "Uncle"]
+    user_names = ["Dadaji", "Dada", "Grandpa", "Uncle"]
 
     # 1. Addressed to me: Direct question / imperative
     alert_direct = await llm.check_addressed_to_me("Dadaji, aap chai piyenge?", user_names)
@@ -149,7 +149,7 @@ async def test_rule_based_llm_intelligence():
     assert alert_direct_en.addressed_to_user is True
 
     # 3rd-person narration: NOT addressed to me
-    alert_third = await llm.check_addressed_to_me("Dadaji went for a walk with Rohan this morning.", user_names)
+    alert_third = await llm.check_addressed_to_me("Dadaji went for a walk with Bhaiya this morning.", user_names)
     assert alert_third.addressed_to_user is False
 
     # 2. Question detection and quick replies
@@ -165,8 +165,8 @@ async def test_rule_based_llm_intelligence():
 
     # 4. Things to remember extraction
     history = [
-        {"speaker": "Doctor Verma", "text": "Rameshji, continue taking Metformin 500mg daily. We will meet next Thursday."},
-        {"speaker": "Priya", "text": "Okay doctor, I will set a reminder."}
+        {"speaker": "Doctor", "text": "Dadaji, continue taking Metformin 500mg daily. We will meet next Thursday."},
+        {"speaker": "Chachi", "text": "Okay doctor, I will set a reminder."}
     ]
     memories = await llm.extract_memories(history)
     assert len(memories) >= 1

@@ -27,7 +27,7 @@ problems on that commit only: check it out to run them. Current numbers are in `
 | M8 synthetic evaluation audio | **Open**: labelled as synthetic; real speech is still needed | |
 | L1 setup | Fixed; the Docker image has not been built | `c576d67` |
 | L2 docs and licences | Fixed | `a7c4acb` and later |
-| L3 personal details in the repository | **Open**: the owner's decision | |
+| L3 personal details in the repository | **Fixed** in the files: names and personal details are gone, and the clips that spoke names were recorded again. Older commits still contain them | |
 | L4 optional language-model address | Documented in `docs/privacy.md` | `a7c4acb` |
 
 Found while fixing: DNS rebinding (`b52aaa4`), quick replies triggered by letters inside other words and random
@@ -276,7 +276,7 @@ Fix: replace these with pytest tests that use a deterministic fake model and an 
 `profile_manager.py:163-170` writes into `profiles/*.yaml`, which is tracked in the repo. That is how `Metformin` reached `profiles/family.yaml` while the code defaults don't contain it. Every correction appends to the Whisper prompt, which Whisper truncates at about 224 tokens. Fix: keep user data under the data dir, and cap the prompt.
 
 ### M8. The evaluation audio is synthetic and not reproducible (Medium, confirmed)
-- `eval/synth.ps1` uses Windows SAPI `SpeechSynthesizer` with the **default voice for every clip**, since `SelectVoice` is never called. The `speaker` labels (Priya, Rohan…) are fiction.
+- `eval/synth.ps1` uses Windows SAPI `SpeechSynthesizer` with the **default voice for every clip**, since `SelectVoice` is never called. The `speaker` names in the metadata were made up (they have since been removed).
 - The "dinner noise" is Gaussian noise plus sine "clinks", unseeded (`generate_evaluation_dataset.py:113-126`).
 - `make eval` *regenerates and overwrites* the committed clips first (Makefile:24-25).
 

@@ -169,7 +169,7 @@ async def test_live_captioning_and_translation():
         await ws.send(json.dumps({"type": "set_task", "task": "translate"}))
         await asyncio.sleep(0.5)
 
-        # Stream clip_03 ('Rohan, please pass the roti and fresh paneer to Dadaji.')
+        # Stream clip_03 ('Bhaiya, please pass the roti and fresh paneer to Dadaji.')
         pcm_bytes_3 = load_clip_as_16k_pcm("eval/recordings/clip_03.wav")
         print(f"  [INFO] Streaming clip in Translation Mode (Whisper task='translate')...")
 

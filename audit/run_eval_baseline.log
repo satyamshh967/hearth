@@ -9,23 +9,23 @@ Question Detect: Precision=1.000, Recall=1.000, F1=1.000 (Acc=1.000)
     Raw:  "Darnagee, did you take your metformant today with war water?"
     Post: "Darn a G, Did you Thank you metformant Today with Water?"
   Clip clip_02 (dinner_plan): Latency=3874.2ms
-    GT:   "Priya is coming for dinner, shall we prepare dal makhani?"
-    Raw:  "Priya is coming for dinner. Shall we prepare the al-Nac-Honey?"
+    GT:   "[name] is coming for dinner, shall we prepare dal makhani?"
+    Raw:  "[name] is coming for dinner. Shall we prepare the al-Nac-Honey?"
     Post: "Preya is coming Dinner, Shall we prepare the al-Nac-Honey?"
   Clip clip_03 (dining_table): Latency=4598.3ms
-    GT:   "Rohan, please pass the roti and fresh paneer to Dadaji."
+    GT:   "[name], please pass the roti and fresh paneer to Dadaji."
     Raw:  "Wuhan, please pass the Wonti and fresh pain or to dodgy."
     Post: "Oh, Please pass the Wontee and Fresh Painter to Dollar ji."
   Clip clip_04 (doctor_update): Latency=3732.8ms
-    GT:   "Doctor Verma told us to check blood pressure tomorrow morning."
+    GT:   "Doctor [name] told us to check blood pressure tomorrow morning."
     Raw:  "Dr. Vainvatov, thus to check blood pressure to my morning"
     Post: "Doctor, very much told us to check blood pressure Tomorrow morning"
   Clip clip_05 (tea_time): Latency=3808.4ms
-    GT:   "Sunita, is the evening tea ready or should we make it later?"
+    GT:   "[name], is the evening tea ready or should we make it later?"
     Raw:  "Seneda is the evil team ready or should we make it later."
     Post: "See, Neither is the evil Tea ready or should we make it Water"
   Clip clip_06 (third_person_narration): Latency=3664.9ms
-    GT:   "Dadaji went for a peaceful morning walk in the park with Aarav."
+    GT:   "Dadaji went for a peaceful morning walk in the park with [name]."
     Raw:  "Theology went for a peaceful morning walking the park with our mouth"
     Post: "Theology went for a peaceful morning walk in the park with our mouth"
   Clip clip_07 (child_address): Latency=3535.8ms
@@ -57,7 +57,7 @@ Question Detect: Precision=1.000, Recall=1.000, F1=1.000 (Acc=1.000)
     Raw:  "Yes, Starvegy, we can watch the evil cricket match together after dinner."
     Post: "Yes, Starvegy, We can watch the evening cricket match together Water Dinner"
   Clip clip_14 (direct_medicine): Latency=3905.2ms
-    GT:   "Rameshji, please drink some water before taking Atorvastatin."
+    GT:   "[name], please drink some water before taking Atorvastatin."
     Raw:  "Relish G, please grant some order before taking a tour of a stedon."
     Post: "Well, is Please grant some Water before taking a tour of a stedin"
   Clip clip_15 (noisy_dinner_mix): Latency=3629.5ms

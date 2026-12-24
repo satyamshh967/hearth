@@ -68,7 +68,7 @@ def test_offline_privacy_proof_network_blocked(monkeypatch):
     assert spk_seg.speaker_id == "Speaker 1"
 
     # Run Intelligence Checks
-    alert = asyncio.run(llm.check_addressed_to_me(corrected_res.text, ["Dadaji", "Ramesh"]))
+    alert = asyncio.run(llm.check_addressed_to_me(corrected_res.text, ["Dadaji", "Grandpa"]))
     assert alert.addressed_to_user is True
 
     # Test Session Cleanup and "Delete Everything"
@@ -88,7 +88,7 @@ async def test_offline_llm_intelligence_no_network():
     llm = RuleBasedLLMFallback()
     
     # Addressed to me check
-    alert = await llm.check_addressed_to_me("Dadaji, aapne Telmisartan li kya?", ["Dadaji", "Ramesh"])
+    alert = await llm.check_addressed_to_me("Dadaji, aapne Telmisartan li kya?", ["Dadaji", "Grandpa"])
     assert alert.addressed_to_user is True
     assert alert.user_vocative_used == "Dadaji"
 
@@ -99,8 +99,8 @@ async def test_offline_llm_intelligence_no_network():
 
     # Catchup recap
     history = [
-        {"speaker": "Priya", "text": "We booked train tickets for the family trip."},
-        {"speaker": "Rohan", "text": "Yes, we leave on Friday morning."}
+        {"speaker": "Chachi", "text": "We booked train tickets for the family trip."},
+        {"speaker": "Bhaiya", "text": "Yes, we leave on Friday morning."}
     ]
     recap = await llm.generate_catchup_recap(history)
-    assert "Priya" in recap.recap or "Rohan" in recap.recap
+    assert "Chachi" in recap.recap or "Bhaiya" in recap.recap

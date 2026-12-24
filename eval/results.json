@@ -1,6 +1,6 @@
 {
   "command": "python eval/run_eval.py --runs 5",
-  "timestamp": "2026-12-24T14:58:51+0530",
+  "timestamp": "2026-12-24T20:40:03+0530",
   "hardware": {
     "os": "Windows-11-10.0.26300-SP0",
     "cpu": "Intel(R) Core(TM) i9-14900HX",
@@ -43,6 +43,23 @@
       "wer_percent": {
         "no_prompt": {
           "development": {
+            "median": 18.1,
+            "min": 18.1,
+            "max": 18.1
+          },
+          "held_out": {
+            "median": 18.8,
+            "min": 18.8,
+            "max": 18.8
+          },
+          "all": {
+            "median": 18.5,
+            "min": 18.5,
+            "max": 18.5
+          }
+        },
+        "generic_words_prompt": {
+          "development": {
             "median": 16.9,
             "min": 16.9,
             "max": 16.9
@@ -58,41 +75,41 @@
             "max": 18.5
           }
         },
-        "generic_words_prompt": {
-          "development": {
-            "median": 14.5,
-            "min": 14.5,
-            "max": 14.5
-          },
-          "held_out": {
-            "median": 21.2,
-            "min": 21.2,
-            "max": 21.2
-          },
-          "all": {
-            "median": 17.9,
-            "min": 17.9,
-            "max": 17.9
-          }
-        },
         "personal_prompt": {
           "development": {
-            "median": 2.4,
-            "min": 2.4,
-            "max": 2.4
+            "median": 1.2,
+            "min": 1.2,
+            "max": 1.2
           },
           "held_out": {
-            "median": 17.6,
-            "min": 17.6,
-            "max": 17.6
+            "median": 20.0,
+            "min": 20.0,
+            "max": 20.0
           },
           "all": {
-            "median": 10.1,
-            "min": 10.1,
-            "max": 10.1
+            "median": 10.7,
+            "min": 10.7,
+            "max": 10.7
           }
         },
         "default_lexicon_only": {
+          "development": {
+            "median": 25.3,
+            "min": 25.3,
+            "max": 25.3
+          },
+          "held_out": {
+            "median": 23.5,
+            "min": 23.5,
+            "max": 23.5
+          },
+          "all": {
+            "median": 24.4,
+            "min": 24.4,
+            "max": 24.4
+          }
+        },
+        "personal_lexicon_only": {
           "development": {
             "median": 24.1,
             "min": 24.1,
@@ -109,23 +126,6 @@
             "max": 24.4
           }
         },
-        "personal_lexicon_only": {
-          "development": {
-            "median": 22.9,
-            "min": 22.9,
-            "max": 22.9
-          },
-          "held_out": {
-            "median": 25.9,
-            "min": 25.9,
-            "max": 25.9
-          },
-          "all": {
-            "median": 24.4,
-            "min": 24.4,
-            "max": 24.4
-          }
-        },
         "personal_prompt_and_lexicon": {
           "development": {
             "median": 18.1,
@@ -133,21 +133,21 @@
             "max": 18.1
           },
           "held_out": {
-            "median": 24.7,
-            "min": 24.7,
-            "max": 24.7
+            "median": 27.1,
+            "min": 27.1,
+            "max": 27.1
           },
           "all": {
-            "median": 21.4,
-            "min": 21.4,
-            "max": 21.4
+            "median": 22.6,
+            "min": 22.6,
+            "max": 22.6
           }
         }
       },
       "whole_clip_real_time_factor": {
-        "median": 0.039,
-        "min": 0.028,
-        "max": 1.316
+        "median": 0.035,
+        "min": 0.026,
+        "max": 0.06
       },
       "last_run_transcripts": [
         {
@@ -162,53 +162,53 @@
         },
         {
           "clip": "clip_02.wav",
-          "truth": "Priya is coming for dinner, shall we prepare dal makhani?",
-          "no_prompt": "Priya is coming for dinner, shall we prepare Dal Machani.",
-          "generic_words_prompt": "Priya is coming for dinner, shall we prepare Dal Machani",
-          "personal_prompt": "Priya is coming for dinner, shall we prepare Dal makhani?",
-          "default_lexicon_only": "Priya is coming Dinner, shall we prepare Dal Machani.",
-          "personal_lexicon_only": "Priya coming Dinner, shall we prepare Dal makhani.",
-          "personal_prompt_and_lexicon": "Priya coming Dinner, shall we prepare Dal makhani?"
+          "truth": "Chachi is coming for dinner, shall we prepare dal makhani?",
+          "no_prompt": "chatchi is coming for dinner, shall we prepare Dal Machani.",
+          "generic_words_prompt": "Chachi is coming for dinner, Shall we prepare Dal Machani?",
+          "personal_prompt": "Chachi is coming for dinner, shall we prepare Dal makhani?",
+          "default_lexicon_only": "chatchi is coming Dinner, shall we prepare Dal Machani.",
+          "personal_lexicon_only": "Chachi coming Dinner, shall we prepare Dal makhani.",
+          "personal_prompt_and_lexicon": "Chachi coming Dinner, shall we prepare Dal makhani?"
         },
         {
           "clip": "clip_03.wav",
-          "truth": "Rohan, please pass the roti and fresh paneer to Dadaji.",
-          "no_prompt": "Rohan, please pass the roti and fresh painer to dodagy.",
-          "generic_words_prompt": "Rohan, Please pass the Roti and fresh painer to dodgiji.",
-          "personal_prompt": "Rohan, Please pass the Roti and Fresh Paneer to Dadaji.",
-          "default_lexicon_only": "Rohan, Please the roti and fresh painer Today.",
-          "personal_lexicon_only": "Rohan, Please Roti and fresh Paneer Today.",
-          "personal_prompt_and_lexicon": "Rohan, Please Roti and Fresh Paneer Dadaji."
+          "truth": "Bhaiya, please pass the roti and fresh paneer to Dadaji.",
+          "no_prompt": "Be yott. Please pass the roti and fresh painer to dodaging.",
+          "generic_words_prompt": "Be yott, Please pass the road to and fresh painter to dodgige.",
+          "personal_prompt": "Bhaiya, Please pass the Roti and Fresh Paneer to Dadaji.",
+          "default_lexicon_only": "Be yott. Please the roti and fresh painer to dodaging.",
+          "personal_lexicon_only": "Be yott. Please Roti and fresh Paneer to dodaging.",
+          "personal_prompt_and_lexicon": "Bhaiya, Please Roti and Fresh Paneer Dadaji."
         },
         {
           "clip": "clip_04.wav",
-          "truth": "Doctor Verma told us to check blood pressure tomorrow morning.",
-          "no_prompt": "Dr. Varma told us to check blood pressure tomorrow morning.",
-          "generic_words_prompt": "Dr. Varma told us to check blood pressure tomorrow morning.",
-          "personal_prompt": "Dr. Varma told us to check blood pressure tomorrow morning.",
-          "default_lexicon_only": "Dr. Varma told us to check blood pressure Tomorrow morning.",
-          "personal_lexicon_only": "Dr. Verma told us to check blood pressure Tomorrow morning.",
-          "personal_prompt_and_lexicon": "Dr. Verma told us to check blood pressure Tomorrow morning."
+          "truth": "The doctor told us to check blood pressure tomorrow morning.",
+          "no_prompt": "The doctor told us to check blood pressure tomorrow morning.",
+          "generic_words_prompt": "The doctor told us to check blood pressure tomorrow morning.",
+          "personal_prompt": "The doctor told us to check blood pressure tomorrow morning.",
+          "default_lexicon_only": "Doctor told us to check blood pressure Tomorrow morning.",
+          "personal_lexicon_only": "Doctor told us to check blood pressure Tomorrow morning.",
+          "personal_prompt_and_lexicon": "Doctor told us to check blood pressure Tomorrow morning."
         },
         {
           "clip": "clip_05.wav",
-          "truth": "Sunita, is the evening tea ready or should we make it later?",
-          "no_prompt": "Sunita, is the evening tea ready or should we make it later?",
-          "generic_words_prompt": "Sunita, Is the evening tea ready or should we make it later?",
-          "personal_prompt": "Sunita, is the evening tea ready or should we make it later.",
-          "default_lexicon_only": "Sunita, is the evening Tea ready or should we make it Water?",
-          "personal_lexicon_only": "Sunita the evening Tea ready or should we make it Water?",
-          "personal_prompt_and_lexicon": "Sunita the evening Tea ready or should we make it Water."
+          "truth": "Auntie, is the evening tea ready or should we make it later?",
+          "no_prompt": "ndi, is the evening tea ready or should we make it later?",
+          "generic_words_prompt": "Anti, Is the evening tea ready or should we make it later?",
+          "personal_prompt": "Anti, is the evening tea ready or should we make it later.",
+          "default_lexicon_only": "ndi, is the evening Tea ready or should we make it Water?",
+          "personal_lexicon_only": "ndi, is the evening Tea ready or should we make it Water?",
+          "personal_prompt_and_lexicon": "Anti, is the evening Tea ready or should we make it Water."
         },
         {
           "clip": "clip_06.wav",
-          "truth": "Dadaji went for a peaceful morning walk in the park with Aarav.",
-          "no_prompt": ".G went for a peaceful morning walk in the park with a rave.",
-          "generic_words_prompt": "Dautagee went for a peaceful morning walk in the park with a rave.",
-          "personal_prompt": "Dadaji went for a peaceful morning walk in the park with Aarav.",
-          "default_lexicon_only": ".G went for a peaceful morning walk in the park with a rave.",
-          "personal_lexicon_only": ".G went for a peaceful morning walk in the park with Aarav.",
-          "personal_prompt_and_lexicon": "Dadaji for a peaceful morning walk in the park with Aarav."
+          "truth": "Dadaji went for a peaceful morning walk in the park with Nani.",
+          "no_prompt": ".G went for a peaceful morning walk in the park with nanny.",
+          "generic_words_prompt": "Dautagee went for a peaceful morning walk in the park with Nanny.",
+          "personal_prompt": "Dadaji went for a peaceful morning walk in the park with Nani.",
+          "default_lexicon_only": ".G went for a peaceful morning walk in the park with nanny.",
+          "personal_lexicon_only": ".G went for a peaceful morning walk in the park with Nani.",
+          "personal_prompt_and_lexicon": "Dadaji for a peaceful morning walk in the park with Nani."
         },
         {
           "clip": "clip_07.wav",
@@ -265,10 +265,10 @@
           "truth": "Telmisartan tablet is kept on the dining table near your spectacles.",
           "no_prompt": "Tell Mr. and tablet is kept on the dining table near your spectacles.",
           "generic_words_prompt": "Tell Mr. and tablet is kept on the dining table near your spectacles.",
-          "personal_prompt": "Tell Mr. and Tablet is kept on the dining table near your spectacles.",
+          "personal_prompt": "Tell Missert and Tablet is kept on the dining table near your spectacles.",
           "default_lexicon_only": "Tell Mr. and tablet is kept on the dining table near your spectacles.",
           "personal_lexicon_only": "Tell Mr. and tablet is kept on the dining table near your spectacles.",
-          "personal_prompt_and_lexicon": "Tell Mr. and Tablet is kept on the dining table near your spectacles."
+          "personal_prompt_and_lexicon": "Tell Missert and Tablet is kept on the dining table near your spectacles."
         },
         {
           "clip": "clip_13.wav",
@@ -282,13 +282,13 @@
         },
         {
           "clip": "clip_14.wav",
-          "truth": "Rameshji, please drink some water before taking Atorvastatin.",
-          "no_prompt": "Rammishji, please drink some water before taking a tour of a stadden.",
-          "generic_words_prompt": "Rammishji, Please drink some water before taking a tour of a stadden.",
-          "personal_prompt": "Ramishji, please drink some water before taking a tour of a stadden.",
-          "default_lexicon_only": "Rammishji, Please drink some Water before taking a tour of a stadden.",
-          "personal_lexicon_only": "Rammishji, Please drink some Water before taking a tour of a stadden.",
-          "personal_prompt_and_lexicon": "Ramishji, Please drink some Water before taking a tour of a stadden."
+          "truth": "Uncle, please drink some water before taking Atorvastatin.",
+          "no_prompt": "Uncle, please drink some water before taking a tour of a stadden.",
+          "generic_words_prompt": "Uncle, Please drink some water before taking a tour of a staddon.",
+          "personal_prompt": "Uncle, please drink some water before taking a tour of a stadden.",
+          "default_lexicon_only": "Uncle, Please drink some Water before taking a tour of a stadden.",
+          "personal_lexicon_only": "Uncle, Please drink some Water before taking a tour of a stadden.",
+          "personal_prompt_and_lexicon": "Uncle, Please drink some Water before taking a tour of a stadden."
         },
         {
           "clip": "clip_15.wav",
@@ -305,10 +305,10 @@
           "truth": "Doctor noted age-related presbycusis and recommended continuing daily routine.",
           "no_prompt": "Dr. noted age-related presbycuses and recommended continuing daily routine.",
           "generic_words_prompt": "Dr. Noted age related presbycuses and recommended continuing daily routine.",
-          "personal_prompt": "Dr. noted age related presbycuses and recommended continuing daily routine.",
+          "personal_prompt": "Dr. Nodad Ajo-related Presby Qsus and recommended continuing daily routine.",
           "default_lexicon_only": "Dr. noted age-related presbycuses and recommended continuing daily routine.",
           "personal_lexicon_only": "Dr. noted age-related presbycuses and recommended continuing daily routine.",
-          "personal_prompt_and_lexicon": "Dr. noted age related presbycuses and recommended continuing daily routine."
+          "personal_prompt_and_lexicon": "Dr. Nodad Ajo-related Presby Qsus and recommended continuing daily routine."
         }
       ]
     },
@@ -322,14 +322,14 @@
       "wer_percent": {
         "no_prompt": {
           "development": {
-            "median": 14.5,
-            "min": 14.5,
-            "max": 14.5
+            "median": 15.7,
+            "min": 15.7,
+            "max": 15.7
           },
           "held_out": {
-            "median": 18.8,
-            "min": 18.8,
-            "max": 18.8
+            "median": 17.6,
+            "min": 17.6,
+            "max": 17.6
           },
           "all": {
             "median": 16.7,
@@ -344,48 +344,48 @@
             "max": 13.3
           },
           "held_out": {
-            "median": 18.8,
-            "min": 18.8,
-            "max": 18.8
+            "median": 17.6,
+            "min": 17.6,
+            "max": 17.6
           },
           "all": {
-            "median": 16.1,
-            "min": 16.1,
-            "max": 16.1
+            "median": 15.5,
+            "min": 15.5,
+            "max": 15.5
           }
         },
         "personal_prompt": {
           "development": {
-            "median": 1.2,
-            "min": 1.2,
-            "max": 1.2
+            "median": 3.6,
+            "min": 3.6,
+            "max": 3.6
           },
           "held_out": {
-            "median": 12.9,
-            "min": 12.9,
-            "max": 12.9
+            "median": 11.8,
+            "min": 11.8,
+            "max": 11.8
           },
           "all": {
-            "median": 7.1,
-            "min": 7.1,
-            "max": 7.1
+            "median": 7.7,
+            "min": 7.7,
+            "max": 7.7
           }
         },
         "default_lexicon_only": {
           "development": {
-            "median": 19.3,
-            "min": 19.3,
-            "max": 19.3
+            "median": 21.7,
+            "min": 21.7,
+            "max": 21.7
           },
           "held_out": {
-            "median": 23.5,
-            "min": 23.5,
-            "max": 23.5
+            "median": 22.4,
+            "min": 22.4,
+            "max": 22.4
           },
           "all": {
-            "median": 21.4,
-            "min": 21.4,
-            "max": 21.4
+            "median": 22.0,
+            "min": 22.0,
+            "max": 22.0
           }
         },
         "personal_lexicon_only": {
@@ -395,26 +395,26 @@
             "max": 18.1
           },
           "held_out": {
-            "median": 21.2,
-            "min": 21.2,
-            "max": 21.2
+            "median": 20.0,
+            "min": 20.0,
+            "max": 20.0
           },
           "all": {
-            "median": 19.6,
-            "min": 19.6,
-            "max": 19.6
+            "median": 19.0,
+            "min": 19.0,
+            "max": 19.0
           }
         },
         "personal_prompt_and_lexicon": {
           "development": {
-            "median": 18.1,
-            "min": 18.1,
-            "max": 18.1
+            "median": 19.3,
+            "min": 19.3,
+            "max": 19.3
           },
           "held_out": {
-            "median": 22.4,
-            "min": 22.4,
-            "max": 22.4
+            "median": 21.2,
+            "min": 21.2,
+            "max": 21.2
           },
           "all": {
             "median": 20.2,
@@ -424,9 +424,9 @@
         }
       },
       "whole_clip_real_time_factor": {
-        "median": 0.058,
-        "min": 0.027,
-        "max": 0.101
+        "median": 0.065,
+        "min": 0.05,
+        "max": 0.087
       },
       "last_run_transcripts": [
         {
@@ -441,53 +441,53 @@
         },
         {
           "clip": "clip_02.wav",
-          "truth": "Priya is coming for dinner, shall we prepare dal makhani?",
-          "no_prompt": "Priya is coming for dinner, Shall we prepare Dal Makhani?",
-          "generic_words_prompt": "Priya is coming for dinner, Shall we prepare Dal Makani?",
-          "personal_prompt": "Priya is coming for dinner, shall we prepare Dal makhani?",
-          "default_lexicon_only": "Priya is coming Dinner, Shall we prepare Dal Makhani?",
-          "personal_lexicon_only": "Priya coming Dinner, Shall we prepare Dal makhani?",
-          "personal_prompt_and_lexicon": "Priya coming Dinner, shall we prepare Dal makhani?"
+          "truth": "Chachi is coming for dinner, shall we prepare dal makhani?",
+          "no_prompt": "Chachi is coming for dinner, shall we prepare Dal Makani?",
+          "generic_words_prompt": "Chachee is coming for dinner, Shall we prepare Dal Makhani?",
+          "personal_prompt": "Chachi is coming for dinner, shall we prepare Dal makhani?",
+          "default_lexicon_only": "Chachi is coming Dinner, shall we prepare Dal Makani?",
+          "personal_lexicon_only": "Chachi coming Dinner, shall we prepare Dal makhani?",
+          "personal_prompt_and_lexicon": "Chachi coming Dinner, shall we prepare Dal makhani?"
         },
         {
           "clip": "clip_03.wav",
-          "truth": "Rohan, please pass the roti and fresh paneer to Dadaji.",
-          "no_prompt": "Rohan, please pass the roti and fresh painter to Dottagji.",
-          "generic_words_prompt": "Rohan, Please, Pass the Roti and Fresh Painter to Dottagee.",
-          "personal_prompt": "Rohan, please pass the Roti and fresh Paneer to Dadaji.",
-          "default_lexicon_only": "Rohan, Please the roti and fresh painter to Dottagji.",
-          "personal_lexicon_only": "Rohan, Please Roti and fresh painter to Dottagji.",
-          "personal_prompt_and_lexicon": "Rohan, Please Roti and fresh Paneer Dadaji."
+          "truth": "Bhaiya, please pass the roti and fresh paneer to Dadaji.",
+          "no_prompt": "Biyat, please pass the roti and fresh painter to Dodaji.",
+          "generic_words_prompt": "Biyat, Please, Pass the Roti and Fresh Painter to Dodaji.",
+          "personal_prompt": "Bhiyat, please pass the Roti and fresh painter to Dadaji.",
+          "default_lexicon_only": "Biyat, Please the roti and fresh painter to Dodaji.",
+          "personal_lexicon_only": "Biyat, Please Roti and fresh painter to Dadaji.",
+          "personal_prompt_and_lexicon": "Bhaiya, Please Roti and fresh painter Dadaji."
         },
         {
           "clip": "clip_04.wav",
-          "truth": "Doctor Verma told us to check blood pressure tomorrow morning.",
-          "no_prompt": "Dr Varma told us to check blood pressure tomorrow morning.",
-          "generic_words_prompt": "Dr. Varmatt told us to check blood pressure tomorrow morning.",
-          "personal_prompt": "Dr Verma told us to check blood pressure tomorrow morning.",
-          "default_lexicon_only": "Dr Varma told us to check blood pressure Tomorrow morning.",
-          "personal_lexicon_only": "Dr Verma told us to check blood pressure Tomorrow morning.",
-          "personal_prompt_and_lexicon": "Verma told us to check blood pressure Tomorrow morning."
+          "truth": "The doctor told us to check blood pressure tomorrow morning.",
+          "no_prompt": "The doctor told us to check blood pressure tomorrow morning.",
+          "generic_words_prompt": "The doctor told us to check blood pressure tomorrow morning.",
+          "personal_prompt": "The doctor told us to check blood pressure tomorrow morning.",
+          "default_lexicon_only": "Doctor told us to check blood pressure Tomorrow morning.",
+          "personal_lexicon_only": "Doctor told us to check blood pressure Tomorrow morning.",
+          "personal_prompt_and_lexicon": "Doctor told us to check blood pressure Tomorrow morning."
         },
         {
           "clip": "clip_05.wav",
-          "truth": "Sunita, is the evening tea ready or should we make it later?",
-          "no_prompt": "Sunita is the evening tea ready or should we make it later?",
-          "generic_words_prompt": "Sunita, Is the evening tea ready or should we make it later?",
-          "personal_prompt": "Sunita is the evening tea ready or should we make it later?",
-          "default_lexicon_only": "Sunita is the evening Tea ready or should we make it Water?",
-          "personal_lexicon_only": "Sunita the evening Tea ready or should we make it Water?",
-          "personal_prompt_and_lexicon": "Sunita the evening Tea ready or should we make it Water?"
+          "truth": "Auntie, is the evening tea ready or should we make it later?",
+          "no_prompt": "Anti is the evening tea ready or should we make it later?",
+          "generic_words_prompt": "Anti, Is the evening tea ready or should we make it later?",
+          "personal_prompt": "Anti, is the evening tea ready or should we make it later?",
+          "default_lexicon_only": "Anti is the evening Tea ready or should we make it Water?",
+          "personal_lexicon_only": "Anti is the evening Tea ready or should we make it Water?",
+          "personal_prompt_and_lexicon": "Anti, is the evening Tea ready or should we make it Water?"
         },
         {
           "clip": "clip_06.wav",
-          "truth": "Dadaji went for a peaceful morning walk in the park with Aarav.",
-          "no_prompt": "Donnogy went for a peaceful morning walk in the park with Aruv.",
-          "generic_words_prompt": "Donnogy went for a peaceful morning walk in the park with Aruv.",
-          "personal_prompt": "Dadaji went for a peaceful morning walk in the park with Aarav.",
-          "default_lexicon_only": "Donnogy went for a peaceful morning walk in the park with Aruv.",
-          "personal_lexicon_only": "Donnogy went for a peaceful morning walk in the park with Aarav.",
-          "personal_prompt_and_lexicon": "Dadaji for a peaceful morning walk in the park with Aarav."
+          "truth": "Dadaji went for a peaceful morning walk in the park with Nani.",
+          "no_prompt": "Donnogy went for a peaceful morning walk in the park with nanny.",
+          "generic_words_prompt": "Donnogy went for a peaceful morning walk in the park with Nanny.",
+          "personal_prompt": "Dadaji went for a peaceful morning walk in the park with Nani.",
+          "default_lexicon_only": "Donnogy went for a peaceful morning walk in the park with nanny.",
+          "personal_lexicon_only": "Donnogy went for a peaceful morning walk in the park with Nani.",
+          "personal_prompt_and_lexicon": "Dadaji for a peaceful morning walk in the park with Nani."
         },
         {
           "clip": "clip_07.wav",
@@ -561,13 +561,13 @@
         },
         {
           "clip": "clip_14.wav",
-          "truth": "Rameshji, please drink some water before taking Atorvastatin.",
-          "no_prompt": "Ramishji, please drink some water before taking a tour of Estadon.",
-          "generic_words_prompt": "Ramishji, Please drink some water before taking a tour of Estadon.",
-          "personal_prompt": "Ramishji, please drink some water before taking a tour of Estadon.",
-          "default_lexicon_only": "Ramishji, Please drink some Water before taking a tour of Estadon.",
-          "personal_lexicon_only": "Ramishji, Please drink some Water before taking a tour of Estadon.",
-          "personal_prompt_and_lexicon": "Ramishji, Please drink some Water before taking a tour of Estadon."
+          "truth": "Uncle, please drink some water before taking Atorvastatin.",
+          "no_prompt": "Uncle, please drink some water before taking a tour of Estadon.",
+          "generic_words_prompt": "Uncle, Please drink some water before taking a tour of Estadon.",
+          "personal_prompt": "Uncle, please drink some water before taking a tour of Estadon.",
+          "default_lexicon_only": "Uncle, Please drink some Water before taking a tour of Estadon.",
+          "personal_lexicon_only": "Uncle, Please drink some Water before taking a tour of Estadon.",
+          "personal_prompt_and_lexicon": "Uncle, Please drink some Water before taking a tour of Estadon."
         },
         {
           "clip": "clip_15.wav",

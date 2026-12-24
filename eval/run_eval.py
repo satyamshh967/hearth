@@ -42,7 +42,7 @@ async def evaluate_intent_dataset(dataset_path: Path):
         data = json.load(f)
 
     llm = RuleBasedLLMFallback()
-    user_names = ["Dadaji", "Dada", "Ramesh", "Rameshji", "Uncle"]
+    user_names = ["Dadaji", "Dada", "Grandpa", "Nanaji", "Uncle"]
 
     addr_tp = addr_fp = addr_fn = addr_tn = 0
     q_tp = q_fp = q_fn = q_tn = 0
@@ -97,8 +97,7 @@ async def evaluate_intent_dataset(dataset_path: Path):
 DEVELOPMENT_CLIPS = 8
 # Words a family would plausibly add by hand, taken only from the development clips, so any effect
 # on the held-out clips is not memorised from them.
-PERSONAL_WORDS = ["Dadaji", "Metformin", "Priya", "Dal makhani", "Rohan", "Roti", "Paneer", "Verma", "Sunita", "Aarav",
-                  "Khichdi", "Apollo Clinic"]
+PERSONAL_WORDS = ["Dadaji", "Metformin", "Chachi", "Dal makhani", "Bhaiya", "Roti", "Paneer", "Nani", "Khichdi", "Apollo Clinic"]
 
 # What the default profile used to prompt with. Kept as an arm because it is the evidence for removing it.
 GENERIC_WORDS = ("Hello, Thank you, Please, Welcome, Excuse me, Yes, No, Tomorrow, Today, Meeting, Family, "

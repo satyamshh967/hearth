@@ -23,16 +23,16 @@ You can add your own words (family names, dishes, medicines), and tap a misheard
 
 ## 2. The Friend: How It All Began
 
-Every architectural decision in Hearth began with one person: **Ramesh ("Dadaji")**, a 76-year-old grandfather experiencing age-related bilateral hearing loss. At bustling family dinners—where multiple people converse simultaneously, laugh, pass dishes, and code-switch rapidly between Hindi and English (Hinglish)—Dadaji had gradually started withdrawing. He would smile politely, nod, and look down at his plate, missing the jokes, the banter, and the family news.
+Every architectural decision in Hearth began with one person: an older member of my family with hearing loss. At bustling family dinners—where multiple people converse simultaneously, laugh, pass dishes, and code-switch rapidly between Hindi and English (Hinglish)—it had become hard for them to follow the jokes, the banter, and the family news.
 
-When we tried commercial live captioning tools, they failed him in every way:
+When we tried commercial live captioning tools, they failed in every way:
 - **Cloud Latency**: By the time the cloud transcription appeared on screen, the family was already laughing at the *next* joke.
-- **Mutilated Hinglish**: Indian kinship terms (*Dadaji, Chachi, Beta*), food dishes (*Dal makhani, Paneer, Kheer*), and daily medications (*Metformin, Telmisartan*) were routinely mangled into phonetic English gibberish.
+- **Mutilated Hinglish**: Indian kinship terms (*Dadaji, Chachi, Beta*), food dishes (*Dal makhani, Paneer, Kheer*), and the names of medicines were routinely mangled into phonetic English gibberish.
 - **No Speaker Separation**: A wall of unstyled grey text gave no clue who was talking.
-- **Privacy Fears**: Dadaji refused to have personal family dinner conversations and medical discussions streamed to Big Tech cloud servers.
+- **Privacy Fears**: Personal family conversations should not be streamed to Big Tech cloud servers.
 - **Fragile Internet Dependence**: The moment the Wi-Fi connection hesitated, captions froze completely.
 
-We set out to build a tool that would bring Dadaji back into the conversation. Hearth is a working prototype of it. It has been tested with synthetic speech, and not yet at a real dinner table.
+We set out to build a tool that would bring them back into the conversation. Hearth is a working prototype of it. It has been tested with synthetic speech, and not yet at a real dinner table.
 
 ---
 
@@ -56,10 +56,10 @@ Intel i9-14900HX laptop, CPU only, Whisper base int8. Median of 5 runs over 16 c
 
 | | Median |
 |---|---|
-| First word on screen, after speech starts | 1,128 ms (target 500 ms, **not met**) |
-| Final caption, after speech ends | 934 ms |
-| Word error rate without personal words | 18.8% |
-| Word error rate with personal words | 12.9% |
+| First word on screen, after speech starts | 1,112 ms (target 500 ms, **not met**) |
+| Final caption, after speech ends | 894 ms |
+| Word error rate without personal words | 17.6% |
+| Word error rate with personal words | 11.8% |
 
 The clips are short sentences spoken by one computer voice, so these numbers compare versions of Hearth. They do not predict how it does with real people in a noisy room.
 

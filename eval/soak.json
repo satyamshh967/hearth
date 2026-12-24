@@ -1,7 +1,7 @@
 {
  "command": "python scripts/soak_test.py --minutes 8",
  "minutes": 8.0,
- "timestamp": "2026-12-24T15:54:04+0530",
+ "timestamp": "2026-12-24T20:57:21+0530",
  "hardware": {
   "os": "Windows-11-10.0.26300-SP0",
   "cpu": "Intel(R) Core(TM) i9-14900HX",
@@ -9,674 +9,664 @@
   "python": "3.12.10"
  },
  "profile": "balanced",
- "sentences_played": 81,
- "finals": 91,
- "streaming_updates": 1141,
+ "sentences_played": 82,
+ "finals": 89,
+ "streaming_updates": 1157,
  "updates_after_final": 0,
- "wer_percent": 17.1,
+ "wer_percent": 16.4,
  "quarters": [
   {
    "final_latency_ms": {
     "n": 21,
     "missing": 0,
-    "median": 867.8,
-    "p95": 1078.0,
-    "min": 590.3,
-    "max": 1197.8
+    "median": 843.8,
+    "p95": 1016.9,
+    "min": 756.6,
+    "max": 1044.5
    },
    "memory_mb": {
     "n": 8,
     "missing": 0,
-    "median": 2710.7,
-    "p95": 2718.5,
-    "min": 2618.7,
-    "max": 2719.2
+    "median": 2712.8,
+    "p95": 2715.7,
+    "min": 2618.5,
+    "max": 2715.8
    }
   },
   {
    "final_latency_ms": {
-    "n": 23,
+    "n": 22,
     "missing": 0,
-    "median": 870.2,
-    "p95": 1130.8,
-    "min": 643.0,
-    "max": 1170.1
+    "median": 738.4,
+    "p95": 939.7,
+    "min": 590.4,
+    "max": 945.9
    },
    "memory_mb": {
     "n": 8,
     "missing": 0,
-    "median": 2709.7,
-    "p95": 2716.2,
+    "median": 2717.2,
+    "p95": 2723.7,
     "min": 2706.3,
-    "max": 2716.6
-   }
-  },
-  {
-   "final_latency_ms": {
-    "n": 24,
-    "missing": 0,
-    "median": 814.7,
-    "p95": 927.5,
-    "min": 642.3,
-    "max": 1061.1
-   },
-   "memory_mb": {
-    "n": 8,
-    "missing": 0,
-    "median": 2719.4,
-    "p95": 2725.8,
-    "min": 2710.1,
-    "max": 2727.3
+    "max": 2723.9
    }
   },
   {
    "final_latency_ms": {
     "n": 23,
     "missing": 0,
-    "median": 772.4,
-    "p95": 981.3,
-    "min": 679.4,
-    "max": 1146.3
+    "median": 892.4,
+    "p95": 983.0,
+    "min": 703.6,
+    "max": 1007.2
+   },
+   "memory_mb": {
+    "n": 8,
+    "missing": 0,
+    "median": 2718.5,
+    "p95": 2725.8,
+    "min": 2709.0,
+    "max": 2726.1
+   }
+  },
+  {
+   "final_latency_ms": {
+    "n": 23,
+    "missing": 0,
+    "median": 877.6,
+    "p95": 1008.3,
+    "min": 677.9,
+    "max": 1167.0
    },
    "memory_mb": {
     "n": 9,
     "missing": 0,
-    "median": 2722.0,
-    "p95": 2729.9,
-    "min": 2707.4,
-    "max": 2730.6
+    "median": 2719.1,
+    "p95": 2727.7,
+    "min": 2705.6,
+    "max": 2730.0
    }
   }
  ],
  "memory_samples": [
   {
-   "t": 0.1843574047088623,
-   "mb": 2618.7
+   "t": 0.3791923522949219,
+   "mb": 2618.5
   },
   {
-   "t": 15.530471324920654,
+   "t": 15.81447148323059,
+   "mb": 2714.9
+  },
+  {
+   "t": 31.13008713722229,
+   "mb": 2715.6
+  },
+  {
+   "t": 46.44754719734192,
+   "mb": 2706.3
+  },
+  {
+   "t": 61.831483602523804,
+   "mb": 2715.8
+  },
+  {
+   "t": 77.24292159080505,
+   "mb": 2711.5
+  },
+  {
+   "t": 92.63917636871338,
+   "mb": 2710.9
+  },
+  {
+   "t": 107.9340136051178,
+   "mb": 2714.0
+  },
+  {
+   "t": 123.26714420318604,
+   "mb": 2706.3
+  },
+  {
+   "t": 138.59440231323242,
+   "mb": 2715.0
+  },
+  {
+   "t": 153.7887406349182,
+   "mb": 2706.9
+  },
+  {
+   "t": 168.99978351593018,
    "mb": 2717.1
   },
   {
-   "t": 30.871375799179077,
-   "mb": 2715.1
+   "t": 184.29761719703674,
+   "mb": 2718.1
   },
   {
-   "t": 46.118669509887695,
-   "mb": 2705.8
+   "t": 199.63151216506958,
+   "mb": 2717.3
   },
   {
-   "t": 61.527934551239014,
-   "mb": 2719.2
+   "t": 214.95667624473572,
+   "mb": 2723.9
   },
   {
-   "t": 76.89960837364197,
-   "mb": 2706.0
+   "t": 230.16918277740479,
+   "mb": 2723.3
   },
   {
-   "t": 92.20403552055359,
-   "mb": 2716.4
+   "t": 245.49835443496704,
+   "mb": 2725.3
   },
   {
-   "t": 107.41583609580994,
-   "mb": 2706.3
+   "t": 260.8162434101105,
+   "mb": 2720.3
   },
   {
-   "t": 122.74879288673401,
-   "mb": 2715.4
+   "t": 276.1469976902008,
+   "mb": 2716.8
   },
   {
-   "t": 137.97728085517883,
-   "mb": 2716.6
+   "t": 291.47564005851746,
+   "mb": 2726.1
   },
   {
-   "t": 153.29543471336365,
-   "mb": 2706.3
-  },
-  {
-   "t": 169.05001521110535,
+   "t": 306.88567996025085,
    "mb": 2709.9
   },
   {
-   "t": 184.44824624061584,
-   "mb": 2707.9
+   "t": 322.25749492645264,
+   "mb": 2717.0
   },
   {
-   "t": 199.6502137184143,
-   "mb": 2709.5
+   "t": 337.824556350708,
+   "mb": 2720.0
   },
   {
-   "t": 215.00565242767334,
-   "mb": 2710.5
+   "t": 353.14773654937744,
+   "mb": 2709.0
   },
   {
-   "t": 230.34875202178955,
-   "mb": 2707.8
+   "t": 368.4872922897339,
+   "mb": 2719.1
   },
   {
-   "t": 245.6953067779541,
-   "mb": 2727.3
+   "t": 383.8119912147522,
+   "mb": 2710.7
   },
   {
-   "t": 261.03766775131226,
-   "mb": 2710.1
+   "t": 399.1334500312805,
+   "mb": 2721.1
   },
   {
-   "t": 276.2861912250519,
-   "mb": 2720.8
+   "t": 414.47058033943176,
+   "mb": 2730.0
   },
   {
-   "t": 291.59311532974243,
-   "mb": 2717.9
+   "t": 429.8334023952484,
+   "mb": 2707.7
   },
   {
-   "t": 306.94476079940796,
+   "t": 445.2803521156311,
+   "mb": 2724.3
+  },
+  {
+   "t": 460.71501111984253,
+   "mb": 2710.6
+  },
+  {
+   "t": 476.15115332603455,
    "mb": 2723.0
   },
   {
-   "t": 322.41668915748596,
-   "mb": 2710.3
-  },
-  {
-   "t": 337.71850657463074,
-   "mb": 2717.2
-  },
-  {
-   "t": 352.9568884372711,
-   "mb": 2721.4
-  },
-  {
-   "t": 368.1653907299042,
-   "mb": 2718.2
-  },
-  {
-   "t": 383.4894435405731,
-   "mb": 2730.6
-  },
-  {
-   "t": 398.7964243888855,
-   "mb": 2707.4
-  },
-  {
-   "t": 414.12126064300537,
-   "mb": 2728.9
-  },
-  {
-   "t": 429.43150329589844,
-   "mb": 2722.4
-  },
-  {
-   "t": 444.75781416893005,
-   "mb": 2719.5
-  },
-  {
-   "t": 460.14010286331177,
-   "mb": 2724.5
-  },
-  {
-   "t": 475.4575607776642,
-   "mb": 2722.0
-  },
-  {
-   "t": 490.78655076026917,
-   "mb": 2720.4
+   "t": 491.6373927593231,
+   "mb": 2705.6
   }
  ],
  "finals_detail": [
   {
-   "t": 4.7455010414123535,
-   "latency_ms": 1022.6,
-   "text": "Donnergy, Did you take your metformin today with warm water?"
+   "t": 4.612661123275757,
+   "latency_ms": 884.6,
+   "text": "Donnergy, did you take your metformin today with warm water?"
   },
   {
-   "t": 10.549656629562378,
+   "t": 10.65941834449768,
+   "latency_ms": 892.7,
+   "text": "Chachi is coming for dinner, shall we prepare Dal Makani?"
+  },
+  {
+   "t": 16.65341281890869,
+   "latency_ms": 1016.9,
+   "text": "Be up. please pass the roti and fresh painter to Dodaji."
+  },
+  {
+   "t": 22.00865125656128,
+   "latency_ms": 978.7,
+   "text": "The doctor told us to check blood pressure tomorrow morning."
+  },
+  {
+   "t": 27.48617196083069,
    "latency_ms": 820.1,
-   "text": "Priya is coming for dinner, shall we prepare Dal Makhani?"
+   "text": "Anti, Is the evening tea ready or should we make it later?"
   },
   {
-   "t": 16.60710835456848,
-   "latency_ms": 867.8,
-   "text": "Rohan, please pass the roti and fresh painter to Dottaji."
+   "t": 33.1072723865509,
+   "latency_ms": 813.7,
+   "text": "Donnogy went for a peaceful morning walk in the park with nanny."
   },
   {
-   "t": 22.304211616516113,
-   "latency_ms": 903.8,
-   "text": "Dr. Varmatt told us to check blood pressure tomorrow morning"
-  },
-  {
-   "t": 28.265941619873047,
-   "latency_ms": 1078.0,
-   "text": "Sunita is the evening tea ready or should we make it later?"
-  },
-  {
-   "t": 33.636653900146484,
-   "latency_ms": 801.6,
-   "text": "Dodaji went for a peaceful morning walk in the park with Arove."
-  },
-  {
-   "t": 39.03657650947571,
-   "latency_ms": 976.4,
+   "t": 38.330909729003906,
+   "latency_ms": 854.8,
    "text": "Beta, please finish your bowl of kick -dee quickly."
   },
   {
-   "t": 45.262160778045654,
-   "latency_ms": 871.6,
+   "t": 44.512439012527466,
+   "latency_ms": 756.6,
    "text": "Listen Dotaji, we are going to Apollo clinic on Thursday morning."
   },
   {
-   "t": 50.69894552230835,
-   "latency_ms": 808.3,
+   "t": 50.16762661933899,
+   "latency_ms": 871.2,
    "text": "Dottie was saying that the sweet keir is very delicious tonight."
   },
   {
-   "t": 54.52699589729309,
-   "latency_ms": 590.3,
+   "t": 54.06345796585083,
+   "latency_ms": 758.1,
    "text": "Are you feeling cold dodgy?"
   },
   {
-   "t": 57.458439111709595,
-   "latency_ms": 812.8,
+   "t": 56.863771200180054,
+   "latency_ms": 805.3,
    "text": "Should I turn down the air conditioner?"
   },
   {
-   "t": 62.512662172317505,
-   "latency_ms": 847.9,
+   "t": 62.00424098968506,
+   "latency_ms": 926.2,
    "text": "Could you please pass the water jug across the table?"
   },
   {
-   "t": 68.57799935340881,
-   "latency_ms": 861.5,
-   "text": "Tell Missurton tablet is kept on the dining table near your spectacles."
+   "t": 67.93056535720825,
+   "latency_ms": 810.8,
+   "text": "Tell Mr. Tant tablet is kept on the dining table near your spectacles"
   },
   {
-   "t": 75.34606838226318,
-   "latency_ms": 1072.4,
+   "t": 74.72437047958374,
+   "latency_ms": 1044.5,
    "text": "Yes, Dodaji. We can watch the evening cricket match together after dinner."
   },
   {
-   "t": 81.80922389030457,
-   "latency_ms": 1197.8,
-   "text": "Ramishji, please drink some water before taking a tour of Estadon."
+   "t": 80.56794500350952,
+   "latency_ms": 798.0,
+   "text": "Uncle, please drink some water before taking a tour of Estadon."
   },
   {
-   "t": 87.43422269821167,
-   "latency_ms": 1015.5,
-   "text": "Please pass the Dell Makani and Hot Rotis across table."
-  },
-  {
-   "t": 93.98242712020874,
-   "latency_ms": 683.1,
-   "text": "Dr. Noted -related presbycuses and recommended continuing daily routine"
-  },
-  {
-   "t": 99.96356081962585,
-   "latency_ms": 678.9,
-   "text": "Dodaji, did you take your metform in today with warm water?"
-  },
-  {
-   "t": 106.04002380371094,
-   "latency_ms": 752.3,
-   "text": "Priya is coming for dinner. Shall we prepare Dal Makani?"
-  },
-  {
-   "t": 112.18048596382141,
-   "latency_ms": 894.8,
-   "text": "Rohan, please pass the roti and fresh painter to Dottaji."
-  },
-  {
-   "t": 117.7878897190094,
-   "latency_ms": 872.6,
-   "text": "Dr. Varmatolde us to check blood pressure tomorrow morning."
-  },
-  {
-   "t": 123.59257769584656,
-   "latency_ms": 856.4,
-   "text": "Sunita, is the evening tea ready or should we make it later?"
-  },
-  {
-   "t": 129.30358600616455,
-   "latency_ms": 917.8,
-   "text": "Dodaji went for a peaceful morning walk in the park with Aruv."
-  },
-  {
-   "t": 134.5149519443512,
-   "latency_ms": 899.0,
-   "text": "Beta, please finish your bowl of kick -D quickly."
-  },
-  {
-   "t": 140.79781699180603,
-   "latency_ms": 856.7,
-   "text": "Listen Dotaji, we are going to Apollo Clinic on Thursday morning."
-  },
-  {
-   "t": 146.27234530448914,
-   "latency_ms": 833.6,
-   "text": "Dottie was saying that the sweet keir is very delicious tonight."
-  },
-  {
-   "t": 150.21220231056213,
-   "latency_ms": 722.5,
-   "text": "Are you feeling cold dodgy?"
-  },
-  {
-   "t": 153.0766463279724,
-   "latency_ms": 870.2,
-   "text": "Should I turn down the air conditioner?"
-  },
-  {
-   "t": 158.2480273246765,
-   "latency_ms": 1044.6,
-   "text": "Could you please pass the water jug across the table?"
-  },
-  {
-   "t": 164.42536449432373,
-   "latency_ms": 1170.1,
-   "text": "Tell Mr. Van Tablet is kept on the dining table near your spectacles"
-  },
-  {
-   "t": 170.9504532814026,
-   "latency_ms": 1139.1,
-   "text": "Yes, Dodaji. We can watch the evening cricket match together after dinner."
-  },
-  {
-   "t": 173.6616542339325,
-   "latency_ms": 795.8,
-   "text": "Ramishji, please."
-  },
-  {
-   "t": 177.2103168964386,
-   "latency_ms": 1056.0,
-   "text": "Please drink some water before taking a tour of Estadon."
-  },
-  {
-   "t": 182.89546275138855,
-   "latency_ms": 924.9,
+   "t": 86.33029890060425,
+   "latency_ms": 805.6,
    "text": "Please pass the Dell Makani and Hot Rotis across the table."
   },
   {
-   "t": 189.4910581111908,
-   "latency_ms": 643.0,
-   "text": "Dr. noted age -related presbycuses and recommended continuing daily routine"
-  },
-  {
-   "t": 195.53927063941956,
-   "latency_ms": 709.4,
-   "text": "Dodaji, did you take your metform in today with warm water?"
-  },
-  {
-   "t": 201.58818936347961,
-   "latency_ms": 753.7,
-   "text": "Priya is coming for dinner. Shall we prepare Dal Makhani?"
-  },
-  {
-   "t": 204.65503883361816,
-   "latency_ms": 940.7,
-   "text": "Rohan. Please"
-  },
-  {
-   "t": 207.58806657791138,
-   "latency_ms": 749.4,
-   "text": "Please pass the roti and fresh painter to Dottaggi."
-  },
-  {
-   "t": 213.25024819374084,
-   "latency_ms": 790.0,
-   "text": "Dr. Varmatt told us to check blood pressure tomorrow morning."
-  },
-  {
-   "t": 219.06657576560974,
-   "latency_ms": 775.8,
-   "text": "Sunita, is the evening tea ready or should we make it later?"
-  },
-  {
-   "t": 224.86976146697998,
-   "latency_ms": 932.2,
-   "text": "Donnogy went for a peaceful morning walk in the park with Arove."
-  },
-  {
-   "t": 230.13991260528564,
-   "latency_ms": 974.4,
-   "text": "Beta, please finish your bowl of kick -dee quickly."
-  },
-  {
-   "t": 236.3830361366272,
-   "latency_ms": 933.8,
-   "text": "Listen dotty -jee, we are going to Apollo Clinic on Thursday morning."
-  },
-  {
-   "t": 241.7418975830078,
-   "latency_ms": 752.8,
-   "text": "Dottie was saying that the sweet keyer is very delicious tonight."
-  },
-  {
-   "t": 245.81492042541504,
-   "latency_ms": 827.1,
-   "text": "Are you feeling cold dodgy?"
-  },
-  {
-   "t": 248.5112943649292,
-   "latency_ms": 716.7,
-   "text": "Should I turn down the air conditioner?"
-  },
-  {
-   "t": 253.65872621536255,
-   "latency_ms": 901.8,
-   "text": "Could you please pass the water jug across the table?"
-  },
-  {
-   "t": 259.6061038970947,
-   "latency_ms": 802.3,
-   "text": "Tell Mr. Tantablet is kept on the dining table near your spectacles!"
-  },
-  {
-   "t": 266.26382422447205,
-   "latency_ms": 887.5,
-   "text": "Yes, Dodaji. We can watch the evening cricket match together after dinner.\""
-  },
-  {
-   "t": 269.1837890148163,
-   "latency_ms": 759.9,
-   "text": "Ramishji, please."
-  },
-  {
-   "t": 272.3550193309784,
-   "latency_ms": 648.9,
-   "text": "Please drink some water before taking a tour of Estadon."
-  },
-  {
-   "t": 278.3751389980316,
-   "latency_ms": 860.6,
-   "text": "Please pass the Dell Makani and Hot Rotis across the table."
-  },
-  {
-   "t": 285.31540536880493,
-   "latency_ms": 921.1,
+   "t": 93.48874235153198,
+   "latency_ms": 998.4,
    "text": "Dr. Noted age -related presbycuses and recommended continuing daily routine"
   },
   {
-   "t": 291.27576518058777,
-   "latency_ms": 891.7,
-   "text": "Donnergy. Did you take your metformin today with warm water?"
+   "t": 99.37945222854614,
+   "latency_ms": 915.3,
+   "text": "Dodaji, did you take your metformin today with warm water?"
   },
   {
-   "t": 297.1172661781311,
-   "latency_ms": 738.4,
-   "text": "Priya is coming for dinner, shall we prepare Dal Makhani?"
+   "t": 105.25161123275757,
+   "latency_ms": 826.5,
+   "text": "Chachi is coming for dinner, shall we prepare Dal Makani?"
   },
   {
-   "t": 299.9075195789337,
-   "latency_ms": 642.3,
-   "text": "Rohan. Please"
+   "t": 111.10887598991394,
+   "latency_ms": 772.5,
+   "text": "The yacht, please pass the roti and fresh painter to Dodaji."
   },
   {
-   "t": 303.1791980266571,
-   "latency_ms": 781.3,
-   "text": "Please pass the roti and fresh painter to Dottaggi."
+   "t": 116.62114214897156,
+   "latency_ms": 843.8,
+   "text": "The doctor told us to check blood pressure tomorrow morning."
   },
   {
-   "t": 309.07123017311096,
-   "latency_ms": 1061.1,
-   "text": "Dr. Varmatt told us to check blood pressure tomorrow morning."
+   "t": 122.24048066139221,
+   "latency_ms": 833.7,
+   "text": "Anti, is the evening tea ready or should we make it later?"
   },
   {
-   "t": 314.7749536037445,
-   "latency_ms": 928.4,
-   "text": "Sunita, is the evening tea ready or should we make it later?"
+   "t": 127.90308594703674,
+   "latency_ms": 945.9,
+   "text": "Donnogy went for a peaceful morning walk in the park with Nanny."
   },
   {
-   "t": 320.312881231308,
-   "latency_ms": 831.6,
-   "text": "Donnogy went for a peaceful morning walk in the park with Arov."
-  },
-  {
-   "t": 325.55178713798523,
-   "latency_ms": 834.2,
-   "text": "Beta, please finish your bowl of Kikki quickly."
-  },
-  {
-   "t": 331.9215841293335,
-   "latency_ms": 922.7,
-   "text": "Listen dotty -jee, we are going to Apollo Clinic on Thursday morning."
-  },
-  {
-   "t": 337.42849349975586,
-   "latency_ms": 888.4,
-   "text": "Dottie was saying that the sweet keir is very delicious tonight."
-  },
-  {
-   "t": 341.279625415802,
-   "latency_ms": 733.9,
-   "text": "Are you feeling cold dodgy?"
-  },
-  {
-   "t": 344.1049177646637,
-   "latency_ms": 769.4,
-   "text": "Should I turn down the air conditioner?"
-  },
-  {
-   "t": 349.03961277008057,
-   "latency_ms": 735.3,
-   "text": "Could you please pass the water jug across the table?"
-  },
-  {
-   "t": 355.0652964115143,
-   "latency_ms": 706.4,
-   "text": "Tell Mr. Tant tablet is kept on the dining table near your spectacles."
-  },
-  {
-   "t": 361.5987184047699,
-   "latency_ms": 679.4,
-   "text": "Yes, Dodogy. We can watch the evening cricket match together after dinner.\""
-  },
-  {
-   "t": 367.94744968414307,
-   "latency_ms": 691.2,
-   "text": "Ramishji, please drink some water before taking a tour of Estadon."
-  },
-  {
-   "t": 374.01613092422485,
-   "latency_ms": 953.1,
-   "text": "Please pass the Dell Makani and Hot rotis across the table."
-  },
-  {
-   "t": 380.9088957309723,
-   "latency_ms": 920.9,
-   "text": "Dr. noted age -related presbycuses and recommended continuing daily routine."
-  },
-  {
-   "t": 386.75514554977417,
-   "latency_ms": 788.8,
-   "text": "Dodaji, did you take your metform in today with warm water?"
-  },
-  {
-   "t": 392.8913712501526,
-   "latency_ms": 967.1,
-   "text": "Priya is coming for dinner. Shall we prepare Dal Makhani?"
-  },
-  {
-   "t": 395.48494935035706,
-   "latency_ms": 705.7,
-   "text": "Rohan"
-  },
-  {
-   "t": 398.7276065349579,
-   "latency_ms": 825.5,
-   "text": "Please pass the roti and fresh painter to Dottagee."
-  },
-  {
-   "t": 404.3546118736267,
-   "latency_ms": 748.3,
-   "text": "Dr. Varmatt told us to check blood pressure tomorrow morning."
-  },
-  {
-   "t": 410.12092208862305,
-   "latency_ms": 723.4,
-   "text": "Sunita is the evening tea ready or should we make it later?"
-  },
-  {
-   "t": 416.19071555137634,
-   "latency_ms": 1146.3,
-   "text": "Donaji went for a peaceful morning walk in the park with Arove."
-  },
-  {
-   "t": 421.24702763557434,
-   "latency_ms": 982.9,
+   "t": 133.06699204444885,
+   "latency_ms": 892.2,
    "text": "Beta, please finish your bowl of kick -e -quickly."
   },
   {
-   "t": 427.30922865867615,
-   "latency_ms": 766.2,
+   "t": 139.3106644153595,
+   "latency_ms": 804.3,
    "text": "Listen Dotaji, we are going to Apollo Clinic on Thursday morning."
   },
   {
-   "t": 432.85916924476624,
-   "latency_ms": 772.4,
+   "t": 144.72899055480957,
+   "latency_ms": 732.3,
    "text": "Dottie was saying that the sweet keir is very delicious tonight."
   },
   {
-   "t": 436.8636612892151,
-   "latency_ms": 771.5,
+   "t": 148.7508556842804,
+   "latency_ms": 704.0,
    "text": "Are you feeling cold dodgy?"
   },
   {
-   "t": 439.60561442375183,
-   "latency_ms": 713.5,
+   "t": 151.5218858718872,
+   "latency_ms": 760.2,
    "text": "Should I turn down the air conditioner?"
   },
   {
-   "t": 444.59633350372314,
-   "latency_ms": 738.8,
+   "t": 156.36559343338013,
+   "latency_ms": 590.4,
    "text": "Could you please pass the water jug across the table?"
   },
   {
-   "t": 450.84930396080017,
-   "latency_ms": 947.8,
-   "text": "Tell Mr. then tablet is kept on the dining table near your spectacles!"
+   "t": 162.4944543838501,
+   "latency_ms": 674.1,
+   "text": "Tell Mr. Tant tablet is kept on the dining table near your spectacles!"
   },
   {
-   "t": 457.33595156669617,
-   "latency_ms": 863.3,
+   "t": 169.0245349407196,
+   "latency_ms": 646.0,
    "text": "Yes, Dodaji. We can watch the evening cricket match together after dinner."
   },
   {
-   "t": 463.56909823417664,
-   "latency_ms": 767.5,
-   "text": "Ramishji, please drink some water before taking a tour of Estadon."
+   "t": 175.11666560173035,
+   "latency_ms": 638.3,
+   "text": "Uncle, please drink some water before taking a tour of Estadon."
   },
   {
-   "t": 469.5316390991211,
-   "latency_ms": 915.7,
+   "t": 180.919371843338,
+   "latency_ms": 660.9,
    "text": "Please pass the Dell Makani and Hot Rotis across the table."
   },
   {
-   "t": 476.43096256256104,
-   "latency_ms": 890.6,
+   "t": 188.04970693588257,
+   "latency_ms": 898.5,
    "text": "Dr. noted age -related presbycuses and recommended continuing daily routine"
   },
   {
-   "t": 482.2938389778137,
-   "latency_ms": 771.8,
+   "t": 194.04008793830872,
+   "latency_ms": 879.0,
+   "text": "Dodaji, did you take your metform in today with warm water?"
+  },
+  {
+   "t": 199.8722858428955,
+   "latency_ms": 744.5,
+   "text": "Chachi is coming for dinner. Shall we prepare Dal Makani?"
+  },
+  {
+   "t": 205.92789006233215,
+   "latency_ms": 892.7,
+   "text": "The yacht, Please pass the roti and fresh painter to Dadaji."
+  },
+  {
+   "t": 211.18515133857727,
+   "latency_ms": 714.4,
+   "text": "The doctor told us to check blood pressure tomorrow morning."
+  },
+  {
+   "t": 217.04782104492188,
+   "latency_ms": 941.9,
+   "text": "Anti, is the evening tea ready or should we make it later?"
+  },
+  {
+   "t": 222.54030919075012,
+   "latency_ms": 845.0,
+   "text": "Donnogy went for a peaceful morning walk in the park with Nanny."
+  },
+  {
+   "t": 227.4372158050537,
+   "latency_ms": 611.0,
+   "text": "Beta, please finish your bowl of kick -dee quickly."
+  },
+  {
+   "t": 233.79807043075562,
+   "latency_ms": 596.2,
+   "text": "Listen dodgy, We are going to Apollo clinic on Thursday morning."
+  },
+  {
+   "t": 239.3361759185791,
+   "latency_ms": 627.5,
+   "text": "Dottie was saying that the sweet keir is very delicious tonight."
+  },
+  {
+   "t": 243.461430311203,
+   "latency_ms": 753.2,
+   "text": "Are you feeling cold dodgy?"
+  },
+  {
+   "t": 246.27216029167175,
+   "latency_ms": 814.2,
+   "text": "Should I turn down the air conditioner?"
+  },
+  {
+   "t": 251.43361711502075,
+   "latency_ms": 965.9,
+   "text": "Could you please pass the water jug across the table?"
+  },
+  {
+   "t": 257.2722735404968,
+   "latency_ms": 755.5,
+   "text": "Tell Mr. Tant tablet is kept on the dining table near your spectacles"
+  },
+  {
+   "t": 263.9190535545349,
+   "latency_ms": 803.6,
+   "text": "Yes, Dodaji. We can watch the evening cricket match together after dinner."
+  },
+  {
+   "t": 266.5493197441101,
+   "latency_ms": 703.6,
+   "text": "Uncle"
+  },
+  {
+   "t": 269.9876253604889,
+   "latency_ms": 875.4,
+   "text": "Please drink some water before taking a tour of Estadon."
+  },
+  {
+   "t": 275.7486426830292,
+   "latency_ms": 777.9,
+   "text": "Please pass the Dell Makani and Hot Rotis across the table."
+  },
+  {
+   "t": 282.73508739471436,
+   "latency_ms": 892.4,
+   "text": "Dr. Noted age -related presbycuses and recommended continuing daily routine"
+  },
+  {
+   "t": 288.7193863391876,
+   "latency_ms": 887.8,
+   "text": "Donnergy, did you take your metformin today with warm water?"
+  },
+  {
+   "t": 294.82162404060364,
+   "latency_ms": 950.7,
+   "text": "Chachi is coming for dinner. Shall we prepare Dal Makani?"
+  },
+  {
+   "t": 300.7340409755707,
+   "latency_ms": 984.9,
+   "text": "Be out, Please pass the roti and fresh painter to Dottagji."
+  },
+  {
+   "t": 305.9112215042114,
+   "latency_ms": 728.2,
+   "text": "The doctor told us to check blood pressure tomorrow morning."
+  },
+  {
+   "t": 311.5506360530853,
+   "latency_ms": 785.3,
+   "text": "Anti, is the evening tea ready or should we make it later?"
+  },
+  {
+   "t": 317.4063136577606,
+   "latency_ms": 1007.2,
+   "text": "Donnogy went for a peaceful morning walk in the park with nanny."
+  },
+  {
+   "t": 322.48752522468567,
+   "latency_ms": 920.9,
+   "text": "Beta, please finish your bowl of kick -dee quickly."
+  },
+  {
+   "t": 328.7619388103485,
+   "latency_ms": 897.2,
+   "text": "Listen dotty -jee, we are going to Apollo Clinic on Thursday morning."
+  },
+  {
+   "t": 334.3294792175293,
+   "latency_ms": 928.5,
+   "text": "Dottie was saying that the sweet keer is very delicious tonight."
+  },
+  {
+   "t": 338.1654374599457,
+   "latency_ms": 755.2,
+   "text": "Are you feeling cold dodgy?"
+  },
+  {
+   "t": 341.16288661956787,
+   "latency_ms": 959.1,
+   "text": "Should I turn down the air conditioner?"
+  },
+  {
+   "t": 346.0541112422943,
+   "latency_ms": 924.4,
+   "text": "Could you please pass the water jug across the table?"
+  },
+  {
+   "t": 352.1395683288574,
+   "latency_ms": 925.5,
+   "text": "Tell Mr. tablet is kept on the dining table near your spectacles."
+  },
+  {
+   "t": 358.70594549179077,
+   "latency_ms": 928.1,
+   "text": "Yes, Dodaji. We can watch the evening cricket match together after dinner"
+  },
+  {
+   "t": 361.23017740249634,
+   "latency_ms": 677.9,
+   "text": "Uncle"
+  },
+  {
+   "t": 364.71103143692017,
+   "latency_ms": 867.5,
+   "text": "Please drink some water before taking a tour of Estadon."
+  },
+  {
+   "t": 370.52387952804565,
+   "latency_ms": 862.4,
+   "text": "Please pass the Dell Makani and Hot Rotis across the table."
+  },
+  {
+   "t": 377.33726620674133,
+   "latency_ms": 758.1,
+   "text": "Dr. Noted -related presbycuses and recommended continuing daily routine."
+  },
+  {
+   "t": 383.3533639907837,
+   "latency_ms": 821.4,
    "text": "Dodaji, did you take your metformin today with warm water?"
+  },
+  {
+   "t": 389.31273555755615,
+   "latency_ms": 783.2,
+   "text": "Chachi is coming for dinner. shall we prepare Dal Makani?"
+  },
+  {
+   "t": 395.39812707901,
+   "latency_ms": 920.8,
+   "text": "The yacht, please pass the roti and fresh painter to Dottaggi."
+  },
+  {
+   "t": 400.6850790977478,
+   "latency_ms": 809.4,
+   "text": "The doctor told us to check blood pressure tomorrow morning."
+  },
+  {
+   "t": 406.4257457256317,
+   "latency_ms": 919.6,
+   "text": "Anti, is the evening tea ready or should we make it later?"
+  },
+  {
+   "t": 412.0549020767212,
+   "latency_ms": 991.9,
+   "text": "Donnogy went for a peaceful morning walk in the park with nanny."
+  },
+  {
+   "t": 417.00922751426697,
+   "latency_ms": 738.0,
+   "text": "Beta, please finish your bowl of kick -dee quickly."
+  },
+  {
+   "t": 423.32468914985657,
+   "latency_ms": 730.5,
+   "text": "Listen dotty, we are going to Apollo Clinic on Thursday morning."
+  },
+  {
+   "t": 428.9836599826813,
+   "latency_ms": 886.8,
+   "text": "Dottie was saying that the sweet keer is very delicious tonight."
+  },
+  {
+   "t": 432.89347791671753,
+   "latency_ms": 745.6,
+   "text": "Are you feeling cold dodgy?"
+  },
+  {
+   "t": 435.68294072151184,
+   "latency_ms": 824.7,
+   "text": "Should I turn down the air conditioner?"
+  },
+  {
+   "t": 440.81834626197815,
+   "latency_ms": 942.5,
+   "text": "Could you please pass the water jug across the table?"
+  },
+  {
+   "t": 446.80480694770813,
+   "latency_ms": 877.6,
+   "text": "Tell Mr. Tant tablet is kept on the dining table near your spectacles."
+  },
+  {
+   "t": 453.366872549057,
+   "latency_ms": 892.4,
+   "text": "Yes, Dodaji. We can watch the evening cricket match together after dinner."
+  },
+  {
+   "t": 459.73564052581787,
+   "latency_ms": 1167.0,
+   "text": "Uncle, please drink some water before taking a tour of Estaton."
+  },
+  {
+   "t": 465.3464298248291,
+   "latency_ms": 984.0,
+   "text": "Please pass the Dell Makani and Hot Rotis across the table."
+  },
+  {
+   "t": 472.26074266433716,
+   "latency_ms": 1010.1,
+   "text": "Dr. Noted age -related presbycuses and recommended continuing daily routine"
+  },
+  {
+   "t": 478.17675018310547,
+   "latency_ms": 982.1,
+   "text": "Dodaji, did you take your metform in today with warm water?"
+  },
+  {
+   "t": 484.1585063934326,
+   "latency_ms": 891.1,
+   "text": "Chachi is coming for dinner, shall we prepare Dal Makani?"
   }
  ]
 }
