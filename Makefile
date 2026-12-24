@@ -1,12 +1,12 @@
-.PHONY: app dev test eval build run docker-build docker-up clean help
+.PHONY: app dev dev-backend dev-frontend test eval build docker-build docker-up clean help
 
 help:
-	@echo "Hearth — Assistive Offline Captions & Live Speech Translation"
+	@echo "Hearth — Private live captions on this computer"
 	@echo "Commands:"
 	@echo "  make app          Single-command launcher (builds, starts backend, opens browser)"
 	@echo "  make dev          Start backend API and Vite web dev server"
-	@echo "  make test         Run pytest unit and offline privacy tests"
-	@echo "  make eval         Run streaming latency & WER benchmark harness"
+	@echo "  make test         Run backend and web tests"
+	@echo "  make eval         Run the WER and streaming latency benchmarks, 5 runs each (about 15 minutes)"
 	@echo "  make build        Build frontend PWA bundle"
 	@echo "  make docker-build Build Docker container"
 	@echo "  make docker-up    Run via docker-compose"
@@ -20,6 +20,7 @@ build:
 
 test:
 	python -m pytest tests/ -v
+	cd apps/web && npm test
 
 eval:
 	python eval/run_eval.py --runs 5
@@ -39,7 +40,7 @@ docker-build:
 	docker build -t hearth:latest .
 
 docker-up:
-	docker-compose up -d
+	docker compose up -d
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +

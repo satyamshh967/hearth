@@ -1,5 +1,5 @@
 # Stage 1: Build Frontend PWA
-FROM node:20-alpine AS frontend-builder
+FROM node:24-alpine AS frontend-builder
 WORKDIR /app/apps/web
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY apps/web ./
 RUN npm run build
 
 # Stage 2: Python Backend Runtime
-FROM python:3.11-slim AS runtime
+FROM python:3.12-slim AS runtime
 
 # Install audio dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -26,6 +26,7 @@ RUN pip install --no-cache-dir -r services/core/requirements.txt
 COPY services ./services
 COPY configs ./configs
 COPY prompts ./prompts
+COPY profiles ./profiles
 
 # Copy compiled frontend from builder
 COPY --from=frontend-builder /app/apps/web/dist /app/apps/web/dist
@@ -36,8 +37,8 @@ EXPOSE 8000
 ENV PYTHONUNBUFFERED=1
 ENV HEARTH_PROFILE=balanced
 
-# Healthcheck verifying zero external network dependency
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+# The first start downloads the speech model, hence the long start period.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=300s --retries=3 \
   CMD curl -f http://localhost:8000/api/health || exit 1
 
 CMD ["uvicorn", "services.core.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -62,7 +62,7 @@ async def test_loopback_still_works(guard):
 def test_privacy_endpoint_reports_what_the_guard_saw(guard):
     from services.core.api import main
 
-    client = TestClient(main.app, client=("127.0.0.1", 1))
+    client = TestClient(main.app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 1))
     before = client.get("/api/privacy/verify-offline").json()
     with pytest.raises(PermissionError):
         socket.create_connection(("93.184.216.34", 80), timeout=1)
@@ -112,3 +112,19 @@ def test_launcher_passes_offline_to_the_server_process():
     env = server_env(profile="tiny", strict_offline=True)
     assert env["HEARTH_OFFLINE"] == "1" and env["HEARTH_PROFILE"] == "tiny"
     assert "HEARTH_OFFLINE" not in server_env(profile="tiny", strict_offline=False)
+
+
+def test_launcher_checks_the_server_at_an_address_that_can_be_opened():
+    """0.0.0.0 means 'listen everywhere'; it is not an address to connect to on Windows."""
+    from scripts.launch_hearth import browser_host
+
+    assert browser_host("0.0.0.0") == "127.0.0.1"
+    assert browser_host("192.168.1.20") == "192.168.1.20"
+
+
+def test_launcher_notices_that_the_server_has_stopped():
+    from scripts.launch_hearth import wait_for_server
+
+    dead = subprocess.Popen([sys.executable, "-c", "raise SystemExit(3)"])
+    dead.wait()
+    assert wait_for_server("http://127.0.0.1:9/", dead) is False

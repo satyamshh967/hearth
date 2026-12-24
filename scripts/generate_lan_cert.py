@@ -104,8 +104,8 @@ def generate_certificates(output_dir: str = "certs"):
     print("HOW TO RUN HEARTH WITH HTTPS FOR PHONE TABLE-MIC:")
     print("=" * 65)
     print(f"  uvicorn services.core.api.main:app --host 0.0.0.0 --port 8443 --ssl-keyfile certs/key.pem --ssl-certfile certs/cert.pem")
-    print(f"\nThen on your phone or tablet on the same Wi-Fi network, navigate to:")
-    print(f"  https://{local_ip}:8443")
+    print(f"\nThen on your phone or tablet on the same Wi-Fi network, open the QR code shown by the app, or:")
+    print(f"  https://{local_ip}:8443/?token=<pairing token>")
     print("Accept the self-signed local certificate, and the browser will enable the microphone!")
     print("=" * 65 + "\n")
 

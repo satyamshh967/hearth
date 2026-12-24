@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   hearth:
     build:
@@ -13,8 +11,12 @@ services:
     environment:
       - HEARTH_PROFILE=balanced
       - PYTHONUNBUFFERED=1
+      # Inside a container even your own browser looks like another device, so it needs the token:
+      # HEARTH_PAIRING_TOKEN=<secret> docker compose up, then open http://localhost:8000/?token=<secret>
+      - HEARTH_PAIRING_TOKEN=${HEARTH_PAIRING_TOKEN:?set a secret of your choice}
     volumes:
       - hearth-data:/app/services/core/data
+      - hearth-models:/root/.cache/huggingface
     # Optional GPU reservation if running on host with NVIDIA Container Toolkit
     # deploy:
     #   resources:
@@ -27,3 +29,4 @@ services:
 volumes:
   hearth-data:
     name: hearth-sqlite-data
+  hearth-models:

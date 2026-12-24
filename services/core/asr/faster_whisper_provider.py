@@ -26,8 +26,8 @@ class FasterWhisperProvider(ASRProvider):
         if device == "auto":
             # auto-detect
             try:
-                import torch
-                device = "cuda" if torch.cuda.is_available() else "cpu"
+                import ctranslate2
+                device = "cuda" if ctranslate2.get_cuda_device_count() else "cpu"
                 if device == "cpu" and compute_type == "float16":
                     compute_type = "int8"
             except Exception:
