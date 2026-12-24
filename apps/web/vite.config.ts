@@ -5,7 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    host: '0.0.0.0',
+    // Loopback only: through the proxy every client looks local to the backend, bypassing the LAN token.
+    host: '127.0.0.1',
     proxy: {
       '/api': {
         target: 'http://localhost:8000',

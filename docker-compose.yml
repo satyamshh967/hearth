@@ -9,7 +9,7 @@ services:
     container_name: hearth-assistive
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"  # loopback only; expose to LAN deliberately
     environment:
       - HEARTH_PROFILE=balanced
       - PYTHONUNBUFFERED=1

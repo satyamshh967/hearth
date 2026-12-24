@@ -34,6 +34,7 @@ import {
   recordCorrection,
   renameSpeakerApi,
   simplifyPlainLanguageApi,
+  withToken,
 } from './services/api';
 
 export const App: React.FC = () => {
@@ -149,7 +150,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const host = window.location.host;
-    const wsUrl = `${protocol}//${host}/ws?room=${encodeURIComponent(roomId)}&role=${encodeURIComponent(deviceRole)}`;
+    const wsUrl = withToken(`${protocol}//${host}/ws?room=${encodeURIComponent(roomId)}&role=${encodeURIComponent(deviceRole)}`);
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Smartphone, X, Copy, Check } from 'lucide-react';
+import { fetchPairingToken } from '../services/api';
 
 interface TableMicModalProps {
   isOpen: boolean;
@@ -15,13 +16,18 @@ export const TableMicModal: React.FC<TableMicModalProps> = ({
 }) => {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
-
-  // Generate pairing URL
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
-  const pairingUrl = `${origin}/?room=${encodeURIComponent(roomId)}&role=mic`;
+  const [token, setToken] = useState<string>('');
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen) fetchPairingToken().then(setToken).catch(() => setToken(''));
+  }, [isOpen]);
+
+  // Generate pairing URL (the server refuses LAN devices that lack this token)
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+  const pairingUrl = `${origin}/?room=${encodeURIComponent(roomId)}&role=mic&token=${encodeURIComponent(token)}`;
+
+  useEffect(() => {
+    if (isOpen && token) {
       QRCode.toDataURL(pairingUrl, {
         width: 250,
         margin: 2,

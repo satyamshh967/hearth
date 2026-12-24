@@ -9,7 +9,7 @@ import {
   Subtitles,
   Download,
 } from 'lucide-react';
-import { fetchSessions, fetchSession, toggleMemoryConfirmed } from '../services/api';
+import { fetchSessions, fetchSession, toggleMemoryConfirmed, withToken } from '../services/api';
 
 interface SessionHistoryModalProps {
   isOpen: boolean;
@@ -135,7 +135,7 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <a
-                      href={`/api/sessions/${selectedSession.session_id}/export/markdown`}
+                      href={withToken(`/api/sessions/${selectedSession.session_id}/export/markdown`)}
                       download={`hearth_${selectedSession.session_id}.md`}
                       className="flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
                       title="Download Markdown Transcript"
@@ -144,7 +144,7 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
                       <span>MD</span>
                     </a>
                     <a
-                      href={`/api/sessions/${selectedSession.session_id}/export/srt`}
+                      href={withToken(`/api/sessions/${selectedSession.session_id}/export/srt`)}
                       download={`hearth_${selectedSession.session_id}.srt`}
                       className="flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
                       title="Download SubRip Subtitles (.SRT) with source and translations"
@@ -153,7 +153,7 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
                       <span>SRT</span>
                     </a>
                     <a
-                      href={`/api/sessions/${selectedSession.session_id}/export/vtt`}
+                      href={withToken(`/api/sessions/${selectedSession.session_id}/export/vtt`)}
                       download={`hearth_${selectedSession.session_id}.vtt`}
                       className="flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
                       title="Download WebVTT Captions (.VTT)"
@@ -162,7 +162,7 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
                       <span>VTT</span>
                     </a>
                     <a
-                      href={`/api/sessions/${selectedSession.session_id}/export/ics`}
+                      href={withToken(`/api/sessions/${selectedSession.session_id}/export/ics`)}
                       download={`hearth_${selectedSession.session_id}.ics`}
                       className="flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
                       title="Add extracted reminders to Calendar (.ICS)"

@@ -3,8 +3,8 @@ import sys
 import logging
 from pathlib import Path
 from typing import Optional, List
-from fastapi import FastAPI, WebSocket, Query, HTTPException, Response
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, WebSocket, Query, HTTPException, Response, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -21,6 +21,7 @@ from ..profiles.profile_manager import ProfileManager
 from ..packs.manager import LanguagePackManager
 from ..translation.streaming_translator import StreamingTranslator
 from .ws import HearthWSServer
+from .security import refusal_reason, is_loopback, PAIRING_TOKEN
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("hearth")
@@ -32,13 +33,21 @@ app = FastAPI(
     version="2.0.0"
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+
+
+@app.middleware("http")
+async def guard_api(request: Request, call_next):
+    # No CORS headers are ever sent: the UI is served same-origin (or via the Vite proxy).
+    if request.url.path.startswith("/api/"):
+        reason = refusal_reason(
+            request.client.host if request.client else None,
+            request.headers.get("origin"),
+            request.headers.get("host"),
+            request.headers.get("x-hearth-token") or request.query_params.get("token"),
+        )
+        if reason:
+            return JSONResponse({"detail": reason}, status_code=403)
+    return await call_next(request)
 
 # Load configuration
 config: HearthConfig = load_config()
@@ -347,12 +356,31 @@ def verify_offline():
     }
 
 
+@app.get("/api/pairing")
+def pairing(request: Request):
+    """Token for the table-mic QR code. Only this machine may ask for it."""
+    if not is_loopback(request.client.host if request.client else None):
+        raise HTTPException(status_code=403, detail="pairing info is only available on the host machine")
+    return {"token": PAIRING_TOKEN}
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(
     websocket: WebSocket,
     room: str = Query("default"),
-    role: str = Query("all")
+    role: str = Query("all"),
+    token: Optional[str] = Query(None),
 ):
+    reason = refusal_reason(
+        websocket.client.host if websocket.client else None,
+        websocket.headers.get("origin"),
+        websocket.headers.get("host"),
+        token,
+    )
+    if reason:
+        logger.warning(f"Refused WebSocket ({reason}) from {websocket.client}")
+        await websocket.close(code=1008)
+        return
     await ws_server.handle_websocket(websocket, room_id=room, role=role)
 
 
