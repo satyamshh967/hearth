@@ -42,5 +42,19 @@ class WhisperModel(_WhisperModel):
             logger.warning(f"First run: downloading the speech model '{model_size}' from Hugging Face")
             super().__init__(model_size, **kwargs)
 
+    _latest = None  # (features, encoding)
+
     def encode(self, features):
-        return super().encode(np.ascontiguousarray(trim_padding(features)))
+        # Detecting the language encodes the audio, then decoding encodes the same audio again.
+        features = np.ascontiguousarray(trim_padding(features))
+        latest = self._latest  # one read, because rooms decode on different threads
+        if latest is None or not np.array_equal(latest[0], features):
+            latest = self._latest = (features, super().encode(features))
+        return latest[1]
+
+    def detect_language(self, audio=None, features=None, **kwargs):
+        # Decoding ignores the last 10 ms frame, which faster-whisper added as padding. Ignore it here
+        # too, so that both encode exactly the same input and the encoding can be reused.
+        if features is not None:
+            features = features[..., :-1]
+        return super().detect_language(audio, features, **kwargs)

@@ -19,3 +19,20 @@ def test_window_always_covers_the_audio_with_a_margin(audio_sec, window_sec):
 def test_batched_features_and_pure_padding():
     assert trim_padding(np.stack([padded_features(2), padded_features(12)])).shape == (2, 80, 1500)
     assert trim_padding(np.zeros((80, 3000), np.float32)).shape == (80, 1000)
+
+
+def test_audio_is_not_encoded_twice_when_the_language_is_detected(monkeypatch):
+    """faster-whisper encodes once to detect the language and again to decode the same audio."""
+    from services.core.asr import whisper_model
+
+    encoded, detected = [], []
+    base = whisper_model._WhisperModel
+    monkeypatch.setattr(base, "encode", lambda self, f: encoded.append(f.shape) or len(encoded))
+    monkeypatch.setattr(base, "detect_language", lambda self, audio, features, **_: detected.append(self.encode(features)))
+    model = whisper_model.WhisperModel.__new__(whisper_model.WhisperModel)
+
+    features = padded_features(2.01)  # 201 frames; faster-whisper decodes only the first 200
+    model.detect_language(features=features[:, :201])
+    decoding_input = features[:, :200]
+    assert model.encode(decoding_input) == detected[0] == 1
+    assert model.encode(padded_features(3)) == 2, "other audio is encoded afresh"
