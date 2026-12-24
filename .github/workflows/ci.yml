@@ -33,7 +33,7 @@ jobs:
     - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '20'
+        node-version: '24'
         cache: 'npm'
         cache-dependency-path: apps/web/package-lock.json
 
@@ -42,6 +42,7 @@ jobs:
         cd apps/web
         npm ci
         npm run build
+        npm test
 
     - name: Run Test Suite (with HEARTH_MOCK_ASR for fast CI)
       env:

@@ -5,11 +5,15 @@ export class AudioCaptureService {
   private scriptProcessor: ScriptProcessorNode | null = null;
   private onDataCallback: ((buffer: ArrayBuffer) => void) | null = null;
   private isCapturing = false;
+  private starting: Promise<void> | null = null;
 
-  constructor() {}
+  start(onData: (buffer: ArrayBuffer) => void, onEnded: () => void = () => {}): Promise<void> {
+    if (this.isCapturing) return Promise.resolve();
+    this.starting ??= this.open(onData, onEnded).finally(() => (this.starting = null));
+    return this.starting;
+  }
 
-  async start(onData: (buffer: ArrayBuffer) => void) {
-    if (this.isCapturing) return;
+  private async open(onData: (buffer: ArrayBuffer) => void, onEnded: () => void) {
     this.onDataCallback = onData;
 
     try {
@@ -22,6 +26,13 @@ export class AudioCaptureService {
           autoGainControl: true,
         },
         video: false,
+      });
+      // Unplugged, or permission withdrawn. Not fired when we stop the track ourselves.
+      this.mediaStream.getTracks().forEach((track) => {
+        track.onended = () => {
+          this.stop();
+          onEnded();
+        };
       });
 
       this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)({
@@ -76,6 +87,7 @@ export class AudioCaptureService {
       this.isCapturing = true;
     } catch (err) {
       console.error('Failed to access microphone:', err);
+      this.stop(); // the microphone may already be open
       throw err;
     }
   }

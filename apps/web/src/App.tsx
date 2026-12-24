@@ -25,6 +25,8 @@ import { PrivacyModal } from './components/PrivacyModal';
 import { SpeakerRenameModal } from './components/SpeakerRenameModal';
 
 import { audioCapture } from './services/audio';
+import { ReconnectingSocket, ConnectionState } from './services/socket';
+import { keepRecent, replaceWord } from './services/text';
 import { playGentleChime, triggerHaptic } from './services/chime';
 import {
   fetchHealth,
@@ -98,7 +100,8 @@ export const App: React.FC = () => {
   const [lexiconItems, setLexiconItems] = useState<LexiconItem[]>([]);
 
   // WebSocket Ref
-  const wsRef = useRef<WebSocket | null>(null);
+  const wsRef = useRef<ReconnectingSocket | null>(null);
+  const [connection, setConnection] = useState<ConnectionState>('connecting');
 
   // Keyboard Shortcuts: Ctrl+Shift+L for Debug HUD, Space for mic start/stop
   useEffect(() => {
@@ -108,12 +111,12 @@ export const App: React.FC = () => {
         setIsDebugHudOpen((prev) => !prev);
       } else if (e.code === 'Space' && e.target === document.body) {
         e.preventDefault();
-        handleToggleListening();
+        latest.current.handleToggleListening();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isListening]);
+  }, []);
 
   // Sync settings to localStorage
   useEffect(() => {
@@ -149,33 +152,32 @@ export const App: React.FC = () => {
   // Connect WebSocket
   useEffect(() => {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = window.location.host;
-    const wsUrl = withToken(`${protocol}//${host}/ws?room=${encodeURIComponent(roomId)}&role=${encodeURIComponent(deviceRole)}`);
-
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      console.log('Connected to Hearth WebSocket server:', wsUrl);
-    };
-
-    ws.onmessage = (event) => {
-      try {
-        const msg = JSON.parse(event.data);
-        handleServerMessage(msg);
-      } catch (err) {
-        console.error('Failed to parse WebSocket message:', err);
-      }
-    };
-
-    ws.onclose = () => {
-      console.log('WebSocket connection closed.');
-    };
-
-    return () => {
-      ws.close();
-    };
+    const socket = new ReconnectingSocket({
+      url: () =>
+        withToken(
+          `${protocol}//${window.location.host}/ws?room=${encodeURIComponent(roomId)}&role=${encodeURIComponent(deviceRole)}`
+        ),
+      onMessage: (msg) => latest.current.handleServerMessage(msg),
+      onState: (state) => {
+        setConnection(state);
+        if (state === 'reconnecting') {
+          setStreamingState(null);
+          setIsCatchupLoading(false);
+        }
+      },
+      onReopen: () => latest.current.restoreRoomSettings(),
+    });
+    wsRef.current = socket;
+    return () => socket.close();
   }, [roomId, deviceRole]);
+
+  // A restarted server has forgotten the mode and languages chosen here.
+  const restoreRoomSettings = () => {
+    sendJson({ type: 'set_mode', mode: activeMode });
+    sendJson({ type: 'set_language_pair', source_lang: sourceLang, target_lang: targetLang });
+  };
+
+  const sendJson = (message: object) => wsRef.current?.send(JSON.stringify(message)) ?? false;
 
   // Handle incoming server messages
   const handleServerMessage = (msg: any) => {
@@ -185,6 +187,8 @@ export const App: React.FC = () => {
       if (msg.latency_ms) setLatencyMs(msg.latency_ms);
       if (msg.profile) setModelProfile(msg.profile);
       if (msg.mode) setActiveMode(msg.mode);
+      if (msg.source_lang) setSourceLang(msg.source_lang);
+      if (msg.target_lang) setTargetLang(msg.target_lang);
       if (msg.active_profile) setActiveProfileName(msg.active_profile);
 
     } else if (msg.type === 'streaming_update') {
@@ -208,25 +212,6 @@ export const App: React.FC = () => {
         const trueLatency = (renderTime - msg.t_capture) * 1000;
         setTotalSpokenToDisplayMs(trueLatency);
       }
-
-    } else if (msg.type === 'partial') {
-      setStreamingState((prev) => {
-        if (!prev) {
-          return {
-            utt_id: msg.utt_id || 'stream',
-            committed_source: '',
-            tentative_source: msg.text || '',
-            committed_translated: '',
-            tentative_translated: '',
-            speaker: 'Speaker',
-            source_lang: sourceLang,
-            target_lang: targetLang,
-            mode: activeMode,
-            t_capture: msg.t_capture || renderTime,
-          };
-        }
-        return prev;
-      });
 
     } else if (msg.type === 'final') {
       // Utterance finalized at silence endpoint
@@ -252,7 +237,7 @@ export const App: React.FC = () => {
         latency_breakdown: msg.latency_breakdown,
       };
 
-      setUtterances((prev) => [...prev, newUtt]);
+      setUtterances((prev) => keepRecent(prev, newUtt));
       if (msg.latency_ms) setLatencyMs(msg.latency_ms);
 
       if (msg.t_capture) {
@@ -306,43 +291,36 @@ export const App: React.FC = () => {
       try {
         setHasStartedSession(true);
 
-        await audioCapture.start((buffer) => {
-          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-            wsRef.current.send(buffer);
-          }
-        });
+        await audioCapture.start(
+          (buffer) => wsRef.current?.send(buffer),
+          () => setIsListening(false)
+        );
         setIsListening(true);
       } catch (err) {
-        alert('Microphone permission required to capture audio.');
+        alert('Could not start the microphone. Check that one is connected and that this page may use it.');
       }
     }
   };
 
+  // Long-lived listeners call through this, so they always see the current mode, language and settings.
+  const latest = useRef({ handleServerMessage, restoreRoomSettings, handleToggleListening });
+  latest.current = { handleServerMessage, restoreRoomSettings, handleToggleListening };
+
   // Mode switching
   const handleSelectMode = (mode: AppMode) => {
     setActiveMode(mode);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'set_mode', mode }));
-    }
+    sendJson({ type: 'set_mode', mode });
   };
 
   // Language pair switching
   const handleSelectSourceLang = (lang: string) => {
     setSourceLang(lang);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({ type: 'set_language_pair', source_lang: lang, target_lang: targetLang })
-      );
-    }
+    sendJson({ type: 'set_language_pair', source_lang: lang, target_lang: targetLang });
   };
 
   const handleSelectTargetLang = (lang: string) => {
     setTargetLang(lang);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({ type: 'set_language_pair', source_lang: sourceLang, target_lang: lang })
-      );
-    }
+    sendJson({ type: 'set_language_pair', source_lang: sourceLang, target_lang: lang });
   };
 
   const handleSwapLanguages = () => {
@@ -351,11 +329,7 @@ export const App: React.FC = () => {
     const oldTgt = targetLang;
     setSourceLang(oldTgt);
     setTargetLang(oldSrc);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({ type: 'set_language_pair', source_lang: oldTgt, target_lang: oldSrc })
-      );
-    }
+    sendJson({ type: 'set_language_pair', source_lang: oldTgt, target_lang: oldSrc });
   };
 
   // Offline speech synthesis
@@ -388,25 +362,13 @@ export const App: React.FC = () => {
 
   const handleSaveCorrection = async (original: string, corrected: string) => {
     await recordCorrection(original, corrected, correctionTarget.context);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({
-          type: 'correct_word',
-          original,
-          corrected,
-          context: correctionTarget.context,
-        })
-      );
-    }
+    sendJson({ type: 'correct_word', original, corrected, context: correctionTarget.context });
     setUtterances((prev) =>
-      prev.map((u) => {
-        const regex = new RegExp(`\\b${original}\\b`, 'gi');
-        return {
-          ...u,
-          text: u.text.replace(regex, corrected),
-          words: u.words?.map((w) => (w.w.toLowerCase() === original.toLowerCase() ? { ...w, w: corrected } : w)),
-        };
-      })
+      prev.map((u) => ({
+        ...u,
+        text: replaceWord(u.text, original, corrected),
+        words: u.words?.map((w) => ({ ...w, w: replaceWord(w.w, original, corrected) })),
+      }))
     );
     await loadLexicon();
     setIsCorrectionOpen(false);
@@ -419,15 +381,7 @@ export const App: React.FC = () => {
 
   const handleSaveSpeakerRename = async (speakerId: string, newName: string) => {
     await renameSpeakerApi(speakerId, newName);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(
-        JSON.stringify({
-          type: 'rename_speaker',
-          speaker_id: speakerId,
-          new_name: newName,
-        })
-      );
-    }
+    sendJson({ type: 'rename_speaker', speaker_id: speakerId, new_name: newName });
     setUtterances((prev) =>
       prev.map((u) =>
         (u.speaker_id === speakerId || u.speaker === speakerId || u.speaker === renameTarget?.name)
@@ -440,11 +394,8 @@ export const App: React.FC = () => {
 
   // Catch-up Recap
   const handleOpenCatchup = () => {
-    setIsCatchupLoading(true);
     setIsCatchupOpen(true);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'catchup' }));
-    }
+    setIsCatchupLoading(sendJson({ type: 'catchup' }));
   };
 
   // Plain Language Simplification
@@ -482,6 +433,12 @@ export const App: React.FC = () => {
         modelProfile={modelProfile}
         latencyMs={latencyMs}
       />
+
+      {connection === 'reconnecting' && (
+        <div role="alert" className="px-4 py-2 bg-rose-900 text-white text-base font-bold text-center">
+          Connection lost. Reconnecting… Anything said now is not being captioned.
+        </div>
+      )}
 
       {/* Addressed-to-Me Ambient Notification Banner */}
       {activeAlert && (

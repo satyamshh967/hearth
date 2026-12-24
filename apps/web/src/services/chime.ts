@@ -32,6 +32,7 @@ export function playGentleChime() {
     gain2.connect(ctx.destination);
     osc2.start(now + 0.15);
     osc2.stop(now + 0.7);
+    osc2.onended = () => void ctx.close(); // browsers allow only a few open contexts
   } catch (e) {
     console.debug('Chime audio play prevented:', e);
   }

@@ -8,6 +8,8 @@ class PCMRecorderProcessor extends AudioWorkletProcessor {
     this.chunkSize = 640; // 40ms at 16kHz
     this.buffer = new Float32Array(this.chunkSize);
     this.bufferIndex = 0;
+    this.position = 0; // where to read next, in input samples from the start of the current block
+    this.lastSample = 0;
   }
 
   process(inputs, outputs, parameters) {
@@ -17,21 +19,18 @@ class PCMRecorderProcessor extends AudioWorkletProcessor {
     const channelData = input[0]; // Float32 mono channel
     const sampleRateRatio = sampleRate / this.targetSampleRate;
 
-    // Resample to 16kHz
-    let resampled;
-    if (sampleRateRatio === 1) {
-      resampled = channelData;
-    } else {
-      const outputLength = Math.floor(channelData.length / sampleRateRatio);
-      resampled = new Float32Array(outputLength);
-      for (let i = 0; i < outputLength; i++) {
-        const originalIndex = i * sampleRateRatio;
-        const indexFloor = Math.floor(originalIndex);
-        const indexCeil = Math.min(indexFloor + 1, channelData.length - 1);
-        const fraction = originalIndex - indexFloor;
-        resampled[i] = channelData[indexFloor] * (1 - fraction) + channelData[indexCeil] * fraction;
-      }
+    // Linear interpolation. The read position and last sample carry over between blocks: restarting
+    // at every 128-sample block dropped over 1% of the audio at 44.1 and 48 kHz.
+    // shortcut: no low-pass filter, only matters if the browser ignores our request for 16 kHz.
+    const resampled = [];
+    const n = channelData.length;
+    for (; this.position < n - 1; this.position += sampleRateRatio) {
+      const i = Math.floor(this.position);
+      const before = i < 0 ? this.lastSample : channelData[i];
+      resampled.push(before + (channelData[i + 1] - before) * (this.position - i));
     }
+    this.position -= n;
+    this.lastSample = channelData[n - 1];
 
     // Accumulate into 40ms chunks
     for (let i = 0; i < resampled.length; i++) {
