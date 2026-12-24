@@ -142,7 +142,7 @@ class RuleBasedLLMFallback(LLMProvider):
         else:
             # General polite quick replies
             replies = [
-                QuickReply(label="Yes / Absolutely", text="Yes, that sounds good."),
+                QuickReply(label="Yes", text="Yes, that sounds good."),
                 QuickReply(label="No, thank you", text="No thank you, I am fine for now."),
                 QuickReply(label="Later please", text="Let's check in a bit later.")
             ]

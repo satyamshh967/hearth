@@ -194,6 +194,14 @@ class HearthWSServer:
             )
         return self.states[room_id]
 
+    @staticmethod
+    def _word_list_status(state: AudioSessionState) -> dict:
+        return {
+            "active_profile": state.profile.name,
+            "profile_id": state.profile.id,
+            "vocatives": state.profile.vocative_triggers,
+        }
+
     async def handle_websocket(self, websocket: WebSocket, room_id: str = "default", role: str = "all"):
         await self.manager.connect(websocket, room_id, role)
         state = self.get_or_create_state(room_id)
@@ -206,7 +214,7 @@ class HearthWSServer:
             "mode": state.mode,
             "source_lang": state.source_lang,
             "target_lang": state.target_lang,
-            "active_profile": state.profile.name,
+            **self._word_list_status(state),
             "room_id": room_id,
             "session_id": state.session_id,
             "speakers": state.diarizer.get_speakers(),
@@ -293,7 +301,7 @@ class HearthWSServer:
                 state.profile = self.profile_manager.get_active_profile()
                 await self.manager.broadcast(state.room_id, {
                     "type": "status",
-                    "active_profile": state.profile.name,
+                    **self._word_list_status(state),
                 })
 
         elif msg_type == "rename_speaker":
@@ -519,7 +527,7 @@ class HearthWSServer:
                     "type": "alert",
                     "kind": "name",
                     "utt_id": utt_id,
-                    "vocative": alert_res.user_vocative_used or "Direct address",
+                    "vocative": alert_res.user_vocative_used or "",
                     "urgency": alert_res.urgency,
                     "reasoning": alert_res.reasoning,
                 })

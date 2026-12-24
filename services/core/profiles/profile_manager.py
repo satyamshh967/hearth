@@ -67,7 +67,7 @@ DEFAULT_PROFILES = {
             "Dinner", "Recipe", "Tea", "Chai", "Water", "Plate", "Dessert", "Medicine"
         ],
         protected_terms=["Grandma", "Grandpa", "Chai"],
-        vocative_triggers=["grandpa", "grandma", "dad", "mom", "listen"],
+        vocative_triggers=["grandpa", "grandma", "dad", "mom", "dadaji", "listen"],
         preferred_source_lang="en",
         preferred_target_lang="hi",
     ),

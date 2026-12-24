@@ -17,7 +17,7 @@ async def labels(text):
     "Is the weather fantastic?",                              # eat, fan
 ])
 async def test_letters_inside_other_words_do_not_choose_the_replies(text):
-    assert (await labels(text))[0] == "Yes / Absolutely"
+    assert (await labels(text))[0] == "Yes"
 
 
 @pytest.mark.asyncio

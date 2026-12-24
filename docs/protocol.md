@@ -39,7 +39,7 @@ Names a speaker in this room, for sentences from now on:
 {
   "type": "rename_speaker",
   "speaker_id": "Speaker 2",
-  "new_name": "Priya"
+  "new_name": "Chachi"
 }
 ```
 
@@ -87,9 +87,11 @@ Sent on connection, and with only the changed fields when a setting changes:
   "source_lang": "auto",
   "target_lang": "en",
   "active_profile": "Default (General)",
+  "profile_id": "default",
+  "vocatives": ["hey", "listen", "excuse me"],
   "room_id": "TABLE-4821",
   "session_id": "a1b2c3d4",
-  "speakers": {"Speaker 1": "Priya"}
+  "speakers": {"Speaker 1": "Chachi"}
 }
 ```
 
@@ -100,8 +102,8 @@ Sent while someone is speaking. Committed words no longer change; tentative ones
   "type": "streaming_update",
   "utt_id": "c4d5e6f7",
   "speaker_id": "Speaker 1",
-  "speaker": "Priya",
-  "committed_source": "Priya is coming",
+  "speaker": "Chachi",
+  "committed_source": "Chachi is coming",
   "tentative_source": "for dinner",
   "committed_translated": "",
   "tentative_translated": "",
@@ -123,15 +125,15 @@ Sent once per sentence. No update with the same `utt_id` follows it.
   "type": "final",
   "utt_id": "c4d5e6f7",
   "speaker_id": "Speaker 1",
-  "speaker": "Priya",
-  "text": "Priya is coming for dinner.",
+  "speaker": "Chachi",
+  "text": "Chachi is coming for dinner.",
   "translated_text": "",
   "lang": "auto",
   "task": "transcribe",
   "start": 12.4,
   "end": 14.9,
   "latency_ms": 1010.0,
-  "words": [{"w": "Priya", "conf": 0.98}]
+  "words": [{"w": "Chachi", "conf": 0.98}]
 }
 ```
 - `latency_ms`: from the end of speech to this message. It includes the 0.5 s pause that ends a sentence.
@@ -170,8 +172,8 @@ Response to the "What did I miss?" button:
 ```json
 {
   "type": "recap",
-  "text": "Priya shared that Dr. Verma reviewed Dadaji's blood sugar reports and confirmed fasting is 118. Sunita and Rohan agreed to keep dinner light tonight.",
-  "topic": "Doctor Verma's review of Dadaji's blood sugar",
-  "speakers": ["Priya", "Sunita", "Rohan"]
+  "text": "Chachi, Bhaiya were talking about travel plans and work schedules. Most recently: \"The train leaves at nine on Sunday.\"",
+  "topic": "Travel plans and work schedules",
+  "speakers": ["Chachi", "Bhaiya"]
 }
 ```

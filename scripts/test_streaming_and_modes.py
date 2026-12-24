@@ -130,7 +130,7 @@ async def test_streaming_captions_mode():
 
 async def test_streaming_listening_and_translation_mode():
     print("\n" + "=" * 70)
-    print("STEP 3: Testing Live Listening & Translation Mode (Clause MT)")
+    print("STEP 3: Testing Translate mode (Clause MT)")
     print("=" * 70)
 
     room_id = f"TEST-TRANS-{int(time.time()*1000)%100000}"
@@ -191,7 +191,7 @@ async def test_streaming_listening_and_translation_mode():
 
         listener.cancel()
         assert len(finals) > 0, "Expected final translated caption!"
-        print("  [PASS] Live Listening & Translation Mode successfully verified.")
+        print("  [PASS] Translate mode successfully verified.")
 
 
 async def test_conversation_mode_and_word_correction():
