@@ -1,13 +1,10 @@
 """
-Hearth Live Captioning & Translator Verification Script
-Simulates real-time microphone audio streaming over WebSockets, verifies:
-1. REST Health & Plain-Language Medical Translation
-2. Real-time PCM audio streaming with rolling partial captions
-3. Utterance finalization with sub-2s latency, word confidences, and speaker diarization
-4. Live Speech-to-English Translation mode ('translate' task)
-5. Addressed-to-Me ambient alert and Question Detection with 3 quick replies
-6. 'What did I miss?' Catch-up recap
-7. Live word correction & lexicon persistence
+Hearth captions, speech into English, alerts, quick replies, recap and correction, walked through on one connection.
+
+Manual smoke check: needs a server already running on port 8000, with the real model. It changes that server's
+data (adds the word "Metformin"), so start the server with HEARTH_DATA_DIR set to a
+temporary folder. The automatic versions of these checks are in tests/. It measures nothing: for numbers use
+scripts/streaming_replay_harness.py.
 """
 
 import asyncio
@@ -103,9 +100,9 @@ async def test_live_captioning_and_translation():
                     msg_raw = await ws.recv()
                     data = json.loads(msg_raw)
                     mtype = data.get("type")
-                    if mtype == "partial":
-                        partials_received.append(data.get("text"))
-                        print(f"    ... [PARTIAL] \"{data.get('text')}\"")
+                    if mtype == "streaming_update":
+                        partials_received.append(data)
+                        print(f"    ... [LIVE] \"{data['committed_source']} {data['tentative_source']}\"")
                     elif mtype == "final":
                         finals_received.append(data)
                         final_event.set()

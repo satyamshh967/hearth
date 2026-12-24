@@ -1,13 +1,10 @@
 """
-Hearth Streaming & 5-Mode Acceptance Verification Suite
-Validates the complete end-to-end pipeline:
-1. REST Health, Profiles API, Language Packs API, Hardware Calibration API
-2. Live Captions Mode: TTFW <= 500ms, continuous solid prefix commits
-3. Live Listening Mode: clause-based speech translation trailing source
-4. Face-to-Face Conversation Mode: two-way table translation events
-5. Text-Only Mode: silent visual stream
-6. Profile Terminology Protection & Lexicon Correction Loop
-7. 'What did I miss?' Catch-up recap
+Hearth streaming and modes: walk through health, profiles, captions, listening, conversation, correction, recap.
+
+Manual smoke check: needs a server already running on port 8000, with the real model. It changes that server's
+data (adds the word "Metformin", selects the family profile), so start the server with HEARTH_DATA_DIR set to a
+temporary folder. The automatic versions of these checks are in tests/. It measures nothing: for numbers use
+scripts/streaming_replay_harness.py.
 """
 
 import asyncio
@@ -67,7 +64,7 @@ async def test_rest_and_pack_apis():
 
 async def test_streaming_captions_mode():
     print("\n" + "=" * 70)
-    print("STEP 2: Testing Live Captions Mode (Streaming LocalAgreement & TTFW)")
+    print("STEP 2: Testing Live Captions Mode (Streaming LocalAgreement)")
     print("=" * 70)
 
     room_id = f"TEST-CAP-{int(time.time()*1000)%100000}"
@@ -248,7 +245,7 @@ async def test_conversation_mode_and_word_correction():
 
 async def main():
     print("=" * 70)
-    print("HEARTH STREAMING CORE & 5-MODE ACCEPTANCE TEST")
+    print("HEARTH STREAMING AND MODES SMOKE CHECK")
     print("=" * 70)
     await test_rest_and_pack_apis()
     await test_streaming_captions_mode()

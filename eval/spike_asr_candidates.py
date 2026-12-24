@@ -1,15 +1,8 @@
 """
-ASR Candidate Spike: Benchmark Streaming Strategies
-Compares:
-1. faster-whisper (tiny int8) + LocalAgreement streaming policy
-2. faster-whisper (base int8) + LocalAgreement streaming policy
-3. Chunk-based transducer simulation vs full-sentence baseline
+Early experiment that compared Whisper tiny and base with a simple LocalAgreement loop.
 
-Measures:
-- Time to first word on screen (TTFW)
-- Word commit latency (time from spoken word to stable commit)
-- Word Error Rate (WER) against ground truth
-- Average decode time per chunk (ms) and CPU Real-Time Factor (RTF)
+Kept as a record. Its "time to first word" counts only how much audio was needed and leaves out the time spent
+decoding, so no published number comes from it. Use scripts/streaming_replay_harness.py instead.
 """
 
 import time

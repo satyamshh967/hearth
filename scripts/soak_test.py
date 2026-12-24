@@ -28,6 +28,14 @@ PAUSE_SEC = 1.5
 NOISE_RMS = 150
 
 
+def server_pid(proc: subprocess.Popen, port: int) -> int:
+    """In a Windows venv, python.exe is a launcher and the server is its child, so ask who owns the port."""
+    if sys.platform != "win32":
+        return proc.pid
+    out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True).stdout
+    return next(int(line.split()[-1]) for line in out.splitlines() if line.split()[1:2] == [f"127.0.0.1:{port}"])
+
+
 def memory_mb(pid: int) -> float:
     if sys.platform == "win32":
         out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
@@ -106,7 +114,10 @@ def main():
     with open(Path(tempfile.gettempdir()) / "hearth_soak_server.log", "w", encoding="utf-8") as log:
         proc = start_server(args.profile, port, log)
         try:
-            result = asyncio.run(soak(port, proc.pid, clips, args.minutes))
+            pid = server_pid(proc, port)
+            if memory_mb(pid) < 100:
+                raise RuntimeError(f"process {pid} is too small to hold the speech model, so it is not the server")
+            result = asyncio.run(soak(port, pid, clips, args.minutes))
         finally:
             proc.terminate()
             proc.wait(timeout=10)
