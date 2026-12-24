@@ -1,0 +1,78 @@
+
+--- Evaluating Intent Layer on 50 Hand-Labeled Utterances ---
+Addressed-to-Me: Precision=0.926, Recall=1.000, F1=0.962 (Acc=0.960)
+Question Detect: Precision=1.000, Recall=1.000, F1=1.000 (Acc=1.000)
+
+--- Transcribing 16 Clips with Faster-Whisper (tiny) ---
+  Clip clip_01 (medication_direct): Latency=4278.3ms
+    GT:   "Dadaji, did you take your Metformin today with warm water?"
+    Raw:  "Darnagee, did you take your metformant today with war water?"
+    Post: "Darn a G, Did you Thank you metformant Today with Water?"
+  Clip clip_02 (dinner_plan): Latency=3874.2ms
+    GT:   "Priya is coming for dinner, shall we prepare dal makhani?"
+    Raw:  "Priya is coming for dinner. Shall we prepare the al-Nac-Honey?"
+    Post: "Preya is coming Dinner, Shall we prepare the al-Nac-Honey?"
+  Clip clip_03 (dining_table): Latency=4598.3ms
+    GT:   "Rohan, please pass the roti and fresh paneer to Dadaji."
+    Raw:  "Wuhan, please pass the Wonti and fresh pain or to dodgy."
+    Post: "Oh, Please pass the Wontee and Fresh Painter to Dollar ji."
+  Clip clip_04 (doctor_update): Latency=3732.8ms
+    GT:   "Doctor Verma told us to check blood pressure tomorrow morning."
+    Raw:  "Dr. Vainvatov, thus to check blood pressure to my morning"
+    Post: "Doctor, very much told us to check blood pressure Tomorrow morning"
+  Clip clip_05 (tea_time): Latency=3808.4ms
+    GT:   "Sunita, is the evening tea ready or should we make it later?"
+    Raw:  "Seneda is the evil team ready or should we make it later."
+    Post: "See, Neither is the evil Tea ready or should we make it Water"
+  Clip clip_06 (third_person_narration): Latency=3664.9ms
+    GT:   "Dadaji went for a peaceful morning walk in the park with Aarav."
+    Raw:  "Theology went for a peaceful morning walking the park with our mouth"
+    Post: "Theology went for a peaceful morning walk in the park with our mouth"
+  Clip clip_07 (child_address): Latency=3535.8ms
+    GT:   "Beta, please finish your bowl of khichdi quickly."
+    Raw:  "Beta, please punish your ball of technique quickly."
+    Post: "Bada, Please, Prevish your ball of technique quickly"
+  Clip clip_08 (clinic_reminder): Latency=3689.2ms
+    GT:   "Listen Dadaji, we are going to Apollo Clinic on Thursday morning."
+    Raw:  "Listen to our energy. We are going to a parallel clinic on Thursday morning."
+    Post: "Listen, Daudah ji, We are going Today parallel clinic on Thursday morning."
+  Clip clip_09 (third_person_family): Latency=3636.4ms
+    GT:   "Dadi was saying that the sweet kheer is very delicious tonight."
+    Raw:  "Dori was saying that the sweet key is very delicious tonight."
+    Post: "Dori was saying that the sweet key is very delicious tonight"
+  Clip clip_10 (comfort_check): Latency=3810.6ms
+    GT:   "Are you feeling cold Dadaji? Should I turn down the air conditioner?"
+    Raw:  "Are you feeling cold, dodgy? Should I turn down the air conditioner?"
+    Post: "Are you feeling cold, Dology? Should I turn down the air conditioner?"
+  Clip clip_11 (table_request): Latency=3652.0ms
+    GT:   "Could you please pass the water jug across the table?"
+    Raw:  "Could you please pass the water jug across the table?"
+    Post: "Could Please pass Water jug across the table?"
+  Clip clip_12 (medicine_location): Latency=3822.4ms
+    GT:   "Telmisartan tablet is kept on the dining table near your spectacles."
+    Raw:  "Tell Mr. Van Tabler is kept on the dining table near your spectacles."
+    Post: "Tell Mr. Van Tabler is kept on the dining table near your spectacles"
+  Clip clip_13 (direct_agree): Latency=3825.6ms
+    GT:   "Yes Dadaji, we can watch the evening cricket match together after dinner."
+    Raw:  "Yes, Starvegy, we can watch the evil cricket match together after dinner."
+    Post: "Yes, Starvegy, We can watch the evening cricket match together Water Dinner"
+  Clip clip_14 (direct_medicine): Latency=3905.2ms
+    GT:   "Rameshji, please drink some water before taking Atorvastatin."
+    Raw:  "Relish G, please grant some order before taking a tour of a stedon."
+    Post: "Well, is Please grant some Water before taking a tour of a stedin"
+  Clip clip_15 (noisy_dinner_mix): Latency=3629.5ms
+    GT:   "Please pass the dal makhani and hot rotis across the table."
+    Raw:  "Please pass the girl back on the embarrotees across the table."
+    Post: "Please the album that honey and heart root use across the table"
+  Clip clip_16 (doctor_visit_summary): Latency=3793.0ms
+    GT:   "Doctor noted age-related presbycusis and recommended continuing daily routine."
+    Raw:  "Dr. Naudi De Trailer in Presbycuses and Recommended Continuant Daily routine."
+    Post: "Dr. Nautid A. Trailated Presbycuses and Recommended Continuant Daily routine"
+
+=== ASR Benchmark Results ===
+WER without Lexicon: 43.11%
+WER with Lexicon:    56.89%
+Relative WER Change: +31.9%
+End-to-End Latency:  p50=3800.7ms | p90=4091.8ms | p95=4358.3ms
+
+All benchmark results exported to C:\Users\xxxxx\AppData\Local\Temp\claude\s\231967802800\scratchpad\clean\eval\results.json successfully!
