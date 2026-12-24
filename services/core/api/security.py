@@ -6,6 +6,7 @@ when it is bound to 0.0.0.0. Browsers always send an Origin header on cross-site
 requests and WebSocket handshakes, so we refuse foreign origins; remote (non-loopback)
 clients must also present the pairing token shown in the table-mic QR code.
 """
+import ipaddress
 import os
 import secrets
 from typing import Optional
@@ -35,6 +36,19 @@ def origin_allowed(origin: Optional[str], host_header: Optional[str]) -> bool:
     return bool(host_header) and urlsplit(origin).netloc.lower() == host_header.lower()
 
 
+def host_is_an_address(host_header: Optional[str]) -> bool:
+    """DNS rebinding: a website can make its own domain resolve to 127.0.0.1, so a request that seems
+    to come from this machine is only trusted when it was addressed to localhost or to an IP address."""
+    name = urlsplit(f"//{host_header or ''}").hostname or ""
+    if name == "localhost":
+        return True
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        return False
+
+
 def token_ok(token: Optional[str]) -> bool:
     return bool(token) and secrets.compare_digest(token, PAIRING_TOKEN)
 
@@ -44,6 +58,10 @@ def refusal_reason(client_host: Optional[str], origin: Optional[str], host_heade
     """None if the request may proceed, otherwise a short reason."""
     if not origin_allowed(origin, host_header):
         return "foreign origin"
-    if not is_loopback(client_host) and not token_ok(token):
+    if token_ok(token):
+        return None
+    if not is_loopback(client_host):
         return "pairing token required"
+    if not host_is_an_address(host_header):
+        return "unknown host name"
     return None

@@ -66,6 +66,6 @@ def test_a_fresh_install_claims_no_language_packs(tmp_path):
 def test_the_simulated_installer_and_calibration_are_gone():
     from services.core.api import main
 
-    client = TestClient(main.app, client=("127.0.0.1", 1))
+    client = TestClient(main.app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 1))
     assert client.post("/api/packs/install/pack-fr").status_code in (404, 405)
     assert "measured_rtf" not in client.get("/api/calibrate").text

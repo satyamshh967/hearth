@@ -50,7 +50,7 @@ def test_delete_everything_leaves_no_trace_in_the_database_file():
     state.recent_utterance_history.append({"speaker": "a", "text": secret})
     defaults = {"Hello", "Water"}
 
-    r = TestClient(main.app, client=("127.0.0.1", 1)).post("/api/privacy/delete-all")
+    r = TestClient(main.app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 1)).post("/api/privacy/delete-all")
 
     assert r.status_code == 200
     with open(main.session_store.db_path, "rb") as f:
@@ -67,7 +67,7 @@ def test_cleanup_repeats_while_the_app_runs(monkeypatch):
     calls = []
     monkeypatch.setattr(main.session_store, "auto_cleanup", lambda **kw: calls.append(kw))
     monkeypatch.setattr(main, "CLEANUP_INTERVAL_SEC", 0.02)
-    with TestClient(main.app, client=("127.0.0.1", 1)) as client:
+    with TestClient(main.app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 1)) as client:
         import time
         time.sleep(0.4)
         client.get("/api/health")

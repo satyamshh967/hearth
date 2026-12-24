@@ -32,7 +32,7 @@ def test_offline_privacy_proof_network_blocked(monkeypatch):
     monkeypatch.setattr(socket.socket, "connect", guarded_connect)
 
     # 1. Test Client API health & privacy endpoints
-    client = TestClient(app, client=("127.0.0.1", 50000))  # the local user
+    client = TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000))  # the local user
     
     resp_health = client.get("/api/health")
     assert resp_health.status_code == 200

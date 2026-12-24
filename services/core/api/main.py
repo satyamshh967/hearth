@@ -56,7 +56,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     lifespan=lifespan,
     title="Hearth Live Assistant",
-    description="Private, offline, live captioning and instant speech translation.",
+    description="Private live captioning that runs on this computer.",
     version="2.0.0"
 )
 

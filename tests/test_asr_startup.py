@@ -59,5 +59,5 @@ def test_health_reports_which_asr_is_running():
     from fastapi.testclient import TestClient
     from services.core.api import main
 
-    body = TestClient(main.app, client=("127.0.0.1", 1)).get("/api/health").json()
+    body = TestClient(main.app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 1)).get("/api/health").json()
     assert body["asr_provider"] == "mock"
