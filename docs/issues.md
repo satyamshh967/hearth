@@ -4,9 +4,9 @@ Welcome! Every issue below is scoped so that a newcomer can set up, implement, t
 
 ---
 
-### Issue 1: Add Spanish (Latin America) Language Pack
-- **Area**: Language Packs / Lexicon
-- **Scope**: Create `configs/language_packs/es_latam/` with 40+ Spanish kinship terms (*Abuelito, Tía, Primo*), dishes (*Arepas, Tamales, Empanadas*), and common elderly medicines (*Losartán, Metformina*).
+### Issue 1: Add a Spanish (Latin America) Family Profile
+- **Area**: Profiles
+- **Scope**: Create `profiles/family_es_latam.yaml`, modelled on `profiles/family.yaml`, with up to 40 Spanish kinship terms (*Abuelito, Tía, Primo*), dishes (*Arepas, Tamales, Empanadas*), and common elderly medicines (*Losartán, Metformina*).
 - **Skill**: JSON / YAML editing.
 
 ### Issue 2: E-Ink High-Contrast Black & White Theme
@@ -16,7 +16,7 @@ Welcome! Every issue below is scoped so that a newcomer can set up, implement, t
 
 ### Issue 3: Benchmark Hearth on Raspberry Pi 5 / Mini-PC
 - **Area**: Eval & Benchmarks
-- **Scope**: Run `eval/run_eval.py` on a Raspberry Pi 5 or low-power mini-PC running `tiny` profile. Append measured p50/p95 latency to `docs/benchmarks.md`.
+- **Scope**: Run `eval/run_eval.py` on a Raspberry Pi 5 or low-power mini-PC running `tiny` profile. Run `scripts/streaming_replay_harness.py --runs 5` too, and add the numbers and the hardware to `docs/benchmarks.md`.
 - **Skill**: Python, hardware benchmarking.
 
 ### Issue 4: Bluetooth Lapel Mic Latency Compensation
@@ -24,9 +24,9 @@ Welcome! Every issue below is scoped so that a newcomer can set up, implement, t
 - **Scope**: Add a selectable Bluetooth latency buffer offset (100ms / 200ms / 300ms) in `apps/web/src/services/audio.ts` for users wearing wireless lavalier microphones.
 - **Skill**: TypeScript, Web Audio API.
 
-### Issue 5: Add Bengali / Bangla Language Pack
-- **Area**: Language Packs / Lexicon
-- **Scope**: Create `configs/language_packs/bn_bd/` with common Bengali kinship titles (*Dadu, Didun, Mashimoni, Kakababu*) and food items (*Machher Jhol, Mishti Doi, Luchi*).
+### Issue 5: Add a Bengali / Bangla Family Profile
+- **Area**: Profiles
+- **Scope**: Create `profiles/family_bn.yaml`, modelled on `profiles/family.yaml`, with common Bengali kinship titles (*Dadu, Didun, Mashimoni, Kakababu*) and food items (*Machher Jhol, Mishti Doi, Luchi*).
 - **Skill**: JSON editing.
 
 ### Issue 6: Sound Effects Customizer (Selectable Chime Frequencies)

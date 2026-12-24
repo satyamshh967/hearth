@@ -57,7 +57,7 @@ Open `http://localhost:5173` in your browser.
 
 ## Areas You Can Help With
 Check out [`docs/issues.md`](docs/issues.md) for 10 curated "good first issue" tasks, including:
-1. Adding new regional language packs & kinship names.
+1. Adding profiles with regional names and vocabulary.
 2. Expanding medical explanations in Doctor Visit mode.
 3. Adding UI accessibility themes (e-ink mode, high-contrast colors).
 4. Running benchmarks on new hardware profiles.
@@ -68,4 +68,5 @@ Check out [`docs/issues.md`](docs/issues.md) for 10 curated "good first issue" t
 - Keep changes focused and well-tested.
 - Run `python -m pytest tests/` before submitting.
 - Commit using Conventional Commits (`feat: ...`, `fix: ...`, `docs: ...`).
-- All runtime features must remain 100% offline with zero cloud telemetry.
+- After the speech model is downloaded, nothing may need the internet. No telemetry.
+- Any number in the docs needs the command that produced it.

@@ -1,5 +1,40 @@
 # Hearth: Audit (Phase 1)
 
+## Status after the fixes
+
+The rest of this file describes commit `15b7474`, before anything was changed. The scripts in `audit/` reproduce the
+problems on that commit only: check it out to run them. Current numbers are in `docs/benchmarks.md`.
+
+| Finding | Status | Commit |
+|---|---|---|
+| C1 microphone audio to a cloud service | Fixed | `c3a1771` |
+| C2 tests delete real transcripts | Fixed | `5f04155` |
+| C3 any website or LAN device can read and delete | Fixed | `9a2a141`, `b52aaa4` |
+| C4 pack import can delete folders | Fixed | `224d442` |
+| C5 made-up captions when the model is missing | Fixed | `61f72cf` |
+| C6 invalid benchmark numbers | Fixed | `ac75fea`, `7c0fde1` |
+| H1, H2, H3 lost, repeated and leaking words; memory growth | Fixed | `098edbf` |
+| H4 deleted transcripts left behind | Fixed | `a165e59` |
+| H5 offline claims asserted, not measured | Fixed; a guard inside Python, not a firewall | `48228ae` |
+| H6 simulated translation and packs | Labelled as a demo; **no translation model was added** | `db83939` |
+| H7 lexicon lowers accuracy | Replaced by prompting with the user's words | `0c5b0f6` |
+| H8 no reconnect | Fixed | `b77e800` |
+| M1, M11 web defects | Fixed | `b77e800` |
+| M2 speech detection | Fixed, then replaced by Silero VAD | `098edbf`, `e3aaa27` |
+| M3, M4 malformed frames, made-up metadata | Fixed | `098edbf` |
+| M5, M6, M10 invented HUD numbers, empty tests, calibration | Fixed or removed | `db83939` |
+| M7, M9 profile files rewritten, shared diarizer | Fixed | `0c5b0f6` |
+| M8 synthetic evaluation audio | **Open**: labelled as synthetic; real speech is still needed | |
+| L1 setup | Fixed; the Docker image has not been built | `c576d67` |
+| L2 docs and licences | Fixed | `a7c4acb` and later |
+| L3 personal details in the repository | **Open**: the owner's decision | |
+| L4 optional language-model address | Documented in `docs/privacy.md` | `a7c4acb` |
+
+Found while fixing: DNS rebinding (`b52aaa4`), quick replies triggered by letters inside other words and random
+capitals (`c6d7348`), 1 to 2% of microphone audio dropped by the resampler (`b77e800`).
+
+---
+
 Branch `audit-fixes`, base commit `15b7474`. Audit date 2026-12-24. **No application code has been changed.**
 The only additions are this file and `audit/` (the repro scripts plus the baseline eval log).
 

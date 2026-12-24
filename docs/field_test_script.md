@@ -1,5 +1,8 @@
 # Hearth — Field-Test Protocol & Handover Notes
 
+> **None of these sessions has taken place yet.** This is the most useful thing missing from the project: every accuracy
+> number so far comes from a computer voice.
+
 *Protocol for pairing with Ramesh ("Dadaji") across three real-world dinner sessions.*
 *Note: To preserve absolute empirical authenticity, zero quotes or reactions are fabricated. Placeholders `[QUOTE]` and `[RESULT]` are reserved for real user observation logs.*
 
@@ -11,7 +14,7 @@
 - [ ] **Table-Mic Setup**: Family member's smartphone opened to Hearth via QR code (`role=mic`) and placed flat on a coaster at the center of the dining table.
 - [ ] **Network**: Both devices connected to the same local home Wi-Fi network.
 - [ ] **Font Configuration**: Caption size verified at **28px** (readable from 3.5 feet away).
-- [ ] **Lexicon Pre-check**: Confirmed 40+ family names (Sunita, Priya, Rohan, Aarav), dishes (dal makhani, paneer, roti, kheer), and medicines (Metformin, Telmisartan) are loaded.
+- [ ] **Lexicon Pre-check**: Switched to the Family profile and added the missing family names (Sunita, Priya, Rohan, Aarav), dishes (dal makhani, paneer, roti, kheer), and medicines (Metformin, Telmisartan). At most 40 words are used, newest first.
 
 ---
 

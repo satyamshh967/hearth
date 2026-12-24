@@ -2,6 +2,12 @@
 
 This log records architecture decisions, milestones, benchmark results, and field findings for **Hearth**, built for the dev.to Hacktoberfest Weekend Challenge: *Build for a Friend*.
 
+
+> **Correction, 2026-12-24.** Entries dated October 2026 are kept as they were written, but many of their numbers and
+> claims were wrong: the latency script measured incorrectly, translation and language packs were simulated, and the
+> offline test did not cover the browser. See the last entry, [AUDIT.md](AUDIT.md) and
+> [docs/benchmarks.md](docs/benchmarks.md).
+
 ---
 
 ## 2026-10-04 — Project Kickoff & Persona Definition
@@ -133,3 +139,21 @@ While the original batch architecture succeeded on synthetic isolated clips, con
 - Validated `/api/privacy/verify-offline` reporting `local_only: true` and `network_call_count: 0`.
 - Verified `/api/privacy/delete-all` permanent data purge.
 - All 8 unit and integration tests passing in 2.29s.
+
+---
+
+## 2026-12-24 — Audit and fixes
+
+A line-by-line audit found that several features and most published numbers did not hold up. [AUDIT.md](AUDIT.md) lists
+every finding with its evidence and the commit that fixed it.
+
+- **Privacy:** the browser was sending microphone audio to a cloud speech service, and any website could read captions
+  or delete history. Both are closed, and offline mode is now enforced instead of asserted.
+- **Correctness:** captions lost, repeated and mixed up words between sentences. Decodes now run in order, and word
+  times are counted from the start of the stream.
+- **Honesty:** no made-up captions when the model is missing, no simulated downloads, no invented HUD numbers.
+- **Vocabulary:** replacing similar-sounding words made accuracy worse. The user's words now go into Whisper's prompt.
+- **Speed:** a shorter encoder window and one encoding instead of two. The 500 ms target is still not met.
+- **Speech detection:** Silero VAD instead of a volume threshold, so noise is no longer captioned.
+
+Numbers and the commands behind them: [docs/benchmarks.md](docs/benchmarks.md).
