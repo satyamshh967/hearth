@@ -63,6 +63,13 @@ class HearthConfig(BaseModel):
     privacy: PrivacyConfig = Field(default_factory=PrivacyConfig)
 
 
+def data_dir() -> Path:
+    """Where Hearth keeps its SQLite data. HEARTH_DATA_DIR overrides the default (tests use a temp dir)."""
+    d = Path(os.environ.get("HEARTH_DATA_DIR") or Path(__file__).resolve().parent / "data")
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def load_config(profile_name: Optional[str] = None) -> HearthConfig:
     """Load configuration from YAML file or environment."""
     profile = profile_name or os.environ.get("HEARTH_PROFILE", "balanced")

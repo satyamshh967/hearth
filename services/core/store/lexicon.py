@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 from rapidfuzz import process, fuzz
+from ..config import data_dir
 
 
 def soundex(name: str) -> str:
@@ -65,9 +66,7 @@ DEFAULT_LEXICON = [
 class LexiconStore:
     def __init__(self, db_path: Optional[str] = None):
         if db_path is None:
-            data_dir = Path(__file__).resolve().parent.parent / "data"
-            data_dir.mkdir(parents=True, exist_ok=True)
-            self.db_path = str(data_dir / "hearth.db")
+            self.db_path = str(data_dir() / "hearth.db")
         else:
             self.db_path = db_path
             Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
