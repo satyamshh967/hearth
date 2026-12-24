@@ -11,14 +11,12 @@ asr:
   initial_prompt: ""
   vad_filter: true
   min_silence_duration_ms: 250
-  chunk_duration_sec: 2.0
 
 diarization:
   provider: lightweight_centroid
   min_speakers: 1
   max_speakers: 8
   similarity_threshold: 0.70
-  embedding_dimension: 128
 
 llm:
   provider: openai_local
@@ -32,6 +30,4 @@ tts:
   voice: "en-IN"
 
 privacy:
-  store_audio: false
   transcript_retention_days: 14
-  allow_network_telemetry: false

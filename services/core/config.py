@@ -17,7 +17,6 @@ class ASRConfig(BaseModel):
     initial_prompt: str = ""
     vad_filter: bool = True
     min_silence_duration_ms: int = 300
-    chunk_duration_sec: float = 2.0
 
 
 class DiarizationConfig(BaseModel):
@@ -25,7 +24,6 @@ class DiarizationConfig(BaseModel):
     min_speakers: int = 1
     max_speakers: int = 6
     similarity_threshold: float = 0.68
-    embedding_dimension: int = 128
 
 
 class LLMConfig(BaseModel):
@@ -42,9 +40,7 @@ class TTSConfig(BaseModel):
 
 
 class PrivacyConfig(BaseModel):
-    store_audio: bool = False
     transcript_retention_days: int = 7
-    allow_network_telemetry: bool = False
 
 
 class HearthConfig(BaseModel):
