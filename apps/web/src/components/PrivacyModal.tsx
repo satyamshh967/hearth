@@ -63,20 +63,20 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose, onD
 
   return (
     <Modal title="Privacy" description="Speech is recognised on this computer." onClose={onClose}>
-      <section className="panel">
+      <section>
         <h3
           role="status"
-          className={`flex items-center gap-2 text-base font-semibold ${
-            check === 'checking' ? 'text-slate-300' : guarded ? 'text-emerald-300' : 'text-amber-300'
+          className={`flex items-center gap-2 text-lg font-semibold ${
+            check === 'checking' ? 'text-soft' : guarded ? 'text-good' : 'text-warn'
           }`}
         >
           <Shield className="h-5 w-5 shrink-0" />
           {heading}
         </h3>
         {status && (
-          <dl className="mt-3 space-y-2 text-sm">
+          <dl className="mt-4 space-y-2.5 text-base">
             {[
-              ['Outside connections blocked since start', status.blocked_attempts],
+              ['Outside connections blocked', status.blocked_attempts],
               [
                 'Speech recognition',
                 status.asr_provider === 'mock'
@@ -87,15 +87,15 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose, onD
               ['Transcripts', `Erased after ${status.retention_days ?? 7} days`],
             ].map(([term, value]) => (
               <div key={term} className="flex justify-between gap-4">
-                <dt className="text-slate-300">{term}</dt>
-                <dd className="text-right font-semibold tabular-nums text-white">{value}</dd>
+                <dt className="text-soft">{term}</dt>
+                <dd className="text-right tabular-nums text-fg">{value}</dd>
               </div>
             ))}
           </dl>
         )}
       </section>
 
-      <p className="mt-4 text-sm leading-relaxed text-slate-300">
+      <p className="mt-4 text-pretty text-base leading-relaxed text-soft">
         Transcripts are kept in a database on this computer. Words you add and corrections stay until you delete everything.
       </p>
 
@@ -103,17 +103,17 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose, onD
         {!deleteConfirm ? (
           <button
             onClick={() => setDeleteConfirm(true)}
-            className="btn w-full border-rose-800 text-rose-300 hover:bg-rose-950"
+            className="btn min-h-12 w-full bg-[#f6d8ce] text-[#7d1c03] hover:bg-[#f0c6b8]"
           >
             <Trash2 className="h-4 w-4" />
             Delete Everything
           </button>
         ) : (
-          <div className="rounded-xl border border-rose-800 bg-rose-950/50 p-4">
-            <p className="text-base font-semibold text-white">Delete all transcripts, names and learned words?</p>
-            <p className="mt-1 text-sm text-rose-100">This cannot be undone.</p>
+          <div className="rounded-2xl bg-[#f6d8ce] p-4">
+            <p className="text-base font-semibold text-fg">Delete all transcripts, names and learned words?</p>
+            <p className="mt-1 text-base text-[#7d1c03]">This cannot be undone.</p>
             {deleteFailed && (
-              <p role="alert" className="mt-3 text-sm font-semibold text-amber-300">
+              <p role="alert" className="mt-3 text-base font-semibold text-warn">
                 Nothing was confirmed as deleted: the Hearth server did not answer correctly. Try again.
               </p>
             )}

@@ -17,27 +17,20 @@ export const SpeakerRenameModal: React.FC<SpeakerRenameModalProps> = ({ onClose,
   };
 
   return (
-    <Modal title="Rename speaker" onClose={onClose} size="max-w-sm">
+    <Modal title={`Who is ${currentName}?`} onClose={onClose} size="sm:max-w-sm">
       <form onSubmit={handleSubmit}>
-        <label className="text-sm font-semibold text-slate-300">
-          Name for {currentName}
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onFocus={(e) => e.target.select()}
-            data-autofocus
-            className="field mt-2"
-          />
-        </label>
-        <div className="mt-6 flex justify-end gap-3">
-          <button type="button" onClick={onClose} className="btn btn-quiet">
-            Cancel
-          </button>
-          <button type="submit" disabled={!name.trim()} className="btn btn-primary">
-            Save
-          </button>
-        </div>
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onFocus={(e) => e.target.select()}
+          aria-label="Name"
+          data-autofocus
+          className="field"
+        />
+        <button type="submit" disabled={!name.trim()} className="btn btn-primary mt-4 min-h-12 w-full">
+          Save
+        </button>
       </form>
     </Modal>
   );

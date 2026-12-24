@@ -1,77 +1,69 @@
 import React, { useState } from 'react';
 import { QuickReply } from '../types';
-import { Volume2, Maximize2, X } from 'lucide-react';
+import { Volume2, X } from 'lucide-react';
+import { useOpenDialog } from './Modal';
 
 interface QuickRepliesDrawerProps {
   replies: QuickReply[];
   onDismiss: () => void;
 }
 
-export const QuickRepliesDrawer: React.FC<QuickRepliesDrawerProps> = ({ replies, onDismiss }) => {
-  const [fullscreenText, setFullscreenText] = useState<string | null>(null);
+const sayAloud = (text: string) => {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'hi-IN';
+  utterance.rate = 0.95;
+  window.speechSynthesis.speak(utterance);
+};
 
-  const speakText = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'hi-IN';
-      utterance.rate = 0.95;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
-
-  if (fullscreenText) {
-    return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Reply shown large"
-        onKeyDown={(e) => e.key === 'Escape' && setFullscreenText(null)}
-        className="fixed inset-0 z-50 flex flex-col bg-amber-500 p-6 text-slate-950"
-      >
-        <button autoFocus onClick={() => setFullscreenText(null)} className="btn min-h-14 self-end bg-slate-950 text-lg text-amber-400">
-          <X className="h-6 w-6" />
+/** The reply as a card that the person across the table can read. */
+export const LargeReply: React.FC<{ text: string; onClose: () => void }> = ({ text, onClose }) => (
+  <dialog ref={useOpenDialog()} aria-label="Reply shown large" onCancel={onClose} className="large-reply">
+    <div className="flex h-full flex-col">
+      <p className="m-auto max-w-5xl text-balance break-words text-center text-5xl font-bold leading-tight sm:text-7xl sm:leading-tight">
+        {text}
+      </p>
+      <div className="flex justify-center gap-3">
+        <button onClick={() => sayAloud(text)} data-autofocus className="btn min-h-14 bg-ink px-7 text-lg text-white">
+          <Volume2 className="h-5 w-5" />
+          Say it aloud
+        </button>
+        <button onClick={onClose} className="btn btn-plain min-h-14 px-7 text-lg">
           Close
         </button>
-        <p className="m-auto text-balance break-words text-center text-5xl font-bold leading-tight sm:text-7xl">{fullscreenText}</p>
       </div>
-    );
-  }
+    </div>
+  </dialog>
+);
+
+export const QuickRepliesDrawer: React.FC<QuickRepliesDrawerProps> = ({ replies, onDismiss }) => {
+  const [large, setLarge] = useState<string | null>(null);
 
   return (
-    <section aria-label="Quick replies" className="border-t border-slate-800 bg-slate-900 px-4 pb-4 pt-1">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-300">Quick replies</h2>
-          <button onClick={onDismiss} aria-label="Hide quick replies" className="btn btn-icon -mr-2 text-slate-400 hover:text-white">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* One swipeable row on phones, so the captions stay visible */}
-        <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
+    <section aria-label="Quick replies" className="relative px-4 pb-4 sm:px-11 sm:pb-8 sm:pt-3 short:!pb-3 short:!pt-0">
+      {/* A phone shows only the short answers, side by side: all of them must be visible at once. The large card has the
+          whole sentence. */}
+      <p className="flex h-11 items-center px-1 font-display font-semibold text-soft sm:hidden">Answer</p>
+      <div className="flex items-center gap-2">
+        <div className="grid flex-1 grid-cols-3 gap-2 sm:max-w-6xl sm:gap-3">
           {replies.map((reply) => (
-            <div key={reply.text} className="flex w-64 shrink-0 snap-start flex-col rounded-xl border border-slate-700 bg-slate-800 p-3 sm:w-auto">
-              <div className="text-sm text-slate-300">{reply.label}</div>
-              <p className="mb-3 mt-0.5 text-base font-semibold leading-snug text-white">{reply.text}</p>
-              <div className="mt-auto flex gap-2">
-                <button onClick={() => speakText(reply.text)} className="btn flex-1 bg-slate-700 text-white hover:bg-slate-600">
-                  <Volume2 className="h-4 w-4" />
-                  Speak
-                </button>
-                <button
-                  onClick={() => setFullscreenText(reply.text)}
-                  aria-label={`Show large: ${reply.text}`}
-                  title="Show large, across the table"
-                  className="btn btn-icon bg-slate-700 text-white hover:bg-slate-600"
-                >
-                  <Maximize2 className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+            <button
+              key={reply.text}
+              onClick={() => setLarge(reply.text)}
+              title="Show it large, or say it aloud"
+              className="btn btn-key flex-col gap-0.5 px-2 py-3 text-center leading-snug sm:items-start sm:justify-start sm:px-4 sm:text-left short:!items-center short:!justify-center short:!py-2"
+            >
+              <span className="sm:font-normal sm:text-[#5f524c] short:!font-semibold short:!text-ink">{reply.label}</span>
+              <span className="max-sm:sr-only short:sr-only">{reply.text}</span>
+            </button>
           ))}
         </div>
+        <button onClick={onDismiss} aria-label="Hide quick replies" title="Hide" className="btn btn-plain btn-icon max-sm:absolute max-sm:right-4 max-sm:top-0 sm:-mr-3">
+          <X className="h-5 w-5" />
+        </button>
       </div>
+      {large && <LargeReply text={large} onClose={() => setLarge(null)} />}
     </section>
   );
 };

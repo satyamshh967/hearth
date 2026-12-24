@@ -72,9 +72,9 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
   const utterances = selectedSession?.utterances ?? [];
 
   return (
-    <Modal title="Past conversations" description="Kept on this computer only." onClose={onClose} size="max-w-4xl">
+    <Modal title="Past conversations" description="Kept on this computer only." onClose={onClose} size="sm:max-w-4xl">
       {sessions.length === 0 ? (
-        <p className="py-12 text-center text-lg text-slate-300">No past conversations yet.</p>
+        <p className="py-12 text-center text-lg text-soft">No past conversations yet.</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-[14rem_1fr]">
           <ul className="max-h-48 space-y-1 overflow-y-auto p-0.5 md:max-h-[60dvh]">
@@ -85,10 +85,10 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
                   <button
                     onClick={() => loadSessionDetails(s.session_id)}
                     aria-pressed={selected}
-                    className={`btn w-full flex-col items-start gap-0 px-3 py-2 text-left ${selected ? 'btn-on' : 'text-slate-200 hover:bg-slate-800'}`}
+                    className={`btn w-full flex-col items-start gap-0 rounded-xl px-4 py-2 text-left ${selected ? 'bg-key text-fg' : 'btn-plain'}`}
                   >
                     <span className="w-full truncate text-base">{s.title || 'Conversation'}</span>
-                    <span className="font-normal text-slate-300">
+                    <span className="font-normal text-soft">
                       {fromServerTime(s.created_at).toLocaleDateString()}, {s.utterance_count || 0} captions
                     </span>
                   </button>
@@ -100,7 +100,7 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
           {selectedSession && (
             <div className="min-w-0 space-y-6 md:max-h-[60dvh] md:overflow-y-auto md:p-0.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-base text-slate-300">{fromServerTime(selectedSession.created_at).toLocaleString()}</p>
+                <p className="text-base text-soft">{fromServerTime(selectedSession.created_at).toLocaleString()}</p>
                 <div className="flex flex-wrap gap-2">
                   {EXPORTS.filter(({ type }) => type !== 'ics' || memories.length > 0).map(({ type, ext, label, title }) => (
                     <a
@@ -108,7 +108,7 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
                       href={withToken(`/api/sessions/${selectedSession.session_id}/export/${type}`)}
                       download={`hearth_${selectedSession.session_id}.${ext}`}
                       title={title}
-                      className="btn btn-quiet px-3"
+                      className="btn btn-quiet px-4"
                     >
                       <Download className="h-4 w-4" />
                       {label}
@@ -119,7 +119,7 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
 
               {memories.length > 0 && (
                 <section>
-                  <h3 className="text-base font-semibold text-white">Things to remember</h3>
+                  <h3 className="text-base font-semibold text-fg">Things to remember</h3>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {memories.map((m: any) => {
                       const Mark = m.confirmed ? CheckCircle2 : Circle;
@@ -128,13 +128,13 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
                           key={m.id}
                           onClick={() => handleToggleMemory(m.id)}
                           aria-pressed={Boolean(m.confirmed)}
-                          className="btn btn-quiet items-start justify-start gap-3 p-3 text-left"
+                          className="btn btn-quiet items-start justify-start gap-3 rounded-xl p-3 text-left"
                         >
-                          <Mark className={`mt-0.5 h-5 w-5 shrink-0 ${m.confirmed ? 'text-emerald-400' : 'text-slate-400'}`} />
+                          <Mark className={`mt-0.5 h-5 w-5 shrink-0 ${m.confirmed ? 'text-good' : 'text-soft'}`} />
                           <span className="min-w-0">
-                            <span className="block text-white">{m.title}</span>
-                            <span className="block break-words font-normal text-slate-300">{m.detail}</span>
-                            {m.time_or_date && <span className="block text-amber-300">{m.time_or_date}</span>}
+                            <span className="block text-fg">{m.title}</span>
+                            <span className="block break-words font-normal text-soft">{m.detail}</span>
+                            {m.time_or_date && <span className="block text-warn">{m.time_or_date}</span>}
                           </span>
                         </button>
                       );
@@ -144,20 +144,19 @@ export const SessionHistoryModal: React.FC<SessionHistoryModalProps> = ({
               )}
 
               <section>
-                <h3 className="text-base font-semibold text-white">Transcript</h3>
                 {utterances.length > 0 ? (
-                  <ol className="mt-1 divide-y divide-slate-800">
+                  <ol className="space-y-3">
                     {utterances.map((u: any, idx: number) => (
-                      <li key={idx} className="select-text py-2">
-                        <span className="text-sm font-semibold text-slate-300">{u.speaker}</span>
-                        <p className="break-words text-base text-white">{u.text}</p>
-                        {u.translation && <p className="break-words text-base text-sky-200">{u.translation}</p>}
-                        {u.plain_text && <p className="break-words text-base text-slate-300">In plain language: {u.plain_text}</p>}
+                      <li key={idx} className="select-text">
+                        {u.speaker !== utterances[idx - 1]?.speaker && <span className="font-semibold text-soft">{u.speaker}</span>}
+                        <p className="break-words text-lg text-fg">{u.text}</p>
+                        {u.translation && <p className="break-words text-base text-translated">{u.translation}</p>}
+                        {u.plain_text && <p className="break-words text-base text-soft">In plain language: {u.plain_text}</p>}
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <p className="mt-1 text-sm text-slate-400">Nothing was said in this conversation.</p>
+                  <p className="text-soft">Nothing was said in this conversation.</p>
                 )}
               </section>
             </div>

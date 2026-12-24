@@ -36,23 +36,23 @@ export const DebugHud: React.FC<DebugHudProps> = ({
   return (
     <aside
       aria-label="Latency details"
-      className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-700 bg-slate-900 p-4 text-sm shadow-xl"
+      className="fixed right-4 top-16 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl on-glass border border-[--line] p-4 text-sm shadow-xl"
     >
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-white">Latency (Ctrl+Shift+L)</h2>
-        <button onClick={onClose} aria-label="Close latency details" className="btn btn-icon -mr-2 -mt-2 text-slate-400 hover:text-white">
+        <h2 className="font-semibold text-fg">Latency (Ctrl+Shift+L)</h2>
+        <button onClick={onClose} aria-label="Close latency details" className="btn btn-plain btn-icon -mr-2 -mt-2">
           <X className="h-4 w-4" />
         </button>
       </div>
       <dl className="space-y-1.5">
         {rows.map(([term, value]) => (
           <div key={term} className="flex justify-between gap-4">
-            <dt className="text-slate-300">{term}</dt>
-            <dd className="font-semibold tabular-nums text-white">{value}</dd>
+            <dt className="text-soft">{term}</dt>
+            <dd className="font-semibold tabular-nums text-fg">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-slate-400">
+      <p className="mt-3 text-soft">
         Measured while someone is speaking. With a phone as the microphone, a difference between the two devices&apos; clocks is
         included.
       </p>

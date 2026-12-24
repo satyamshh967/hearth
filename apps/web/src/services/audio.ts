@@ -118,3 +118,12 @@ export class AudioCaptureService {
 }
 
 export const audioCapture = new AudioCaptureService();
+
+/** Loudness of a chunk, from 0 (quiet room) to 1 (someone speaking nearby). Its first 8 bytes are the capture time. */
+export function loudness(chunk: ArrayBuffer): number {
+  const pcm = new Int16Array(chunk, 8);
+  let sum = 0;
+  for (const sample of pcm) sum += sample * sample;
+  const decibels = 20 * Math.log10(Math.sqrt(sum / (pcm.length || 1)) / 32768 + 1e-6);
+  return Math.min(1, Math.max(0, (decibels + 55) / 40));
+}

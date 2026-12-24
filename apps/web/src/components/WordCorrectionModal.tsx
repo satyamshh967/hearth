@@ -18,10 +18,10 @@ export const WordCorrectionModal: React.FC<WordCorrectionModalProps> = ({ onClos
   };
 
   return (
-    <Modal title="Correct a word" description="Hearth also adds it to your words, to recognise it next time." onClose={onClose} size="max-w-md">
+    <Modal title="Correct a word" description="Hearth also adds it to your words, to recognise it next time." onClose={onClose} size="sm:max-w-md">
       <form onSubmit={handleSubmit}>
-        <p className="line-clamp-2 text-base text-slate-300">“{context}”</p>
-        <label className="mt-4 block text-sm font-semibold text-slate-300">
+        <p className="line-clamp-2 text-lg text-soft">“{context}”</p>
+        <label className="mt-4 block text-base text-soft">
           Instead of “{originalWord}”
           <input
             type="text"
@@ -32,14 +32,9 @@ export const WordCorrectionModal: React.FC<WordCorrectionModalProps> = ({ onClos
             className="field mt-2"
           />
         </label>
-        <div className="mt-6 flex justify-end gap-3">
-          <button type="button" onClick={onClose} className="btn btn-quiet">
-            Cancel
-          </button>
-          <button type="submit" disabled={!changed} className="btn btn-primary">
-            Save
-          </button>
-        </div>
+        <button type="submit" disabled={!changed} className="btn btn-primary mt-4 min-h-12 w-full">
+          Save
+        </button>
       </form>
     </Modal>
   );

@@ -4,8 +4,8 @@
   "description": "Private, offline, live captioning for the family table.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0F1117",
-  "theme_color": "#F59E0B",
+  "background_color": "#d8390f",
+  "theme_color": "#d8390f",
   "icons": [
     {
       "src": "/icon.svg",

@@ -11,27 +11,25 @@ interface SettingsModalProps {
   onChangeFontFamily: (family: 'sans' | 'dyslexic') => void;
   lowConfidenceUnderline: boolean;
   onToggleLowConfidence: () => void;
+  plainLanguageMode: boolean;
+  onTogglePlainLanguage: () => void;
   soundAlerts: boolean;
   onToggleSoundAlerts: () => void;
   hapticAlerts: boolean;
   onToggleHapticAlerts: () => void;
+  wordList: { id: string; vocatives: string[] };
+  onChangeWordList: (id: string) => void;
   deviceRole: DeviceRole;
   onChangeDeviceRole: (role: DeviceRole) => void;
 }
 
-const ROLES: { id: DeviceRole; label: string }[] = [
-  { id: 'all', label: 'Everything' },
-  { id: 'display', label: 'Display only' },
-  { id: 'mic', label: 'Microphone only' },
-];
-
-const Switch: React.FC<{ label: string; hint: string; on: boolean; onToggle: () => void }> = ({ label, hint, on, onToggle }) => (
-  <button role="switch" aria-checked={on} onClick={onToggle} className="flex w-full items-center justify-between gap-4 rounded py-3 text-left">
+const Switch: React.FC<{ label: string; hint?: string; on: boolean; onToggle: () => void }> = ({ label, hint, on, onToggle }) => (
+  <button role="switch" aria-checked={on} onClick={onToggle} className="flex min-h-14 w-full items-center justify-between gap-4 rounded py-2 text-left">
     <span>
-      <span className="block text-base font-semibold text-white">{label}</span>
-      <span className="block text-sm text-slate-400">{hint}</span>
+      <span className="block text-lg leading-snug text-fg">{label}</span>
+      {hint && <span className="block text-base leading-snug text-soft">{hint}</span>}
     </span>
-    <span className={`flex h-7 w-12 shrink-0 items-center rounded-full px-1 transition-colors duration-150 ${on ? 'bg-amber-500' : 'bg-slate-600'}`}>
+    <span className={`flex h-7 w-12 shrink-0 items-center rounded-full px-1 transition-colors duration-150 ${on ? 'bg-lacquer' : 'bg-[--line]'}`}>
       <span className={`h-5 w-5 rounded-full bg-white transition-transform duration-150 ease-out ${on ? 'translate-x-5' : ''}`} />
     </span>
   </button>
@@ -46,10 +44,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeFontFamily,
   lowConfidenceUnderline,
   onToggleLowConfidence,
+  plainLanguageMode,
+  onTogglePlainLanguage,
   soundAlerts,
   onToggleSoundAlerts,
   hapticAlerts,
   onToggleHapticAlerts,
+  wordList,
+  onChangeWordList,
   deviceRole,
   onChangeDeviceRole,
 }) => {
@@ -57,55 +59,60 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <Modal title="Settings" onClose={onClose}>
-      <label className="flex items-center justify-between text-base font-semibold text-white" htmlFor="caption-size">
-        Caption size
-        <span className="tabular-nums text-slate-300">{fontSize} px</span>
-      </label>
-      <input
-        id="caption-size"
-        type="range"
-        min="18"
-        max="46"
-        step="2"
-        value={fontSize}
-        onChange={(e) => onChangeFontSize(Number(e.target.value))}
-        className="mt-2 h-6 w-full cursor-pointer"
-      />
       {/* The dialog covers the captions, so show the effect here */}
       <p
         style={{ fontSize: `${fontSize}px`, lineHeight: 1.35 }}
-        className={`mt-2 flex h-20 items-center overflow-hidden whitespace-nowrap rounded-xl bg-slate-950 px-4 font-semibold text-white ${
-          fontFamily === 'dyslexic' ? 'font-dyslexic' : ''
-        }`}
+        className={`window mb-3 flex h-32 items-center overflow-hidden whitespace-nowrap px-6 font-medium ${fontFamily === 'dyslexic' ? 'font-dyslexic' : ''}`}
       >
         Dinner is ready.
       </p>
+      <label className="flex items-center gap-4 text-lg text-fg">
+        Text size
+        <input
+          type="range"
+          min="18"
+          max="72"
+          step="2"
+          value={fontSize}
+          onChange={(e) => onChangeFontSize(Number(e.target.value))}
+          className="h-11 min-w-0 flex-1 cursor-pointer"
+        />
+      </label>
 
-      <div className="mt-4 divide-y divide-slate-800">
+      <div className="mt-2">
         <Switch
           label="Dyslexia-friendly typeface"
-          hint="OpenDyslexic if it is installed, otherwise Comic Sans"
+          hint="OpenDyslexic if installed, otherwise Comic Sans"
           on={fontFamily === 'dyslexic'}
           onToggle={() => onChangeFontFamily(fontFamily === 'sans' ? 'dyslexic' : 'sans')}
         />
-        <Switch label="Mark uncertain words" hint="Dotted underline; tap a word to correct it" on={lowConfidenceUnderline} onToggle={onToggleLowConfidence} />
-        <Switch label="Sound when someone calls you" hint="A soft chime" on={soundAlerts} onToggle={onToggleSoundAlerts} />
-        <Switch label="Vibrate when someone calls you" hint="On devices that can vibrate" on={hapticAlerts} onToggle={onToggleHapticAlerts} />
+        <Switch label="Mark uncertain words" hint="Tap a dotted word to correct it" on={lowConfidenceUnderline} onToggle={onToggleLowConfidence} />
+        <Switch label="Explain medical words" hint="Adds an Explain button to each caption" on={plainLanguageMode} onToggle={onTogglePlainLanguage} />
+        <Switch label="Chime when someone calls you" on={soundAlerts} onToggle={onToggleSoundAlerts} />
+        <Switch label="Vibrate when someone calls you" on={hapticAlerts} onToggle={onToggleHapticAlerts} />
       </div>
 
-      <h3 className="mt-4 text-base font-semibold text-white">This device is used for</h3>
-      <div role="group" aria-label="This device is used for" className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {ROLES.map(({ id, label }) => (
-          <button
-            key={id}
-            onClick={() => onChangeDeviceRole(id)}
-            aria-pressed={deviceRole === id}
-            className={`btn px-2 ${deviceRole === id ? 'btn-on' : 'btn-quiet'}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <label className="mt-3 flex items-center justify-between gap-4 text-lg leading-snug text-fg">
+        <span>
+          Listen for
+          <span className="block text-base leading-snug text-soft">Calling you: {wordList.vocatives.join(', ')}</span>
+        </span>
+        <select value={wordList.id} onChange={(e) => onChangeWordList(e.target.value)} className="field w-auto">
+          <option value="default">Everyday words</option>
+          <option value="family">Family words</option>
+          <option value="clinic">Clinic words</option>
+          <option value="work">Work words</option>
+        </select>
+      </label>
+
+      <label className="mt-3 flex items-center justify-between gap-4 text-lg text-fg">
+        Use this device as
+        <select value={deviceRole} onChange={(e) => onChangeDeviceRole(e.target.value as DeviceRole)} className="field w-auto">
+          <option value="all">Microphone and screen</option>
+          <option value="display">Screen only</option>
+          <option value="mic">Microphone only</option>
+        </select>
+      </label>
     </Modal>
   );
 };

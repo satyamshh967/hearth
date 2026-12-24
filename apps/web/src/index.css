@@ -2,22 +2,112 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Both are bundled, so the page works offline. Atkinson was made by the Braille Institute for readers with low vision. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('./fonts/atkinson-hyperlegible-next.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Host Grotesk';
+  src: url('./fonts/host-grotesk.woff2') format('woff2');
+  font-weight: 300 800;
+  font-display: swap;
+}
+
 :root {
-  color-scheme: dark;
-  accent-color: #f59e0b;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
+  html {
+    @apply bg-lacquer;
+    scrollbar-color: #8c7f78 #1a1411;
+  }
+  html:has(.large-reply[open]) {
+    overflow: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  select {
+    @apply font-display;
+  }
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-amber-400;
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
   }
 }
 
 @layer components {
+  /* Materials. Each sets the text and control colours that stay readable on it. */
+  .on-glass {
+    @apply bg-glass text-white;
+    color-scheme: dark;
+    --fg: #fff;
+    --soft: #c9beb8;
+    --unsettled: #a59992;
+    --key: #3b2e28;
+    --key-hover: #4d3d36;
+    --field: #0f0b09;
+    --line: #6f5e55;
+    --good: #7be0b0;
+    --warn: #ffce3a;
+    --translated: #a9dbff;
+    --focus: #fff;
+  }
+  .on-lacquer {
+    @apply text-white;
+    background: linear-gradient(176deg, #d8390f, #b92b07);
+    color-scheme: dark;
+    --fg: #fff;
+    --soft: #fff;
+    --key: #a32504;
+    --key-hover: #8d1f02;
+    --focus: #fff;
+    --rim: #ff9a78;
+  }
+  .on-enamel {
+    @apply bg-enamel text-ink;
+    color-scheme: light;
+    accent-color: theme('colors.lacquer');
+    --fg: #1d1512;
+    --soft: #5f524c;
+    --unsettled: #75685f;
+    --key: #e3ddd9;
+    --key-hover: #d5cec9;
+    --field: #fff;
+    --line: #8c7f78;
+    --good: #0b6b45;
+    --warn: #8a4b00;
+    --translated: #0b4f8a;
+    --focus: #b32a06;
+    --rim: #fff;
+  }
+
+  .on-lamp {
+    @apply bg-lamp text-ink;
+    color-scheme: light;
+    --fg: #1d1512;
+    --soft: #4a3a10;
+    --unsettled: #6a5518;
+    --key: #efb91f;
+    --key-hover: #e3ae14;
+    --translated: #0b3f70;
+    --focus: #1d1512;
+  }
+
+  /* The window the words appear in */
+  .window {
+    @apply on-glass rounded-[1.75rem];
+    box-shadow: inset 0 10px 24px #000, inset 0 0 0 1px #0007, 0 1px 0 var(--rim);
+  }
+
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-transparent px-4 text-sm font-semibold;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 font-display text-base font-semibold;
+    transition: background-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
   }
   .btn:active:not(:disabled) {
     transform: scale(0.97);
@@ -26,69 +116,205 @@
     @apply cursor-not-allowed opacity-45;
   }
   .btn-primary {
-    @apply bg-amber-500 text-slate-950 hover:bg-amber-400;
+    @apply bg-lacquer text-white hover:bg-[#b92b07];
   }
   .btn-quiet {
-    @apply border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700;
+    @apply bg-key text-fg hover:bg-key-hover;
   }
-  .btn-on {
-    @apply border-amber-500/70 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25;
+  .btn-plain {
+    @apply text-fg hover:bg-key;
   }
   .btn-danger {
-    @apply bg-rose-600 text-white hover:bg-rose-700;
+    @apply bg-[#b3200a] text-white hover:bg-[#8f1705];
   }
   .btn-icon {
     @apply w-11 shrink-0 px-0;
   }
-  .field {
-    @apply min-h-11 w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base text-white placeholder:text-slate-400;
+
+  /* Enamel keys and the knob sit above the surface and sink when pressed */
+  .btn-key,
+  .knob {
+    @apply text-ink;
+    background: linear-gradient(170deg, #fff, #dfdad6);
+    box-shadow: inset 0 2px 1px #fff, inset 0 -4px 8px #0000001f, 0 10px 18px -6px #0009;
   }
-  .panel {
-    @apply rounded-xl border border-slate-800 bg-slate-950/50 p-4;
+  .btn-key:active:not(:disabled),
+  .knob:active,
+  .knob[data-on='true'] {
+    background: linear-gradient(170deg, #e6e1dd, #f3f0ed);
+    box-shadow: inset 0 4px 10px #00000047, 0 2px 4px -2px #0009;
+  }
+  .knob {
+    @apply grid shrink-0 place-content-center rounded-full font-display font-bold tracking-tight text-[#b32a06];
+    transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+  }
+  .knob:active {
+    transform: scale(0.97);
+  }
+
+  .field {
+    @apply min-h-12 w-full rounded-xl border px-4 text-base text-fg placeholder:text-soft;
+    background-color: var(--field);
+    border-color: var(--line);
+  }
+
+  /* Dialogs and the menu leave faster than they arrive. Display and overlay keep them painted until they have left. */
+  .modal,
+  .menu {
+    @apply on-enamel border-0 p-0 shadow-2xl;
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+  .modal[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 220ms;
+  }
+  /* On its own: a browser that does not know :popover-open would drop the dialogs' rule too */
+  .menu:popover-open {
+    opacity: 1;
+    transform: none;
+    transition-duration: 200ms;
   }
   .modal {
-    @apply m-auto w-[calc(100%-2rem)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl;
-    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    @apply m-auto w-[calc(100%-2rem)] rounded-3xl;
   }
   .modal::backdrop {
-    background: rgb(2 6 23 / 0.8);
-    transition: opacity 200ms ease;
+    background: rgb(30 8 2 / 0.72);
+    opacity: 0;
+    transition: opacity 150ms ease, display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  .modal[open]::backdrop {
+    opacity: 1;
+  }
+  .menu {
+    @apply rounded-2xl;
+    inset: 4.25rem 1.25rem auto auto;
+    margin: 0;
+    transform-origin: top right;
+  }
+  .large-reply {
+    @apply on-lamp m-0 h-dvh max-h-none w-full max-w-none p-6;
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
   }
   .alert-banner {
     transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
   }
+
+  /* A range input drawn as a radio's tuning scale, with an enamel cap to slide */
+  .dial {
+    @apply h-16 w-full cursor-ew-resize appearance-none rounded-xl;
+    background: repeating-linear-gradient(90deg, #ffffff80 0 2px, transparent 2px 2.5%) 22px 100% / calc(100% - 44px) 50%
+      no-repeat;
+  }
+  .dial::-webkit-slider-thumb {
+    @apply h-16 w-11 appearance-none rounded-xl;
+    background: linear-gradient(90deg, transparent 20px, #d5380f 20px 24px, transparent 24px),
+      linear-gradient(170deg, #fff, #dfdad6);
+    box-shadow: inset 0 2px 1px #fff, inset 0 -4px 8px #0000001f, 0 6px 12px #0009;
+  }
+  .dial::-moz-range-thumb {
+    @apply h-16 w-11 rounded-xl border-0;
+    background: linear-gradient(90deg, transparent 20px, #d5380f 20px 24px, transparent 24px),
+      linear-gradient(170deg, #fff, #dfdad6);
+    box-shadow: inset 0 2px 1px #fff, inset 0 -4px 8px #0000001f, 0 6px 12px #0009;
+  }
+
+  /* On phones a dialog is a sheet that rises from the bottom edge */
+  @media (max-width: 639px) {
+    .modal {
+      @apply mb-0 w-full max-w-none rounded-b-none;
+      transform: translateY(100%);
+    }
+    .modal[open] {
+      transition-duration: 350ms;
+      transition-timing-function: var(--ease-drawer);
+    }
+  }
 }
 
 @starting-style {
-  .modal,
-  .modal::backdrop,
+  .modal[open],
+  .modal[open]::backdrop,
+  .menu:popover-open,
+  .large-reply,
   .alert-banner {
     opacity: 0;
   }
-  .modal {
+  .modal[open],
+  .menu:popover-open,
+  .large-reply {
     transform: scale(0.97);
   }
   .alert-banner {
-    transform: translateY(-100%);
+    transform: translateY(-1rem);
+  }
+}
+
+@media (max-width: 639px) {
+  @starting-style {
+    .modal[open] {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* Pressing Start on the home page: its window grows into the caption screen */
+::view-transition-group(window),
+::view-transition-group(knob) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+/* Solid glass throughout; only the words on it fade */
+::view-transition-group(window) {
+  background: theme('colors.glass');
+  border-radius: 1.75rem;
+  overflow: clip;
+}
+::view-transition-old(window),
+::view-transition-new(window) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+::view-transition-old(window) {
+  animation-duration: 120ms;
+}
+::view-transition-new(window) {
+  animation-delay: 160ms;
+  animation-duration: 260ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
+  .knob,
   .modal,
+  .menu,
+  .large-reply,
   .alert-banner {
     transform: none !important;
   }
-  .animate-spin {
-    animation-duration: 3s;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
 ::selection {
-  background: rgb(245 158 11 / 0.35);
+  background: #ffce3a;
+  color: #1d1512;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(100 116 139 / 0.5) transparent;
+  scrollbar-color: rgb(140 127 120 / 0.7) transparent;
 }

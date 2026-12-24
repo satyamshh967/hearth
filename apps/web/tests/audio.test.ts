@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
-import { AudioCaptureService } from '../src/services/audio.ts';
+import { AudioCaptureService, loudness } from '../src/services/audio.ts';
 
 function browser(t: any, AudioContextClass: any) {
   const tracks: any[] = [];
@@ -92,3 +92,16 @@ for (const rate of [16000, 44100, 48000]) {
     assert.ok(worst < 0.01, `largest error ${worst}`);
   });
 }
+
+test('the level bars rest in silence and rise with speech', () => {
+  const chunk = (amplitude: number) => {
+    const buffer = new ArrayBuffer(8 + 640 * 2);
+    new Float64Array(buffer, 0, 1)[0] = 1_798_102_800; // the capture time must not count as sound
+    new Int16Array(buffer, 8).forEach((_, i, pcm) => (pcm[i] = amplitude * Math.sin(i / 5)));
+    return loudness(buffer);
+  };
+  assert.equal(chunk(0), 0);
+  assert.ok(chunk(3000) > 0.5 && chunk(3000) < 1);
+  assert.equal(chunk(32000), 1);
+  assert.equal(loudness(new ArrayBuffer(8)), 0);
+});

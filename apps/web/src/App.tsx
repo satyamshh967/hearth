@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
+import { TriangleAlert } from 'lucide-react';
 import {
   Utterance,
   QuickReply,
@@ -7,11 +9,13 @@ import {
   AppMode,
   StreamingState,
 } from './types';
+import { Home } from './components/Home';
 import { Header } from './components/Header';
 import { CaptionStream } from './components/CaptionStream';
 import { ConversationView } from './components/ConversationView';
-import { HomeScreen } from './components/HomeScreen';
-import { ModeSelectorSheet } from './components/ModeSelectorSheet';
+import { Dock } from './components/Dock';
+import { GrilleHandle } from './components/Grille';
+import { ModeSelectorSheet, modeTitle } from './components/ModeSelectorSheet';
 import { DebugHud } from './components/DebugHud';
 import { AddressedAlertBanner } from './components/AddressedAlertBanner';
 import { QuickRepliesDrawer } from './components/QuickRepliesDrawer';
@@ -24,7 +28,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { PrivacyModal } from './components/PrivacyModal';
 import { SpeakerRenameModal } from './components/SpeakerRenameModal';
 
-import { audioCapture } from './services/audio';
+import { audioCapture, loudness } from './services/audio';
 import { ReconnectingSocket, ConnectionState } from './services/socket';
 import { keepRecent, replaceWord } from './services/text';
 import { playGentleChime, triggerHaptic } from './services/chime';
@@ -44,6 +48,10 @@ export const App: React.FC = () => {
   const initialRoom = queryParams.get('room') || 'TABLE-1001';
   const initialRole = (queryParams.get('role') as DeviceRole) || 'all';
 
+  // A paired phone goes straight to its job. Everyone else starts on the home page, one step back in the browser's history.
+  const isOnHome = () => !queryParams.has('role') && window.location.hash !== '#captions';
+  const [onHome, setOnHome] = useState(isOnHome);
+
   // Core Real-Time State
   const [isListening, setIsListening] = useState(false);
   const [utterances, setUtterances] = useState<Utterance[]>([]);
@@ -51,9 +59,7 @@ export const App: React.FC = () => {
   const [roomId] = useState(initialRoom);
   const [deviceRole, setDeviceRole] = useState<DeviceRole>(initialRole);
   const [modelProfile, setModelProfile] = useState('balanced');
-  const [latencyMs, setLatencyMs] = useState(0);
   const [captionLagMs, setCaptionLagMs] = useState(0);
-  const [activeProfileName, setActiveProfileName] = useState('Default (General)');
 
   // Mode and Language Selection
   const [activeMode, setActiveMode] = useState<AppMode>('captions');
@@ -61,8 +67,8 @@ export const App: React.FC = () => {
   const [targetLang, setTargetLang] = useState<string>('en');
   const [isModeSheetOpen, setIsModeSheetOpen] = useState(false);
   const [isDebugHudOpen, setIsDebugHudOpen] = useState(false);
-  const [hasStartedSession, setHasStartedSession] = useState(false);
   const [micFailed, setMicFailed] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
 
   // Intelligence State
   const [activeAlert, setActiveAlert] = useState<{ vocative: string; utt_id: string } | null>(null);
@@ -71,7 +77,7 @@ export const App: React.FC = () => {
 
   // Modals & Drawers
   const [isCatchupOpen, setIsCatchupOpen] = useState(false);
-  const [catchupRecap, setCatchupRecap] = useState({ text: '', topic: '', speakers: [] as string[] });
+  const [catchupRecap, setCatchupRecap] = useState('');
   const [isCatchupLoading, setIsCatchupLoading] = useState(false);
 
   const [correctionTarget, setCorrectionTarget] = useState<{ word: string; context: string } | null>(null);
@@ -86,7 +92,7 @@ export const App: React.FC = () => {
 
   // Accessibility Settings
   const [fontSize, setFontSize] = useState<number>(() => {
-    return Number(localStorage.getItem('hearth_font_size')) || 28;
+    return Number(localStorage.getItem('hearth_caption_size')) || (Math.min(window.innerWidth, window.innerHeight) < 500 ? 30 : 44);
   });
   const [fontFamily, setFontFamily] = useState<'sans' | 'dyslexic'>(() => {
     return (localStorage.getItem('hearth_font_family') as any) || 'sans';
@@ -94,12 +100,14 @@ export const App: React.FC = () => {
   const [lowConfidenceUnderline, setLowConfidenceUnderline] = useState(true);
   const [soundAlerts, setSoundAlerts] = useState(true);
   const [hapticAlerts, setHapticAlerts] = useState(true);
+  const [wordList, setWordList] = useState({ id: 'default', vocatives: [] as string[] });
 
   // Lexicon items
   const [lexiconItems, setLexiconItems] = useState<LexiconItem[]>([]);
 
   // WebSocket Ref
   const wsRef = useRef<ReconnectingSocket | null>(null);
+  const grilleRef = useRef<GrilleHandle>(null);
   const [connection, setConnection] = useState<ConnectionState>('connecting');
 
   // Keyboard Shortcuts: Ctrl+Shift+L for Debug HUD, Space for mic start/stop
@@ -108,7 +116,7 @@ export const App: React.FC = () => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
         e.preventDefault();
         setIsDebugHudOpen((prev) => !prev);
-      } else if (e.code === 'Space' && e.target === document.body) {
+      } else if (e.code === 'Space' && e.target === document.body && !isOnHome()) {
         e.preventDefault();
         latest.current.handleToggleListening();
       }
@@ -117,10 +125,24 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Sync settings to localStorage
   useEffect(() => {
-    localStorage.setItem('hearth_font_size', String(fontSize));
-  }, [fontSize]);
+    const handleNavigation = () => {
+      setOnHome(isOnHome());
+      // The home page has no Stop button, so nothing may be listening behind it
+      if (isOnHome()) {
+        audioCapture.stop();
+        setIsListening(false);
+      }
+    };
+    window.addEventListener('hashchange', handleNavigation);
+    return () => window.removeEventListener('hashchange', handleNavigation);
+  }, []);
+
+  // Saved only when chosen: the default depends on the screen
+  const handleChangeFontSize = (size: number) => {
+    setFontSize(size);
+    localStorage.setItem('hearth_caption_size', String(size));
+  };
 
   useEffect(() => {
     localStorage.setItem('hearth_font_family', fontFamily);
@@ -132,7 +154,6 @@ export const App: React.FC = () => {
       .then((data) => {
         if (data.profile) setModelProfile(data.profile);
         if (data.mode) setActiveMode(data.mode);
-        if (data.active_profile) setActiveProfileName(data.active_profile);
       })
       .catch((err) => console.debug('Health fetch failed:', err));
 
@@ -170,6 +191,17 @@ export const App: React.FC = () => {
     return () => socket.close();
   }, [roomId, deviceRole]);
 
+  // The server starts with its own word list every time, so tell it which one was chosen on this device.
+  useEffect(() => {
+    const chosen = localStorage.getItem('hearth_word_list');
+    if (connection === 'open' && chosen) sendJson({ type: 'set_profile', profile_id: chosen });
+  }, [connection]);
+
+  const handleChangeWordList = (id: string) => {
+    localStorage.setItem('hearth_word_list', id);
+    sendJson({ type: 'set_profile', profile_id: id });
+  };
+
   // A restarted server has forgotten the mode and languages chosen here.
   const restoreRoomSettings = () => {
     sendJson({ type: 'set_mode', mode: activeMode });
@@ -183,13 +215,11 @@ export const App: React.FC = () => {
     const renderTime = Date.now() / 1000.0;
 
     if (msg.type === 'status') {
-      if (msg.latency_ms) setLatencyMs(msg.latency_ms);
       if (msg.profile) setModelProfile(msg.profile);
       if (msg.mode) setActiveMode(msg.mode);
       if (msg.source_lang) setSourceLang(msg.source_lang);
       if (msg.target_lang) setTargetLang(msg.target_lang);
-      if (msg.active_profile) setActiveProfileName(msg.active_profile);
-
+      if (msg.profile_id) setWordList({ id: msg.profile_id, vocatives: msg.vocatives });
     } else if (msg.type === 'streaming_update') {
       // Live streaming update with solid committed words + tentative mutable tail
       setStreamingState({
@@ -234,7 +264,6 @@ export const App: React.FC = () => {
       };
 
       setUtterances((prev) => keepRecent(prev, newUtt));
-      if (msg.latency_ms) setLatencyMs(msg.latency_ms);
 
       // Auto speech output if in Listening mode and user desires voice
       if (activeMode === 'listening' && msg.translated_text) {
@@ -243,9 +272,8 @@ export const App: React.FC = () => {
 
     } else if (msg.type === 'alert') {
       if (msg.kind === 'name') {
-        const vocative = msg.vocative || 'Notice';
-        setActiveAlert({ vocative, utt_id: msg.utt_id });
-        if (soundAlerts) playGentleChime();
+        setActiveAlert({ vocative: msg.vocative, utt_id: msg.utt_id });
+        if (soundAlerts && activeMode !== 'text_only') playGentleChime();
         if (hapticAlerts) triggerHaptic();
 
         setUtterances((prev) =>
@@ -259,11 +287,7 @@ export const App: React.FC = () => {
       }
 
     } else if (msg.type === 'recap') {
-      setCatchupRecap({
-        text: msg.text,
-        topic: msg.topic || 'General conversation',
-        speakers: msg.speakers || [],
-      });
+      setCatchupRecap(msg.text);
       setIsCatchupLoading(false);
 
     } else if (msg.type === 'plain_language') {
@@ -279,18 +303,32 @@ export const App: React.FC = () => {
       audioCapture.stop();
       setIsListening(false);
     } else {
-      setHasStartedSession(true);
       setMicFailed(false);
+      setIsStarting(true);
       try {
         await audioCapture.start(
-          (buffer) => wsRef.current?.send(buffer),
+          (buffer) => {
+            wsRef.current?.send(buffer);
+            grilleRef.current?.push(loudness(buffer));
+          },
           () => setIsListening(false)
         );
-        setIsListening(true);
+        // Someone may have gone back while the browser was still asking for permission
+        if (isOnHome()) audioCapture.stop();
+        else setIsListening(true);
       } catch (err) {
         setMicFailed(true);
       }
+      setIsStarting(false);
     }
+  };
+
+  const handleStartFromHome = () => {
+    window.history.pushState(null, '', '#captions');
+    const show = () => flushSync(() => setOnHome(false));
+    if (document.startViewTransition) document.startViewTransition(show);
+    else show();
+    handleToggleListening();
   };
 
   // Long-lived listeners call through this, so they always see the current mode, language and settings.
@@ -390,9 +428,8 @@ export const App: React.FC = () => {
   const handleRequestPlainLanguage = async (uttId: string, text: string) => {
     try {
       const data = await simplifyPlainLanguageApi(text);
-      setUtterances((prev) =>
-        prev.map((u) => (u.utt_id === uttId ? { ...u, plain_text: data.plain_text } : u))
-      );
+      const plain = data.plain_text === text ? 'No medical words to explain here.' : data.plain_text;
+      setUtterances((prev) => prev.map((u) => (u.utt_id === uttId ? { ...u, plain_text: plain } : u)));
     } catch (e) {
       console.debug('Failed to simplify language:', e);
     }
@@ -400,14 +437,14 @@ export const App: React.FC = () => {
 
   const whisperTranslates = activeMode === 'listening' && targetLang === 'en';
 
-  // A display-only device waits for captions from another microphone, so it has nothing to start.
-  const showHomeScreen = deviceRole !== 'display' && !hasStartedSession && utterances.length === 0;
-  const emptyText =
+  const emptyText: [string, string] =
     deviceRole === 'display'
-      ? 'Waiting for the table microphone. Captions appear here as soon as someone speaks.'
+      ? ['Waiting for the table microphone.', 'Captions appear here as soon as someone speaks.']
       : isListening
-        ? 'Listening. Captions appear as soon as someone speaks.'
-        : 'Press Start to begin live captions.';
+        ? ['Listening.', 'Captions appear as soon as someone speaks.']
+        : isStarting
+          ? ['Starting the microphone.', 'Your browser may ask if this page can use it.']
+          : ['Press Start to read what people say.', 'Speech is recognised on this computer.'];
   const picker = {
     activeMode,
     onSelectMode: handleSelectMode,
@@ -418,57 +455,45 @@ export const App: React.FC = () => {
     onSwapLanguages: handleSwapLanguages,
   };
 
+  if (onHome) return <Home onStart={handleStartFromHome} />;
+
+  const problem =
+    connection === 'reconnecting'
+      ? 'Connection lost. Reconnecting… Anything said now is not being captioned.'
+      : micFailed && 'Could not start the microphone. Check that one is connected and that this page may use it, then press Start.';
+
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-slate-950 text-slate-100 select-none">
+    <div className="on-lacquer relative flex h-dvh flex-col overflow-hidden shadow-[inset_0_3px_0_#ffb59c] select-none">
       <Header
-        showActions={!showHomeScreen}
-        isListening={isListening}
-        onToggleListening={handleToggleListening}
-        deviceRole={deviceRole}
-        translateMode={activeMode !== 'captions'}
-        onToggleTranslate={() => setIsModeSheetOpen(true)}
-        plainLanguageMode={plainLanguageMode}
-        onTogglePlainLanguage={() => setPlainLanguageMode((prev) => !prev)}
-        onOpenCatchup={handleOpenCatchup}
         onOpenLexicon={() => setIsLexiconOpen(true)}
         onOpenPairing={() => setIsPairingOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenSessions={() => setIsSessionsOpen(true)}
         onOpenPrivacy={() => setIsPrivacyOpen(true)}
-        latencyMs={latencyMs}
       />
 
-      {connection === 'reconnecting' && (
-        <div role="alert" className="bg-rose-900 px-4 py-2 text-center text-base font-semibold text-white">
-          Connection lost. Reconnecting… Anything said now is not being captioned.
-        </div>
-      )}
+      {activeAlert && <AddressedAlertBanner vocative={activeAlert.vocative} onDismiss={() => setActiveAlert(null)} />}
 
-      {micFailed && (
-        <div role="alert" className="bg-rose-900 px-4 py-2 text-center text-base font-semibold text-white">
-          Could not start the microphone. Check that one is connected and that this page may use it, then press Start.
+      {problem && (
+        <div role="alert" className="on-enamel mx-3 mb-3 flex items-center gap-3 rounded-2xl px-5 py-3 text-lg font-semibold sm:mx-10">
+          <TriangleAlert className="h-6 w-6 shrink-0 text-lacquer" />
+          {problem}
         </div>
       )}
 
       {activeMode !== 'captions' && activeMode !== 'custom' && !whisperTranslates && (
-        <div role="note" className="bg-slate-800 px-4 py-2 text-center text-sm text-slate-200">
-          Demo translation: only a few built-in English phrases are translated. Everything else stays in the original
-          language. Live Listening into English is translated by the speech model.
+        <div role="note" className="px-5 pb-3 text-base sm:px-10">
+          Only a few sample phrases are translated here. Foreign speech into English does work: choose it under Mode.
         </div>
       )}
 
-      <main className="relative flex min-h-0 flex-1 flex-col">
-        {activeAlert && <AddressedAlertBanner vocative={activeAlert.vocative} onDismiss={() => setActiveAlert(null)} />}
-
-        {showHomeScreen ? (
-          <HomeScreen {...picker} onStart={handleToggleListening} modelProfile={modelProfile} activeProfileName={activeProfileName} />
-        ) : activeMode === 'conversation' ? (
+      <main className="window relative mx-3 flex min-h-0 flex-1 flex-col overflow-hidden [view-transition-name:window] sm:mx-10">
+        {activeMode === 'conversation' ? (
           <ConversationView
             utterances={utterances}
             streamingState={streamingState}
             emptyText={emptyText}
             sourceLang={sourceLang}
-            targetLang={targetLang}
             fontSize={fontSize}
             onSpeakText={handleSpeakText}
           />
@@ -487,15 +512,19 @@ export const App: React.FC = () => {
             onSpeakText={handleSpeakText}
           />
         )}
+
+        {quickReplies.length > 0 && <QuickRepliesDrawer replies={quickReplies} onDismiss={() => setQuickReplies([])} />}
       </main>
 
-      {/* Quick Replies Drawer */}
-      {quickReplies.length > 0 && (
-        <QuickRepliesDrawer
-          replies={quickReplies}
-          onDismiss={() => setQuickReplies([])}
-        />
-      )}
+      <Dock
+        canListen={deviceRole !== 'display'}
+        isListening={isListening}
+        onToggleListening={handleToggleListening}
+        modeName={modeTitle(activeMode)}
+        onOpenModes={() => setIsModeSheetOpen(true)}
+        onOpenRecap={handleOpenCatchup}
+        grilleRef={grilleRef}
+      />
 
       <ModeSelectorSheet {...picker} isOpen={isModeSheetOpen} onClose={() => setIsModeSheetOpen(false)} />
 
@@ -515,11 +544,8 @@ export const App: React.FC = () => {
       <CatchupModal
         isOpen={isCatchupOpen}
         onClose={() => setIsCatchupOpen(false)}
-        recapText={catchupRecap.text}
-        topic={catchupRecap.topic}
-        speakers={catchupRecap.speakers}
+        recapText={catchupRecap}
         isLoading={isCatchupLoading}
-        onRefresh={handleOpenCatchup}
       />
 
       {correctionTarget && (
@@ -554,15 +580,19 @@ export const App: React.FC = () => {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         fontSize={fontSize}
-        onChangeFontSize={setFontSize}
+        onChangeFontSize={handleChangeFontSize}
         fontFamily={fontFamily}
         onChangeFontFamily={setFontFamily}
         lowConfidenceUnderline={lowConfidenceUnderline}
         onToggleLowConfidence={() => setLowConfidenceUnderline((prev) => !prev)}
+        plainLanguageMode={plainLanguageMode}
+        onTogglePlainLanguage={() => setPlainLanguageMode((prev) => !prev)}
         soundAlerts={soundAlerts}
         onToggleSoundAlerts={() => setSoundAlerts((prev) => !prev)}
         hapticAlerts={hapticAlerts}
         onToggleHapticAlerts={() => setHapticAlerts((prev) => !prev)}
+        wordList={wordList}
+        onChangeWordList={handleChangeWordList}
         deviceRole={deviceRole}
         onChangeDeviceRole={setDeviceRole}
       />

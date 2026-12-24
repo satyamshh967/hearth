@@ -31,4 +31,9 @@ PyAV's wheels contain FFmpeg libraries (LGPL). Check their terms before redistri
 | lucide-react | ISC |
 | TypeScript | Apache-2.0 |
 
-No fonts are bundled: the page uses fonts already on the device.
+## Fonts
+
+Both are bundled under the SIL Open Font License 1.1, with their licence texts next to them in `apps/web/src/fonts/`:
+
+- Atkinson Hyperlegible Next, by the Braille Institute, for everything people read
+- Host Grotesk, by Element Type, for headings and buttons

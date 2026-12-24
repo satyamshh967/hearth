@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Utterance, StreamingState } from '../types';
-import { Bell, ChevronDown, Edit2, Languages, Stethoscope, Volume2 } from 'lucide-react';
+import { Bell, ChevronDown, Pencil, Stethoscope, Volume2 } from 'lucide-react';
 
 interface CaptionStreamProps {
   utterances: Utterance[];
   streamingState?: StreamingState | null;
-  /** Shown until the first words arrive */
-  emptyText: string;
+  /** Shown until the first words arrive, in two parts like a caption: settled words, then words still to come */
+  emptyText: [string, string];
   fontSize: number;
   fontFamily: 'sans' | 'dyslexic';
   lowConfidenceUnderline: boolean;
@@ -15,21 +15,6 @@ interface CaptionStreamProps {
   onRenameSpeaker: (speakerId: string, currentName: string) => void;
   onRequestPlainLanguage: (uttId: string, text: string) => void;
   onSpeakText: (text: string, lang: string) => void;
-}
-
-// No amber: that colour means "live" or "said to you".
-const PALETTE = [
-  { card: 'border-sky-800/70 bg-sky-950/30', name: 'text-sky-300' },
-  { card: 'border-emerald-800/70 bg-emerald-950/30', name: 'text-emerald-300' },
-  { card: 'border-rose-800/70 bg-rose-950/30', name: 'text-rose-300' },
-  { card: 'border-violet-800/70 bg-violet-950/30', name: 'text-violet-300' },
-  { card: 'border-lime-800/70 bg-lime-950/30', name: 'text-lime-300' },
-];
-
-function speakerColor(speakerId: string) {
-  let hash = 0;
-  for (const ch of speakerId) hash = ((hash << 5) - hash + ch.charCodeAt(0)) | 0;
-  return PALETTE[Math.abs(hash) % PALETTE.length];
 }
 
 export const CaptionStream: React.FC<CaptionStreamProps> = ({
@@ -48,6 +33,7 @@ export const CaptionStream: React.FC<CaptionStreamProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [autoScroll, setAutoScroll] = useState(true);
   const followNewest = useRef(true);
+  const lastSize = useRef('');
   const live = streamingState && (streamingState.committed_source || streamingState.tentative_source) ? streamingState : null;
   const captionSize = { fontSize: `${fontSize}px`, lineHeight: 1.35 };
   const translationSize = { fontSize: `${Math.max(16, fontSize * 0.85)}px`, lineHeight: 1.35 };
@@ -71,7 +57,13 @@ export const CaptionStream: React.FC<CaptionStreamProps> = ({
 
   const handleScroll = () => {
     const { scrollTop, scrollHeight, clientHeight } = containerRef.current!;
-    followNewest.current = scrollHeight - scrollTop - clientHeight < 60;
+    const atNewest = scrollHeight - scrollTop - clientHeight < 60;
+    // After a change of size the browser moves the text itself. Only the reader's own scrolling may stop the following.
+    const size = `${scrollHeight} ${clientHeight}`;
+    const resized = size !== lastSize.current;
+    lastSize.current = size;
+    if (resized && !atNewest) return;
+    followNewest.current = atNewest;
     setAutoScroll(followNewest.current);
   };
 
@@ -83,98 +75,95 @@ export const CaptionStream: React.FC<CaptionStreamProps> = ({
         role="log"
         aria-label="Captions"
         tabIndex={0}
-        className={`h-full overflow-y-auto px-4 py-4 -outline-offset-2 ${fontFamily === 'dyslexic' ? 'font-dyslexic' : 'font-sans'}`}
+        className={`h-full overflow-y-auto px-6 sm:px-11 -outline-offset-2 [mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)] ${
+          fontFamily === 'dyslexic' ? 'font-dyslexic' : 'font-sans'
+        }`}
       >
-        <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-3">
+        <div className="flex min-h-full max-w-6xl flex-col justify-end pb-4 pt-10 short:!pb-2 short:!pt-6">
           {utterances.length === 0 && !live && (
-            <p className="m-auto max-w-md text-balance text-center text-xl text-slate-300">{emptyText}</p>
+            <p className="my-auto max-w-[24ch] text-balance text-4xl font-semibold leading-tight tracking-tight sm:text-7xl sm:leading-[1.08]">
+              {emptyText[0]} <span className="text-unsettled">{emptyText[1]}</span>
+            </p>
           )}
 
-          {utterances.map((utt) => {
-            const color = speakerColor(utt.speaker_id || utt.speaker);
+          {utterances.map((utt, i) => {
+            const newest = i === utterances.length - 1;
             return (
               <article
                 key={utt.utt_id}
-                className={`rounded-2xl border px-5 pb-4 pt-2 ${
-                  utt.addressed_to_me ? 'border-amber-400 bg-amber-950/40 ring-1 ring-amber-400' : color.card
-                }`}
+                className={`group ${i > 0 ? 'mt-3' : ''} ${utt.addressed_to_me ? 'on-lamp -mx-4 rounded-2xl px-4 py-3' : ''}`}
               >
-                <div className="flex items-center justify-between gap-3">
+                {utt.speaker !== utterances[i - 1]?.speaker && (
                   <button
                     onClick={() => onRenameSpeaker(utt.speaker_id || utt.speaker, utt.speaker)}
                     title="Rename this speaker"
-                    className={`btn -ml-2 min-w-0 px-2 ${color.name}`}
+                    className={`btn btn-plain -ml-3 max-w-full px-3 !text-soft ${i > 0 ? 'mt-3' : ''}`}
                   >
                     <span className="truncate">{utt.speaker}</span>
-                    <Edit2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <Pencil className="h-3.5 w-3.5 shrink-0 text-soft" />
                   </button>
-                  <div className="flex shrink-0 items-center gap-3 text-sm font-semibold">
-                    {utt.addressed_to_me && (
-                      <span className="flex items-center gap-1.5 text-amber-300">
-                        <Bell className="h-4 w-4" />
-                        To you
-                      </span>
-                    )}
-                    {utt.task === 'translate' && (
-                      <span className="flex items-center gap-1.5 text-slate-300">
-                        <Languages className="h-4 w-4" />
-                        Translated to English
-                      </span>
-                    )}
-                    <button
-                      onClick={() => onSpeakText(utt.translated_text || utt.text, utt.lang)}
-                      aria-label="Read this caption aloud"
-                      title="Read aloud"
-                      className="btn btn-icon -mr-2 text-slate-400 hover:text-white"
-                    >
-                      <Volume2 className="h-5 w-5" />
-                    </button>
-                  </div>
+                )}
+
+                {utt.addressed_to_me && (
+                  <p className="flex items-center gap-1.5 text-base font-semibold">
+                    <Bell className="h-4 w-4" />
+                    Said to you
+                  </p>
+                )}
+
+                <div className="flex items-start gap-2">
+                  <p style={captionSize} className={`flex-1 select-text break-words font-medium ${(newest && !live) || utt.addressed_to_me ? 'text-fg' : 'text-soft'}`}>
+                    {utt.words && utt.words.length > 0
+                      ? utt.words.map((w, k) => {
+                          // Only doubtful words are keyboard stops: a stop on every word would make the page unusable.
+                          const doubtful = lowConfidenceUnderline && w.conf < 0.65;
+                          const Word = doubtful ? 'button' : 'span';
+                          return (
+                            <React.Fragment key={k}>
+                              <Word
+                                onClick={() => onCorrectWord(w.w, utt.text)}
+                                title={`${(w.conf * 100).toFixed(0)}% sure. Tap to correct.`}
+                                className={`cursor-pointer select-text rounded hover:bg-key ${
+                                  doubtful ? 'underline decoration-current decoration-dotted decoration-2 underline-offset-[6px]' : ''
+                                }`}
+                              >
+                                {w.w}
+                              </Word>{' '}
+                            </React.Fragment>
+                          );
+                        })
+                      : utt.text}
+                  </p>
+                  {/* One is enough on a touch screen; with a mouse, the others appear on hover */}
+                  <button
+                    onClick={() => onSpeakText(utt.translated_text || utt.text, utt.lang)}
+                    aria-label="Read this caption aloud"
+                    title="Read aloud"
+                    className={`btn btn-plain btn-icon -my-1 -mr-3 text-soft ${
+                      newest ? '' : 'opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden'
+                    }`}
+                  >
+                    <Volume2 className="h-5 w-5" />
+                  </button>
                 </div>
 
-                <p style={captionSize} className="select-text break-words font-semibold text-white">
-                  {utt.words && utt.words.length > 0
-                    ? utt.words.map((w, i) => {
-                        // Only doubtful words are keyboard stops: a stop on every word would make the page unusable.
-                        const doubtful = lowConfidenceUnderline && w.conf < 0.65;
-                        const Word = doubtful ? 'button' : 'span';
-                        return (
-                          <React.Fragment key={i}>
-                            <Word
-                              onClick={() => onCorrectWord(w.w, utt.text)}
-                              title={`${(w.conf * 100).toFixed(0)}% sure. Tap to correct.`}
-                              className={`cursor-pointer select-text rounded hover:bg-amber-400/20 ${
-                                doubtful ? 'underline decoration-amber-400 decoration-dotted decoration-2 underline-offset-4' : ''
-                              }`}
-                            >
-                              {w.w}
-                            </Word>{' '}
-                          </React.Fragment>
-                        );
-                      })
-                    : utt.text}
-                </p>
-
                 {utt.translated_text && (
-                  <p style={translationSize} className="mt-2 select-text break-words font-medium text-sky-200">
+                  <p style={translationSize} className="mt-1 select-text break-words text-translated">
                     {utt.translated_text}
                   </p>
                 )}
 
                 {utt.plain_text && (
-                  <div className="mt-3 rounded-xl bg-slate-800 p-4 text-slate-100">
-                    <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-300">
-                      <Stethoscope className="h-4 w-4" />
-                      In plain language
-                    </p>
-                    <p className="mt-1 text-lg leading-relaxed">{utt.plain_text}</p>
-                  </div>
+                  <p className="mt-2 flex gap-2 text-xl leading-relaxed text-soft">
+                    <Stethoscope className="mt-1.5 h-5 w-5 shrink-0 text-soft" aria-label="In plain language" />
+                    {utt.plain_text}
+                  </p>
                 )}
 
                 {plainLanguageMode && !utt.plain_text && (
-                  <button onClick={() => onRequestPlainLanguage(utt.utt_id, utt.text)} className="btn btn-quiet mt-3">
+                  <button onClick={() => onRequestPlainLanguage(utt.utt_id, utt.text)} className="btn btn-quiet my-1 px-4">
                     <Stethoscope className="h-4 w-4" />
-                    Explain in plain language
+                    Explain
                   </button>
                 )}
               </article>
@@ -183,17 +172,13 @@ export const CaptionStream: React.FC<CaptionStreamProps> = ({
 
           {/* What is being said now: settled words are white, words that may still change are grey */}
           {live && (
-            <article aria-live="off" className="rounded-2xl border border-amber-500/60 bg-slate-900 px-5 pb-4 pt-3">
-              <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-amber-300">
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
-                {live.speaker || 'Speaking'} (live)
-              </p>
-              <p style={captionSize} className="break-words font-semibold text-white">
-                {live.committed_source} <span className="font-normal text-slate-400">{live.tentative_source}</span>
+            <article aria-live="off" className={utterances.length > 0 ? 'mt-3' : ''}>
+              <p style={captionSize} className="break-words font-medium text-fg">
+                {live.committed_source} <span className="text-unsettled">{live.tentative_source}</span>
               </p>
               {(live.committed_translated || live.tentative_translated) && (
-                <p style={translationSize} className="mt-2 break-words font-medium text-sky-200">
-                  {live.committed_translated} <span className="font-normal text-slate-400">{live.tentative_translated}</span>
+                <p style={translationSize} className="mt-1 break-words text-translated">
+                  {live.committed_translated} <span className="text-unsettled">{live.tentative_translated}</span>
                 </p>
               )}
             </article>
@@ -202,10 +187,7 @@ export const CaptionStream: React.FC<CaptionStreamProps> = ({
       </div>
 
       {!autoScroll && (
-        <button
-          onClick={scrollToNewest}
-          className="btn btn-primary absolute inset-x-0 bottom-4 z-20 mx-auto w-fit rounded-full shadow-xl"
-        >
+        <button onClick={scrollToNewest} className="btn btn-key absolute inset-x-0 bottom-3 z-20 mx-auto w-fit">
           <ChevronDown className="h-5 w-5" />
           Newest captions
         </button>
