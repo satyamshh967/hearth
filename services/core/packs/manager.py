@@ -10,6 +10,7 @@ Manages bundled language packages:
 import json
 import hashlib
 import os
+import re
 import shutil
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -118,6 +119,17 @@ CATALOG_PACKS: Dict[str, PackManifest] = {
 }
 
 
+PACK_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+
+
+def pack_content_sha256(folder: Path) -> str:
+    """SHA-256 over every file in the pack except manifest.json (sorted relative path + NUL + bytes)."""
+    h = hashlib.sha256()
+    for f in sorted(p for p in folder.rglob("*") if p.is_file() and p.name != "manifest.json"):
+        h.update(f.relative_to(folder).as_posix().encode() + b"\0" + f.read_bytes())
+    return h.hexdigest()
+
+
 class LanguagePackManager:
     def __init__(self, packs_dir: str = "packs"):
         self.packs_dir = Path(packs_dir)
@@ -176,7 +188,16 @@ class LanguagePackManager:
             data = json.load(f)
             manifest = PackManifest(**data)
 
-        dest_dir = self.packs_dir / manifest.id
+        # The manifest is untrusted input: its id becomes a directory we delete and replace.
+        if not PACK_ID_RE.match(manifest.id):
+            raise ValueError(f"Invalid pack id: {manifest.id!r}")
+        dest_dir = (self.packs_dir / manifest.id).resolve()
+        if dest_dir.parent != self.packs_dir.resolve():
+            raise ValueError(f"Pack id escapes packs directory: {manifest.id!r}")
+        actual = pack_content_sha256(src)
+        if actual != manifest.checksum_sha256.lower():
+            raise ValueError(f"Checksum mismatch for {manifest.id}: manifest {manifest.checksum_sha256}, actual {actual}")
+
         if dest_dir.exists():
             shutil.rmtree(dest_dir)
         shutil.copytree(src, dest_dir)
