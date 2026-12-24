@@ -89,6 +89,26 @@ Whole clips are recognised in one go. Lower is better. All 5 runs gave identical
 **Alerts and questions:** on 50 sentences written for this project, the name alert reaches F1 0.96 and question
 detection 1.00. The rules and the sentences have the same author, so real conversations will score lower.
 
+## 8 minutes without a break
+
+```bash
+python scripts/soak_test.py --minutes 8                  # writes eval/soak.json
+```
+
+One connection, clips played back to back in real time with constant background noise.
+
+| | First quarter | Second | Third | Last quarter |
+|---|---|---|---|---|
+| Memory of the server, median | 2,711 MB | 2,710 MB | 2,719 MB | 2,722 MB |
+| Final caption after speech, median | 868 ms | 870 ms | 815 ms | 772 ms |
+| Final caption after speech, 95th percentile | 1,078 ms | 1,131 ms | 928 ms | 981 ms |
+
+81 sentences were played and 91 final captions arrived (a pause inside a sentence can split it in two). Updates after a final: 0. Word error rate: 17.1%, over development and held-out clips together.
+
+Memory is what the server has reserved, not what is in RAM at that moment. It stayed within 1% after the first readings,
+with a slight rise towards the end. Eight minutes are too short to rule out a slow leak: that needs `--minutes 30` or
+more, which has not been run.
+
 ## Difficult situations
 
 ```bash
