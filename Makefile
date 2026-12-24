@@ -22,8 +22,8 @@ test:
 	python -m pytest tests/ -v
 
 eval:
-	python eval/generate_evaluation_dataset.py
-	python -u eval/run_eval.py
+	python eval/run_eval.py --runs 5
+	python scripts/streaming_replay_harness.py --runs 5
 
 dev-backend:
 	uvicorn services.core.api.main:app --reload --port 8000

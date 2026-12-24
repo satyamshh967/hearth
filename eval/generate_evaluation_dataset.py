@@ -112,9 +112,10 @@ CLIPS = [
 
 def add_dinner_noise(wav_path: Path):
     audio, sr = sf.read(str(wav_path))
-    noise = np.random.normal(0, 0.04, len(audio))
+    rng = np.random.default_rng(0)  # fixed seed: regenerating must give the same clip
+    noise = rng.normal(0, 0.04, len(audio))
     # Add ambient dining cutlery clinks
-    clink_indices = np.random.choice(len(audio), size=8, replace=False)
+    clink_indices = rng.choice(len(audio), size=8, replace=False)
     for idx in clink_indices:
         clink_len = min(400, len(audio) - idx)
         t = np.linspace(0, 0.03, clink_len)

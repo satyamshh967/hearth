@@ -1,12 +1,11 @@
-import os
-import sys
-import json
-import time
+import argparse
 import asyncio
+import json
+import sys
+import tempfile
+import time
 from pathlib import Path
 import numpy as np
-import soundfile as sf
-import jiwer
 
 # Add project root to sys.path
 root_dir = Path(__file__).resolve().parent.parent
@@ -19,8 +18,9 @@ from services.core.config import load_config, HearthConfig
 from services.core.store.lexicon import LexiconStore
 from services.core.asr.post_processor import LexiconPostProcessor
 from services.core.asr.faster_whisper_provider import FasterWhisperProvider
-from services.core.asr.mock_provider import MockASRProvider
 from services.core.llm.rule_fallback import RuleBasedLLMFallback
+from services.core.profiles.profile_manager import DEFAULT_PROFILES
+from eval.bench_utils import describe_hardware, load_clip_16k, wer
 
 
 def compute_metrics(tp: int, fp: int, fn: int, tn: int):
@@ -93,118 +93,91 @@ async def evaluate_intent_dataset(dataset_path: Path):
     }
 
 
-def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig):
-    meta_path = recordings_dir / "metadata.json"
-    if not meta_path.exists():
-        print(f"Metadata file not found at {meta_path}. Run generate_evaluation_dataset.py first.")
-        return {}
+# Words a family would plausibly add by hand. Taken only from the TUNING half of the clips (odd ids),
+# so any effect on the held-out half (even ids) is not memorised from it.
+PERSONAL_WORDS = ["Dadaji", "Metformin", "Rohan", "Roti", "Paneer", "Sunita", "Khichdi", "Dadi", "Kheer", "Dal makhani"]
 
-    with open(meta_path, "r", encoding="utf-8") as f:
-        metadata = json.load(f)
 
-    # Initialize ASR and post-processor
-    lex_store = LexiconStore()
-    post_processor = LexiconPostProcessor(lex_store)
+def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig, runs: int = 1):
+    """Offline WER of four arms that differ in exactly one thing each, scored on normalised text."""
+    metadata = json.loads((recordings_dir / "metadata.json").read_text(encoding="utf-8"))
+    asr = FasterWhisperProvider(config.asr)
+    # A throwaway lexicon: the developer's own database must never influence published numbers.
+    lex_dir = Path(tempfile.mkdtemp(prefix="hearth-eval-"))
+    default_post = LexiconPostProcessor(LexiconStore(str(lex_dir / "default.db")))
+    personal_store = LexiconStore(str(lex_dir / "personal.db"))
+    for w in PERSONAL_WORDS:
+        personal_store.add_or_update(w)
+    personal_post = LexiconPostProcessor(personal_store)
+    default_prompt = DEFAULT_PROFILES["default"].get_prompt_biasing_string()
+    personal_prompt = ", ".join(PERSONAL_WORDS)
 
-    use_mock = os.environ.get("HEARTH_MOCK_ASR", "false").lower() in ("true", "1", "yes")
-    if use_mock:
-        asr = MockASRProvider()
-    else:
-        asr = FasterWhisperProvider(config.asr)
+    clips = [(m, load_clip_16k(recordings_dir / m["file"]).astype(np.float32) / 32768.0) for m in metadata]
+    splits = {"tuning": [i for i in range(len(clips)) if i % 2 == 0], "held_out": [i for i in range(len(clips)) if i % 2 == 1]}
+    splits["all"] = list(range(len(clips)))
+    truth = [m["ground_truth"] for m, _ in clips]
 
-    latencies = []
-    ground_truths = []
-    raw_hypotheses = []
-    lexicon_hypotheses = []
+    per_run, latencies, texts = [], [], {}
+    for run in range(runs):
+        texts = {}
+        for prompt_name, prompt in (("no_prompt", ""), ("default_prompt", default_prompt), ("personal_prompt", personal_prompt)):
+            out = []
+            for m, audio in clips:
+                t0 = time.perf_counter()
+                out.append(asr.transcribe(audio, initial_prompt=prompt).text)
+                latencies.append((time.perf_counter() - t0) / m["duration_sec"])
+            texts[prompt_name] = out
+        texts["default_lexicon_only"] = [default_post.correct_text(t)[0] for t in texts["no_prompt"]]
+        texts["personal_lexicon_only"] = [personal_post.correct_text(t)[0] for t in texts["no_prompt"]]
+        texts["personal_prompt_and_lexicon"] = [personal_post.correct_text(t)[0] for t in texts["personal_prompt"]]
+        per_run.append({arm: {sp: 100 * wer([truth[i] for i in idx], [hyp[i] for i in idx]) for sp, idx in splits.items()}
+                        for arm, hyp in texts.items()})
+        print(f"  {config.asr.model_size} run {run + 1}/{runs}: " +
+              ", ".join(f"{a}={v['held_out']:.1f}%" for a, v in per_run[-1].items()), flush=True)
 
-    print(f"\n--- Transcribing {len(metadata)} Clips with Faster-Whisper ({config.asr.model_size}) ---")
-
-    for item in metadata:
-        wav_path = recordings_dir / item["file"]
-        audio, sr = sf.read(str(wav_path))
-        if audio.ndim > 1:
-            audio = audio[:, 0]
-
-        t0 = time.time()
-        # Raw transcription without initial_prompt
-        res_raw = asr.transcribe(audio, sample_rate=sr, initial_prompt="")
-        
-        # Biased transcription with initial prompt + post processor
-        prompt = lex_store.get_prompt_biasing_string()
-        res_biased = asr.transcribe(audio, sample_rate=sr, initial_prompt=prompt)
-        res_corrected = post_processor.process_result(res_biased)
-        
-        latency = (time.time() - t0) * 1000
-        latencies.append(latency)
-
-        gt = item["ground_truth"]
-        ground_truths.append(gt)
-        raw_hypotheses.append(res_raw.text)
-        lexicon_hypotheses.append(res_corrected.text)
-
-        raw_safe = res_raw.text.encode('ascii', errors='replace').decode('ascii')
-        post_safe = res_corrected.text.encode('ascii', errors='replace').decode('ascii')
-        print(f"  Clip {item['id']} ({item['category']}): Latency={latency:.1f}ms", flush=True)
-        print(f"    GT:   \"{gt}\"", flush=True)
-        print(f"    Raw:  \"{raw_safe}\"", flush=True)
-        print(f"    Post: \"{post_safe}\"", flush=True)
-
-    # Compute WER
-    wer_raw = jiwer.wer(ground_truths, raw_hypotheses)
-    wer_lexicon = jiwer.wer(ground_truths, lexicon_hypotheses)
-
-    latencies_arr = np.array(latencies)
-    p50_latency = float(np.percentile(latencies_arr, 50))
-    p90_latency = float(np.percentile(latencies_arr, 90))
-    p95_latency = float(np.percentile(latencies_arr, 95))
-
-    print(f"\n=== ASR Benchmark Results ===")
-    print(f"WER without Lexicon: {wer_raw * 100:.2f}%")
-    print(f"WER with Lexicon:    {wer_lexicon * 100:.2f}%")
-    print(f"Relative WER Change: {((wer_lexicon - wer_raw) / max(wer_raw, 0.001)) * 100:+.1f}%")
-    print(f"End-to-End Latency:  p50={p50_latency:.1f}ms | p90={p90_latency:.1f}ms | p95={p95_latency:.1f}ms")
-
+    result = {}
+    for arm in per_run[0]:
+        result[arm] = {}
+        for sp in splits:
+            vals = [r[arm][sp] for r in per_run]
+            result[arm][sp] = {"median": round(float(np.median(vals)), 1), "min": round(min(vals), 1), "max": round(max(vals), 1)}
     return {
-        "model_size": config.asr.model_size,
-        "device": config.asr.device,
-        "compute_type": config.asr.compute_type,
-        "wer_without_lexicon": round(wer_raw * 100, 2),
-        "wer_with_lexicon": round(wer_lexicon * 100, 2),
-        "latency_p50_ms": round(p50_latency, 1),
-        "latency_p90_ms": round(p90_latency, 1),
-        "latency_p95_ms": round(p95_latency, 1),
-        "clip_count": len(metadata)
+        "model_size": config.asr.model_size, "device": config.asr.device, "compute_type": config.asr.compute_type,
+        "cpu_threads": config.asr.cpu_threads, "runs": runs, "clip_count": len(clips),
+        "wer_percent": result,
+        "whole_clip_real_time_factor": summarize_rtf(latencies),
+        "last_run_transcripts": [{"clip": m["file"], "truth": m["ground_truth"], **{a: t[i] for a, t in texts.items()}}
+                                 for i, (m, _) in enumerate(clips)],
     }
+
+
+def summarize_rtf(values):
+    return {"median": round(float(np.median(values)), 3), "min": round(min(values), 3), "max": round(max(values), 3)}
 
 
 async def main():
-    config = load_config("tiny")  # benchmark on tiny for fastest baseline measurement
-    rec_dir = Path(__file__).resolve().parent / "recordings"
-    dataset_path = Path(__file__).resolve().parent / "intent_test_dataset.json"
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", type=int, default=1)
+    ap.add_argument("--profiles", nargs="+", default=["tiny", "balanced"])
+    ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "results.json"))
+    args = ap.parse_args()
+    here = Path(__file__).resolve().parent
 
-    # 1. Run Intent Benchmarks
-    intent_results = await evaluate_intent_dataset(dataset_path)
-
-    # 2. Run ASR Benchmarks
-    asr_results = evaluate_asr_clips(rec_dir, config)
-
-    # Combined results
-    full_results = {
-        "hardware": {
-            "os": "Windows 11",
-            "cpu": "Intel/AMD Multi-core Host",
-            "gpu": "NVIDIA GeForce RTX 5070 (12GB VRAM)"
-        },
-        "intent_metrics": intent_results,
-        "asr_metrics": asr_results,
-        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S")
+    results = {
+        "command": "python eval/run_eval.py " + " ".join(sys.argv[1:]),
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "hardware": describe_hardware(),
+        "audio": "synthetic: 16 clips, one Windows text-to-speech voice",
+        "wer_scoring": "lower-cased, punctuation removed; tuning = odd clip ids, held_out = even clip ids",
+        "intent_metrics": await evaluate_intent_dataset(here / "intent_test_dataset.json"),
+        "asr_metrics": [evaluate_asr_clips(here / "recordings", load_config(p), args.runs) for p in args.profiles],
     }
-
-    out_file = Path(__file__).resolve().parent / "results.json"
-    with open(out_file, "w", encoding="utf-8") as f:
-        json.dump(full_results, f, indent=2)
-
-    print(f"\nAll benchmark results exported to {out_file} successfully!")
+    Path(args.out).write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+    for m in results["asr_metrics"]:
+        print(f"\n{m['model_size']} WER %, median of {m['runs']} (held out | tuning | all)")
+        for arm, v in m["wer_percent"].items():
+            print(f"  {arm:28s} {v['held_out']['median']:5.1f} | {v['tuning']['median']:5.1f} | {v['all']['median']:5.1f}")
+    print("Saved", args.out)
 
 
 if __name__ == "__main__":
