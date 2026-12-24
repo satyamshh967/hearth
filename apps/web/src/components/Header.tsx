@@ -9,12 +9,14 @@ import {
   BookOpen,
   Sliders,
   FolderClock,
-  Sparkles,
+  History,
   Languages,
 } from 'lucide-react';
 import { DeviceRole } from '../types';
 
 interface HeaderProps {
+  /** Off on the home screen, which has its own Start button and mode choice */
+  showActions: boolean;
   isListening: boolean;
   onToggleListening: () => void;
   deviceRole: DeviceRole;
@@ -28,11 +30,11 @@ interface HeaderProps {
   onOpenSettings: () => void;
   onOpenSessions: () => void;
   onOpenPrivacy: () => void;
-  modelProfile: string;
   latencyMs: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  showActions,
   isListening,
   onToggleListening,
   deviceRole,
@@ -46,134 +48,78 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSettings,
   onOpenSessions,
   onOpenPrivacy,
-  modelProfile,
   latencyMs,
 }) => {
+  const tools = [
+    { label: 'Phone microphone', icon: QrCode, onClick: onOpenPairing },
+    { label: 'Your words', icon: BookOpen, onClick: onOpenLexicon },
+    { label: 'Past conversations', icon: FolderClock, onClick: onOpenSessions },
+    { label: 'Settings', icon: Sliders, onClick: onOpenSettings },
+    { label: 'Privacy', icon: ShieldCheck, onClick: onOpenPrivacy },
+  ];
+  const state = deviceRole === 'display' ? 'Display only' : isListening ? 'Listening' : 'Microphone off';
+
   return (
-    <header className="flex flex-wrap items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-800 backdrop-blur z-20">
-      {/* Brand & Engine Status */}
-      <div className="flex items-center space-x-3">
-        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 shadow-inner">
-          <Flame className="w-6 h-6 fill-amber-500" />
-        </div>
+    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-800 bg-slate-900 px-4 py-2">
+      <div className="flex items-center gap-3">
+        <Flame className="h-7 w-7 fill-amber-500 text-amber-500" />
         <div>
-          <div className="flex items-center space-x-2">
-            <h1 className="text-xl font-bold tracking-tight text-white">Hearth</h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-400 font-semibold flex items-center space-x-1">
-              <ShieldCheck className="w-3 h-3" />
-              <span>{modelProfile.toUpperCase()} · Runs on this computer</span>
-            </span>
-          </div>
-          <div className="flex items-center space-x-2 text-xs text-slate-400">
-            <span>Live Streaming Core</span>
-            <span>•</span>
-            <span>{latencyMs > 0 ? `Last caption final ${(latencyMs / 1000).toFixed(1)} s after speech` : 'Waiting for speech'}</span>
-          </div>
+          <h1 className="text-lg font-bold leading-tight text-white">Hearth</h1>
+          <p className="hidden text-sm tabular-nums text-slate-400 sm:block">
+            {state}
+            {latencyMs > 0 && `, last caption ${(latencyMs / 1000).toFixed(1)} s after speech`}
+          </p>
         </div>
       </div>
 
-      {/* Main Center Actions */}
-      <div className="flex items-center space-x-2 my-1 sm:my-0">
-        {/* Mic toggle */}
-        {deviceRole !== 'display' && (
+      {showActions && (
+        <div className="order-last flex w-full items-center gap-2 lg:order-none lg:w-auto">
+          {deviceRole !== 'display' && (
+            <button onClick={onToggleListening} className={`btn flex-1 lg:flex-none ${isListening ? 'btn-danger' : 'btn-primary'}`}>
+              {isListening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+              {isListening ? 'Stop' : 'Start'}
+            </button>
+          )}
           <button
-            onClick={onToggleListening}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold text-sm transition-all shadow-md ${
-              isListening
-                ? 'bg-rose-600 hover:bg-rose-500 text-white animate-pulse'
-                : 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold'
-            }`}
+            onClick={onToggleTranslate}
+            title="Choose a mode and languages"
+            className={`btn px-3 ${translateMode ? 'btn-on' : 'btn-quiet'}`}
           >
-            {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-            <span>{isListening ? 'Stop' : 'Start'}</span>
+            <Languages className="hidden h-4 w-4 sm:block" />
+            Modes
           </button>
-        )}
+          <button onClick={onOpenCatchup} title="A short recap of what you missed" className="btn btn-quiet px-3">
+            <History className="hidden h-4 w-4 sm:block" />
+            Recap
+          </button>
+          <button
+            onClick={onTogglePlainLanguage}
+            aria-pressed={plainLanguageMode}
+            title="Explain medical terms in plain language"
+            className={`btn px-3 ${plainLanguageMode ? 'btn-on' : 'btn-quiet'}`}
+          >
+            <Stethoscope className="hidden h-4 w-4 sm:block" />
+            <span>
+              Plain<span className="hidden sm:inline"> Language</span>
+            </span>
+          </button>
+        </div>
+      )}
 
-        {/* Mode Selector Button */}
-        <button
-          onClick={onToggleTranslate}
-          className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-sm font-semibold border transition-all shadow ${
-            translateMode
-              ? 'bg-amber-500/20 border-amber-500/60 text-amber-300'
-              : 'bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-200'
-          }`}
-          title="Switch Translation Mode"
-        >
-          <Languages className="w-4 h-4 text-amber-400" />
-          <span className="hidden sm:inline">Modes</span>
-        </button>
-
-        {/* "What did I miss?" Catch-up button */}
-        <button
-          onClick={onOpenCatchup}
-          className="flex items-center space-x-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/50 text-indigo-200 transition-all shadow"
-          title="2-sentence recap of what you missed"
-        >
-          <Sparkles className="w-4 h-4 text-indigo-400" />
-          <span className="hidden sm:inline">Recap</span>
-        </button>
-        {/* Doctor Visit / Plain Language toggle */}
-        <button
-          onClick={onTogglePlainLanguage}
-          className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all border ${
-            plainLanguageMode
-              ? 'bg-teal-900/80 border-teal-500 text-teal-100 shadow'
-              : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-300'
-          }`}
-          title="Translate medical jargon into plain language"
-        >
-          <Stethoscope className="w-4 h-4 text-teal-400" />
-          <span className="hidden md:inline">Plain Language</span>
-        </button>
-      </div>
-
-      {/* Utility & Accessibility Tools */}
-      <div className="flex items-center space-x-1.5">
-        {/* Table-Mic QR code */}
-        <button
-          onClick={onOpenPairing}
-          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition"
-          title="Table-Mic Pairing (Phone to Tablet)"
-        >
-          <QrCode className="w-4 h-4" />
-        </button>
-
-        {/* Lexicon */}
-        <button
-          onClick={onOpenLexicon}
-          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition"
-          title="Personal Lexicon (Names, Dishes, Meds)"
-        >
-          <BookOpen className="w-4 h-4" />
-        </button>
-
-        {/* Sessions & Things to Remember */}
-        <button
-          onClick={onOpenSessions}
-          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition"
-          title="Sessions & Memories"
-        >
-          <FolderClock className="w-4 h-4" />
-        </button>
-
-        {/* Settings */}
-        <button
-          onClick={onOpenSettings}
-          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition"
-          title="Display & Font Size Settings"
-        >
-          <Sliders className="w-4 h-4" />
-        </button>
-
-        {/* Local Only Privacy Proof */}
-        <button
-          onClick={onOpenPrivacy}
-          className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900/60 transition text-xs font-semibold"
-          title="Privacy and stored data"
-        >
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span className="hidden xl:inline">Local Only</span>
-        </button>
+      <div className="flex items-center gap-1">
+        {tools.map(({ label, icon: Icon, onClick }) => (
+          <button
+            key={label}
+            onClick={onClick}
+            aria-label={label}
+            title={label}
+            className={`btn btn-icon text-slate-300 hover:bg-slate-800 hover:text-white ${showActions ? '' : 'lg:w-auto lg:px-3'}`}
+          >
+            <Icon className="h-5 w-5" />
+            {/* The home screen has room to say what the icons mean */}
+            {!showActions && <span className="hidden lg:inline">{label}</span>}
+          </button>
+        ))}
       </div>
     </header>
   );

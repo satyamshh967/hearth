@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
 import { QuickReply } from '../types';
-import { Volume2, Maximize2, X, MessageSquare } from 'lucide-react';
+import { Volume2, Maximize2, X } from 'lucide-react';
 
 interface QuickRepliesDrawerProps {
   replies: QuickReply[];
   onDismiss: () => void;
 }
 
-export const QuickRepliesDrawer: React.FC<QuickRepliesDrawerProps> = ({
-  replies,
-  onDismiss,
-}) => {
+export const QuickRepliesDrawer: React.FC<QuickRepliesDrawerProps> = ({ replies, onDismiss }) => {
   const [fullscreenText, setFullscreenText] = useState<string | null>(null);
 
   const speakText = (text: string) => {
@@ -25,75 +22,56 @@ export const QuickRepliesDrawer: React.FC<QuickRepliesDrawerProps> = ({
 
   if (fullscreenText) {
     return (
-      <div className="fixed inset-0 z-50 bg-amber-500 text-slate-950 flex flex-col justify-between p-8 animate-in fade-in zoom-in-95 duration-200">
-        <div className="flex justify-end">
-          <button
-            onClick={() => setFullscreenText(null)}
-            className="p-3 rounded-2xl bg-slate-950 text-amber-400 font-bold flex items-center space-x-2"
-          >
-            <X className="w-8 h-8" />
-            <span className="text-xl">Close</span>
-          </button>
-        </div>
-        <div className="flex-1 flex items-center justify-center text-center">
-          <div className="text-5xl sm:text-7xl font-extrabold tracking-tight leading-tight">
-            {fullscreenText}
-          </div>
-        </div>
-        <div className="text-center text-slate-900 font-semibold text-lg">
-          Showing response card across table
-        </div>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Reply shown large"
+        onKeyDown={(e) => e.key === 'Escape' && setFullscreenText(null)}
+        className="fixed inset-0 z-50 flex flex-col bg-amber-500 p-6 text-slate-950"
+      >
+        <button autoFocus onClick={() => setFullscreenText(null)} className="btn min-h-14 self-end bg-slate-950 text-lg text-amber-400">
+          <X className="h-6 w-6" />
+          Close
+        </button>
+        <p className="m-auto text-balance break-words text-center text-5xl font-bold leading-tight sm:text-7xl">{fullscreenText}</p>
       </div>
     );
   }
 
   return (
-    <div className="border-t border-slate-800 bg-slate-900/95 backdrop-blur px-4 py-3 z-10 shadow-2xl">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center space-x-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Quick Response Cards</span>
-          </div>
-          <button
-            onClick={onDismiss}
-            className="text-slate-400 hover:text-slate-200 p-1"
-          >
-            <X className="w-4 h-4" />
+    <section aria-label="Quick replies" className="border-t border-slate-800 bg-slate-900 px-4 pb-4 pt-1">
+      <div className="mx-auto max-w-5xl">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-slate-300">Quick replies</h2>
+          <button onClick={onDismiss} aria-label="Hide quick replies" className="btn btn-icon -mr-2 text-slate-400 hover:text-white">
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {replies.map((reply, idx) => (
-            <div
-              key={idx}
-              className="flex flex-col justify-between p-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 transition"
-            >
-              <div className="text-xs font-bold text-slate-400 mb-1">{reply.label}</div>
-              <div className="text-base font-bold text-slate-100 mb-3 leading-snug">
-                "{reply.text}"
-              </div>
-              <div className="flex items-center space-x-2 mt-auto">
-                <button
-                  onClick={() => speakText(reply.text)}
-                  className="flex-1 flex items-center justify-center space-x-1 py-1.5 px-2 rounded-lg bg-indigo-900/60 hover:bg-indigo-800 text-indigo-200 text-xs font-semibold border border-indigo-700/50"
-                  title="Speak response out loud"
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>Speak</span>
+        {/* One swipeable row on phones, so the captions stay visible */}
+        <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
+          {replies.map((reply) => (
+            <div key={reply.text} className="flex w-64 shrink-0 snap-start flex-col rounded-xl border border-slate-700 bg-slate-800 p-3 sm:w-auto">
+              <div className="text-sm text-slate-300">{reply.label}</div>
+              <p className="mb-3 mt-0.5 text-base font-semibold leading-snug text-white">{reply.text}</p>
+              <div className="mt-auto flex gap-2">
+                <button onClick={() => speakText(reply.text)} className="btn flex-1 bg-slate-700 text-white hover:bg-slate-600">
+                  <Volume2 className="h-4 w-4" />
+                  Speak
                 </button>
                 <button
                   onClick={() => setFullscreenText(reply.text)}
-                  className="flex items-center justify-center p-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs border border-amber-500/40"
-                  title="Show full screen across the table"
+                  aria-label={`Show large: ${reply.text}`}
+                  title="Show large, across the table"
+                  className="btn btn-icon bg-slate-700 text-white hover:bg-slate-600"
                 >
-                  <Maximize2 className="w-3.5 h-3.5" />
+                  <Maximize2 className="h-4 w-4" />
                 </button>
               </div>
             </div>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };

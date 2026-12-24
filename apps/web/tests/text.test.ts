@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { keepRecent, replaceWord } from '../src/services/text.ts';
+import { fromServerTime, keepRecent, replaceWord } from '../src/services/text.ts';
 
 test('replaces whole words in any case', () => {
   assert.equal(replaceWord('Matt took matt, not matte.', 'matt', 'Mat'), 'Mat took Mat, not matte.');
@@ -22,4 +22,8 @@ test('the on-screen list stays bounded and keeps the newest', () => {
   assert.equal(next.length, 500);
   assert.equal(next.at(-1), 500);
   assert.equal(next[0], 1);
+});
+
+test('times from the database are UTC, whatever the local time zone', () => {
+  assert.equal(fromServerTime('2026-12-24 10:46:19').toISOString(), '2026-12-24T10:46:19.000Z');
 });

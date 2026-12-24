@@ -13,3 +13,6 @@ export function replaceWord(text: string, original: string, corrected: string): 
 export function keepRecent<T>(list: T[], item: T): T[] {
   return [...list, item].slice(-MAX_ON_SCREEN);
 }
+
+/** The database stores UTC as "2026-12-24 10:46:19", which Date would otherwise read as local time. */
+export const fromServerTime = (value: string): Date => new Date(`${value.replace(' ', 'T')}Z`);

@@ -4,40 +4,91 @@
 
 :root {
   color-scheme: dark;
+  accent-color: #f59e0b;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  user-select: text;
-  -webkit-font-smoothing: antialiased;
-  background-color: #0b0d13;
-  color: #f1f5f9;
-  overflow: hidden;
+@layer base {
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-amber-400;
+  }
 }
 
-/* Pulsing alert animation for Addressed-to-me */
-@keyframes hearth-pulse {
-  0% { box-shadow: inset 0 0 0 0 rgba(245, 158, 11, 0.8); }
-  50% { box-shadow: inset 0 0 60px 15px rgba(245, 158, 11, 0.9); }
-  100% { box-shadow: inset 0 0 0 0 rgba(245, 158, 11, 0.0); }
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-transparent px-4 text-sm font-semibold;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-45;
+  }
+  .btn-primary {
+    @apply bg-amber-500 text-slate-950 hover:bg-amber-400;
+  }
+  .btn-quiet {
+    @apply border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700;
+  }
+  .btn-on {
+    @apply border-amber-500/70 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25;
+  }
+  .btn-danger {
+    @apply bg-rose-600 text-white hover:bg-rose-700;
+  }
+  .btn-icon {
+    @apply w-11 shrink-0 px-0;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base text-white placeholder:text-slate-400;
+  }
+  .panel {
+    @apply rounded-xl border border-slate-800 bg-slate-950/50 p-4;
+  }
+  .modal {
+    @apply m-auto w-[calc(100%-2rem)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl;
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+  .modal::backdrop {
+    background: rgb(2 6 23 / 0.8);
+    transition: opacity 200ms ease;
+  }
+  .alert-banner {
+    transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+  }
 }
 
-.alert-pulse-amber {
-  animation: hearth-pulse 1.8s ease-in-out infinite;
+@starting-style {
+  .modal,
+  .modal::backdrop,
+  .alert-banner {
+    opacity: 0;
+  }
+  .modal {
+    transform: scale(0.97);
+  }
+  .alert-banner {
+    transform: translateY(-100%);
+  }
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 8px;
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .modal,
+  .alert-banner {
+    transform: none !important;
+  }
+  .animate-spin {
+    animation-duration: 3s;
+  }
 }
-::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+
+::selection {
+  background: rgb(245 158 11 / 0.35);
 }
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.4);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.6);
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(100 116 139 / 0.5) transparent;
 }

@@ -6,33 +6,17 @@ interface AddressedAlertBannerProps {
   onDismiss: () => void;
 }
 
-export const AddressedAlertBanner: React.FC<AddressedAlertBannerProps> = ({
-  vocative,
-  onDismiss,
-}) => {
-  return (
-    <div className="fixed top-16 left-0 right-0 z-30 flex justify-center px-4 animate-in fade-in slide-in-from-top-4 duration-300 pointer-events-none">
-      <div className="pointer-events-auto flex items-center space-x-3 px-5 py-3 rounded-2xl bg-amber-500 text-slate-950 font-bold shadow-2xl border-2 border-amber-300 max-w-md w-full justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 rounded-xl bg-slate-950 text-amber-400">
-            <Bell className="w-6 h-6 animate-bounce" />
-          </div>
-          <div>
-            <div className="text-sm uppercase tracking-wider text-slate-900 font-extrabold">
-              Addressed To You
-            </div>
-            <div className="text-lg">
-              Someone called: <span className="underline decoration-slate-950">{vocative}</span>
-            </div>
-          </div>
-        </div>
-        <button
-          onClick={onDismiss}
-          className="p-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 text-slate-950 transition"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
+export const AddressedAlertBanner: React.FC<AddressedAlertBannerProps> = ({ vocative, onDismiss }) => (
+  <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center px-4">
+    <div
+      role="alert"
+      className="alert-banner pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl bg-amber-500 py-2 pl-5 pr-2 text-slate-950 shadow-xl"
+    >
+      <Bell className="h-6 w-6 shrink-0" />
+      <p className="flex-1 text-lg font-bold leading-snug">Someone called: {vocative}</p>
+      <button onClick={onDismiss} aria-label="Dismiss" className="btn btn-icon hover:bg-amber-600/40">
+        <X className="h-5 w-5" />
+      </button>
     </div>
-  );
-};
+  </div>
+);

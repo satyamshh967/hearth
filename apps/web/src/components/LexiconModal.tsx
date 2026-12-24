@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LexiconItem } from '../types';
-import { BookOpen, Plus, Trash2, X, Search } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import { Modal } from './Modal';
 
 interface LexiconModalProps {
   isOpen: boolean;
@@ -10,23 +11,23 @@ interface LexiconModalProps {
   onDeleteWord: (word: string) => void;
 }
 
-export const LexiconModal: React.FC<LexiconModalProps> = ({
-  isOpen,
-  onClose,
-  items,
-  onAddWord,
-  onDeleteWord,
-}) => {
+const CATEGORIES: Record<string, string> = {
+  family: 'Name or family word',
+  food: 'Food',
+  medicine: 'Medicine',
+  phrase: 'Phrase',
+  custom: 'Other',
+};
+
+export const LexiconModal: React.FC<LexiconModalProps> = ({ isOpen, onClose, items, onAddWord, onDeleteWord }) => {
   const [search, setSearch] = useState('');
   const [newWord, setNewWord] = useState('');
   const [newCategory, setNewCategory] = useState('family');
 
   if (!isOpen) return null;
 
-  const filtered = items.filter((item) =>
-    item.word.toLowerCase().includes(search.toLowerCase()) ||
-    item.category.toLowerCase().includes(search.toLowerCase())
-  );
+  const query = search.toLowerCase();
+  const filtered = items.filter((item) => item.word.toLowerCase().includes(query) || item.category.toLowerCase().includes(query));
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,106 +38,64 @@ export const LexiconModal: React.FC<LexiconModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative max-h-[85vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
-          <div className="flex items-center space-x-3">
-            <div className="p-3 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
-              <BookOpen className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-white">Personal Lexicon</h3>
-              <p className="text-xs text-slate-400">
-                {items.length} words biasing Whisper ASR & phonetically corrected
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal title="Your words" description="Names, dishes and medicines that Hearth should recognise." onClose={onClose} size="max-w-xl">
+      <form onSubmit={handleAdd} className="flex flex-wrap gap-2">
+        <input
+          type="text"
+          value={newWord}
+          onChange={(e) => setNewWord(e.target.value)}
+          aria-label="New word"
+          placeholder="Add a word"
+          data-autofocus
+          className="field min-w-[10rem] flex-1"
+        />
+        <select
+          value={newCategory}
+          onChange={(e) => setNewCategory(e.target.value)}
+          aria-label="Kind of word"
+          className="field w-auto flex-1 sm:flex-none"
+        >
+          {Object.entries(CATEGORIES).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <button type="submit" disabled={!newWord.trim()} className="btn btn-primary">
+          <Plus className="h-4 w-4" />
+          Add
+        </button>
+      </form>
 
-        {/* Add new word form */}
-        <form onSubmit={handleAdd} className="flex flex-wrap gap-2 mb-4 p-3 rounded-2xl bg-slate-800/60 border border-slate-700">
-          <input
-            type="text"
-            value={newWord}
-            onChange={(e) => setNewWord(e.target.value)}
-            placeholder="Add name, dish, medicine, or word..."
-            className="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm focus:border-amber-400 outline-none"
-          />
-          <select
-            value={newCategory}
-            onChange={(e) => setNewCategory(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 text-sm outline-none"
-          >
-            <option value="family">Family / Kinship</option>
-            <option value="food">Dish / Food</option>
-            <option value="medicine">Medicine / Health</option>
-            <option value="phrase">Phrase / Hindi</option>
-            <option value="custom">Custom</option>
-          </select>
-          <button
-            type="submit"
-            disabled={!newWord.trim()}
-            className="flex items-center space-x-1 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-sm shadow transition"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add</span>
-          </button>
-        </form>
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        aria-label="Search your words"
+        placeholder={`Search ${items.length} words`}
+        className="field mt-6"
+      />
 
-        {/* Search */}
-        <div className="relative mb-3">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter lexicon..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-800/40 border border-slate-700 text-slate-200 text-sm outline-none"
-          />
-        </div>
-
-        {/* Word list */}
-        <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-          {filtered.length === 0 ? (
-            <div className="text-center py-8 text-slate-500 text-sm">
-              No matching words in lexicon.
-            </div>
-          ) : (
-            filtered.map((item) => (
-              <div
-                key={item.id || item.word}
-                className="flex items-center justify-between p-3 rounded-xl bg-slate-850 hover:bg-slate-800/80 border border-slate-800 transition"
+      {filtered.length === 0 ? (
+        <p className="py-8 text-center text-slate-300">{items.length === 0 ? 'No words yet. Add the first one above.' : 'No word matches.'}</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-slate-800">
+          {filtered.map((item) => (
+            <li key={item.id || item.word} className="flex items-center gap-3 py-1">
+              <span className="min-w-0 flex-1 break-words text-base font-semibold text-white">{item.word}</span>
+              <span className="text-sm text-slate-400 first-letter:uppercase">{CATEGORIES[item.category] ?? item.category}</span>
+              <button
+                onClick={() => onDeleteWord(item.word)}
+                aria-label={`Remove ${item.word}`}
+                title="Remove"
+                className="btn btn-icon text-slate-400 hover:bg-rose-500/10 hover:text-rose-300"
               >
-                <div className="flex items-center space-x-3">
-                  <span className="font-bold text-slate-100 text-base">{item.word}</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 uppercase">
-                    {item.category}
-                  </span>
-                  {item.phonetic && (
-                    <span className="text-xs font-mono text-slate-400" title="Soundex code">
-                      [{item.phonetic}]
-                    </span>
-                  )}
-                </div>
-                <button
-                  onClick={() => onDeleteWord(item.word)}
-                  className="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition"
-                  title="Remove word from lexicon"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Modal>
   );
 };

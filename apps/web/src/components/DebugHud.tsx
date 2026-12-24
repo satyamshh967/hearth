@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface DebugHudProps {
   isOpen: boolean;
@@ -24,49 +24,37 @@ export const DebugHud: React.FC<DebugHudProps> = ({
 }) => {
   if (!isOpen) return null;
 
+  const decodeMs = latencyBreakdown.asr_inference_ms;
+  const rows = [
+    ['Captions behind speech', captionLagMs > 0 ? `${captionLagMs.toFixed(0)} ms` : '–'],
+    ['Last speech decode', decodeMs !== undefined ? `${decodeMs.toFixed(0)} ms` : '–'],
+    ['Speech model', modelProfile],
+    ['Mode', activeMode],
+    ['Languages', `${sourceLang} to ${targetLang}`],
+  ];
+
   return (
     <aside
-      className="fixed bottom-4 right-4 z-50 w-96 p-4 rounded-2xl bg-slate-950/95 border border-amber-500/40 shadow-2xl backdrop-blur-md text-xs font-mono text-slate-300"
       aria-label="Latency details"
+      className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-700 bg-slate-900 p-4 text-sm shadow-xl"
     >
-      <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-800">
-        <div className="flex items-center space-x-2 text-amber-400 font-bold">
-          <Activity className="w-4 h-4 animate-pulse" />
-          <span>Latency (Ctrl+Shift+L)</span>
-        </div>
-        <button
-          onClick={onClose}
-          className="text-slate-500 hover:text-white p-1 rounded-lg transition"
-        >
-          <X className="w-4 h-4" />
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold text-white">Latency (Ctrl+Shift+L)</h2>
+        <button onClick={onClose} aria-label="Close latency details" className="btn btn-icon -mr-2 -mt-2 text-slate-400 hover:text-white">
+          <X className="h-4 w-4" />
         </button>
       </div>
-
-      <div className="p-3 mb-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-        <div>
-          <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
-            Captions behind speech
-          </span>
-          <span className="text-2xl font-black text-amber-400">
-            {captionLagMs > 0 ? `${captionLagMs.toFixed(0)} ms` : '-- ms'}
-          </span>
-        </div>
-        <div className="text-right text-[11px] text-slate-400">
-          <div>Profile: <span className="text-white font-semibold">{modelProfile}</span></div>
-          <div>Mode: <span className="text-amber-300 font-semibold">{activeMode}</span></div>
-          <div>Pair: <span className="text-indigo-300 font-semibold">{sourceLang} → {targetLang}</span></div>
-        </div>
-      </div>
-
-      <div className="flex justify-between py-1">
-        <span className="text-slate-400">Speech recognition, last decode:</span>
-        <span className="text-white font-semibold">
-          {latencyBreakdown.asr_inference_ms !== undefined ? `${latencyBreakdown.asr_inference_ms.toFixed(0)} ms` : '--'}
-        </span>
-      </div>
-      <p className="pt-2 mt-2 border-t border-slate-800 text-[10px] text-slate-500">
-        Measured while someone is speaking. With a phone as the microphone, a difference between the two
-        devices&apos; clocks is included.
+      <dl className="space-y-1.5">
+        {rows.map(([term, value]) => (
+          <div key={term} className="flex justify-between gap-4">
+            <dt className="text-slate-300">{term}</dt>
+            <dd className="font-semibold tabular-nums text-white">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-slate-400">
+        Measured while someone is speaking. With a phone as the microphone, a difference between the two devices&apos; clocks is
+        included.
       </p>
     </aside>
   );

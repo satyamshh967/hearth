@@ -62,6 +62,7 @@ export const App: React.FC = () => {
   const [isModeSheetOpen, setIsModeSheetOpen] = useState(false);
   const [isDebugHudOpen, setIsDebugHudOpen] = useState(false);
   const [hasStartedSession, setHasStartedSession] = useState(false);
+  const [micFailed, setMicFailed] = useState(false);
 
   // Intelligence State
   const [activeAlert, setActiveAlert] = useState<{ vocative: string; utt_id: string } | null>(null);
@@ -73,8 +74,7 @@ export const App: React.FC = () => {
   const [catchupRecap, setCatchupRecap] = useState({ text: '', topic: '', speakers: [] as string[] });
   const [isCatchupLoading, setIsCatchupLoading] = useState(false);
 
-  const [isCorrectionOpen, setIsCorrectionOpen] = useState(false);
-  const [correctionTarget, setCorrectionTarget] = useState({ word: '', context: '' });
+  const [correctionTarget, setCorrectionTarget] = useState<{ word: string; context: string } | null>(null);
 
   const [isPairingOpen, setIsPairingOpen] = useState(false);
   const [isLexiconOpen, setIsLexiconOpen] = useState(false);
@@ -279,16 +279,16 @@ export const App: React.FC = () => {
       audioCapture.stop();
       setIsListening(false);
     } else {
+      setHasStartedSession(true);
+      setMicFailed(false);
       try {
-        setHasStartedSession(true);
-
         await audioCapture.start(
           (buffer) => wsRef.current?.send(buffer),
           () => setIsListening(false)
         );
         setIsListening(true);
       } catch (err) {
-        alert('Could not start the microphone. Check that one is connected and that this page may use it.');
+        setMicFailed(true);
       }
     }
   };
@@ -348,11 +348,10 @@ export const App: React.FC = () => {
   // Word Correction
   const handleCorrectWord = (word: string, context: string) => {
     setCorrectionTarget({ word, context });
-    setIsCorrectionOpen(true);
   };
 
   const handleSaveCorrection = async (original: string, corrected: string) => {
-    await recordCorrection(original, corrected, correctionTarget.context);
+    await recordCorrection(original, corrected, correctionTarget?.context);
     setUtterances((prev) =>
       prev.map((u) => ({
         ...u,
@@ -361,7 +360,7 @@ export const App: React.FC = () => {
       }))
     );
     await loadLexicon();
-    setIsCorrectionOpen(false);
+    setCorrectionTarget(null);
   };
 
   // Speaker Renaming
@@ -401,13 +400,28 @@ export const App: React.FC = () => {
 
   const whisperTranslates = activeMode === 'listening' && targetLang === 'en';
 
-  // Decide if showing onboarding Home screen
-  const showHomeScreen = !hasStartedSession && utterances.length === 0 && !isListening;
+  // A display-only device waits for captions from another microphone, so it has nothing to start.
+  const showHomeScreen = deviceRole !== 'display' && !hasStartedSession && utterances.length === 0;
+  const emptyText =
+    deviceRole === 'display'
+      ? 'Waiting for the table microphone. Captions appear here as soon as someone speaks.'
+      : isListening
+        ? 'Listening. Captions appear as soon as someone speaks.'
+        : 'Press Start to begin live captions.';
+  const picker = {
+    activeMode,
+    onSelectMode: handleSelectMode,
+    sourceLang,
+    targetLang,
+    onSelectSourceLang: handleSelectSourceLang,
+    onSelectTargetLang: handleSelectTargetLang,
+    onSwapLanguages: handleSwapLanguages,
+  };
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 select-none">
-      {/* Top Header */}
+    <div className="flex h-dvh flex-col overflow-hidden bg-slate-950 text-slate-100 select-none">
       <Header
+        showActions={!showHomeScreen}
         isListening={isListening}
         onToggleListening={handleToggleListening}
         deviceRole={deviceRole}
@@ -421,68 +435,59 @@ export const App: React.FC = () => {
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenSessions={() => setIsSessionsOpen(true)}
         onOpenPrivacy={() => setIsPrivacyOpen(true)}
-        modelProfile={modelProfile}
         latencyMs={latencyMs}
       />
 
       {connection === 'reconnecting' && (
-        <div role="alert" className="px-4 py-2 bg-rose-900 text-white text-base font-bold text-center">
+        <div role="alert" className="bg-rose-900 px-4 py-2 text-center text-base font-semibold text-white">
           Connection lost. Reconnecting… Anything said now is not being captioned.
         </div>
       )}
 
+      {micFailed && (
+        <div role="alert" className="bg-rose-900 px-4 py-2 text-center text-base font-semibold text-white">
+          Could not start the microphone. Check that one is connected and that this page may use it, then press Start.
+        </div>
+      )}
+
       {activeMode !== 'captions' && activeMode !== 'custom' && !whisperTranslates && (
-        <div role="note" className="px-4 py-2 bg-indigo-950 text-indigo-100 text-sm text-center">
+        <div role="note" className="bg-slate-800 px-4 py-2 text-center text-sm text-slate-200">
           Demo translation: only a few built-in English phrases are translated. Everything else stays in the original
           language. Live Listening into English is translated by the speech model.
         </div>
       )}
 
-      {/* Addressed-to-Me Ambient Notification Banner */}
-      {activeAlert && (
-        <AddressedAlertBanner
-          vocative={activeAlert.vocative}
-          onDismiss={() => setActiveAlert(null)}
-        />
-      )}
+      <main className="relative flex min-h-0 flex-1 flex-col">
+        {activeAlert && <AddressedAlertBanner vocative={activeAlert.vocative} onDismiss={() => setActiveAlert(null)} />}
 
-      {/* Main View Area */}
-      {showHomeScreen ? (
-        <HomeScreen
-          onStart={handleToggleListening}
-          activeMode={activeMode}
-          onSelectMode={handleSelectMode}
-          sourceLang={sourceLang}
-          targetLang={targetLang}
-          onSelectSourceLang={handleSelectSourceLang}
-          onSelectTargetLang={handleSelectTargetLang}
-          onSwapLanguages={handleSwapLanguages}
-          modelProfile={modelProfile}
-          activeProfileName={activeProfileName}
-        />
-      ) : activeMode === 'conversation' ? (
-        <ConversationView
-          utterances={utterances}
-          streamingState={streamingState}
-          sourceLang={sourceLang}
-          targetLang={targetLang}
-          fontSize={fontSize}
-          onSpeakText={handleSpeakText}
-        />
-      ) : (
-        <CaptionStream
-          utterances={utterances}
-          streamingState={streamingState}
-          fontSize={fontSize}
-          fontFamily={fontFamily}
-          lowConfidenceUnderline={lowConfidenceUnderline}
-          plainLanguageMode={plainLanguageMode}
-          onCorrectWord={handleCorrectWord}
-          onRenameSpeaker={handleRenameSpeaker}
-          onRequestPlainLanguage={handleRequestPlainLanguage}
-          onSpeakText={handleSpeakText}
-        />
-      )}
+        {showHomeScreen ? (
+          <HomeScreen {...picker} onStart={handleToggleListening} modelProfile={modelProfile} activeProfileName={activeProfileName} />
+        ) : activeMode === 'conversation' ? (
+          <ConversationView
+            utterances={utterances}
+            streamingState={streamingState}
+            emptyText={emptyText}
+            sourceLang={sourceLang}
+            targetLang={targetLang}
+            fontSize={fontSize}
+            onSpeakText={handleSpeakText}
+          />
+        ) : (
+          <CaptionStream
+            utterances={utterances}
+            streamingState={streamingState}
+            emptyText={emptyText}
+            fontSize={fontSize}
+            fontFamily={fontFamily}
+            lowConfidenceUnderline={lowConfidenceUnderline}
+            plainLanguageMode={plainLanguageMode}
+            onCorrectWord={handleCorrectWord}
+            onRenameSpeaker={handleRenameSpeaker}
+            onRequestPlainLanguage={handleRequestPlainLanguage}
+            onSpeakText={handleSpeakText}
+          />
+        )}
+      </main>
 
       {/* Quick Replies Drawer */}
       {quickReplies.length > 0 && (
@@ -492,18 +497,7 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Mode Selection Sheet */}
-      <ModeSelectorSheet
-        isOpen={isModeSheetOpen}
-        onClose={() => setIsModeSheetOpen(false)}
-        activeMode={activeMode}
-        onSelectMode={handleSelectMode}
-        sourceLang={sourceLang}
-        targetLang={targetLang}
-        onSelectSourceLang={handleSelectSourceLang}
-        onSelectTargetLang={handleSelectTargetLang}
-        onSwapLanguages={handleSwapLanguages}
-      />
+      <ModeSelectorSheet {...picker} isOpen={isModeSheetOpen} onClose={() => setIsModeSheetOpen(false)} />
 
       {/* Debug Latency HUD (Ctrl+Shift+L) */}
       <DebugHud
@@ -528,13 +522,14 @@ export const App: React.FC = () => {
         onRefresh={handleOpenCatchup}
       />
 
-      <WordCorrectionModal
-        isOpen={isCorrectionOpen}
-        onClose={() => setIsCorrectionOpen(false)}
-        originalWord={correctionTarget.word}
-        context={correctionTarget.context}
-        onSaveCorrection={handleSaveCorrection}
-      />
+      {correctionTarget && (
+        <WordCorrectionModal
+          onClose={() => setCorrectionTarget(null)}
+          originalWord={correctionTarget.word}
+          context={correctionTarget.context}
+          onSaveCorrection={handleSaveCorrection}
+        />
+      )}
 
       <TableMicModal
         isOpen={isPairingOpen}
@@ -580,7 +575,6 @@ export const App: React.FC = () => {
 
       {renameTarget && (
         <SpeakerRenameModal
-          isOpen={true}
           onClose={() => setRenameTarget(null)}
           speakerId={renameTarget.id}
           currentName={renameTarget.name}

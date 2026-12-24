@@ -168,13 +168,14 @@ class RuleBasedLLMFallback(LLMProvider):
             topic = "Health & medication updates"
         elif mentions(lower, ["dinner", "dal", "paneer", "khana"]):
             topic = "Dinner dishes and food preferences"
-        elif mentions(lower, ["trip", "office", "train", "gurgaon", "flight"]):
+        elif mentions(lower, ["trip", "office", "train", "flight"]):
             topic = "Travel plans and work schedules"
 
         speaker_str = ", ".join(speakers[:3])
         last_utterance = texts[-1] if texts else ""
 
-        recap = f"{speaker_str} were discussing {topic.lower()}. The discussion recently focused on: \"{last_utterance[:100]}\"."
+        verb = "was" if len(speakers) == 1 else "were"
+        recap = f"{speaker_str} {verb} talking about {topic.lower()}. Most recently: \"{last_utterance[:100]}\""
         return CatchupRecap(
             recap=recap,
             key_topic=topic,

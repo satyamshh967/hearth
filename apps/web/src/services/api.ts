@@ -113,10 +113,12 @@ export async function deleteAllDataApi() {
   const res = await apiFetch(`${API_BASE}/privacy/delete-all`, {
     method: 'POST',
   });
+  if (!res.ok) throw new Error(`Server answered ${res.status}`);
   return res.json();
 }
 
 export async function verifyOfflineApi() {
   const res = await apiFetch(`${API_BASE}/privacy/verify-offline`);
+  if (!res.ok) throw new Error(`Server answered ${res.status}`);
   return res.json();
 }

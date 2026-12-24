@@ -199,7 +199,7 @@ class SessionStore:
         if not session:
             return "# Session Not Found\n"
         
-        md = [f"# Hearth Transcript: {session['title']}", f"*Recorded on: {session['created_at']}*\n"]
+        md = [f"# Hearth Transcript: {session['title']}", f"*Recorded on: {session['created_at']} UTC*\n"]
         if session.get("summary"):
             md.append("## Summary\n" + session["summary"] + "\n")
             

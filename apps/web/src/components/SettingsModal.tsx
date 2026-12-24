@@ -1,6 +1,6 @@
 import React from 'react';
-import { Sliders, X, Type, Volume2, Smartphone } from 'lucide-react';
 import { DeviceRole } from '../types';
+import { Modal } from './Modal';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -18,6 +18,24 @@ interface SettingsModalProps {
   deviceRole: DeviceRole;
   onChangeDeviceRole: (role: DeviceRole) => void;
 }
+
+const ROLES: { id: DeviceRole; label: string }[] = [
+  { id: 'all', label: 'Everything' },
+  { id: 'display', label: 'Display only' },
+  { id: 'mic', label: 'Microphone only' },
+];
+
+const Switch: React.FC<{ label: string; hint: string; on: boolean; onToggle: () => void }> = ({ label, hint, on, onToggle }) => (
+  <button role="switch" aria-checked={on} onClick={onToggle} className="flex w-full items-center justify-between gap-4 rounded py-3 text-left">
+    <span>
+      <span className="block text-base font-semibold text-white">{label}</span>
+      <span className="block text-sm text-slate-400">{hint}</span>
+    </span>
+    <span className={`flex h-7 w-12 shrink-0 items-center rounded-full px-1 transition-colors duration-150 ${on ? 'bg-amber-500' : 'bg-slate-600'}`}>
+      <span className={`h-5 w-5 rounded-full bg-white transition-transform duration-150 ease-out ${on ? 'translate-x-5' : ''}`} />
+    </span>
+  </button>
+);
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
@@ -38,159 +56,56 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
-          <div className="flex items-center space-x-3">
-            <div className="p-3 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
-              <Sliders className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-white">Accessibility & Display</h3>
-              <p className="text-xs text-slate-400">High legibility and high contrast display settings</p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800">
-            <X className="w-6 h-6" />
-          </button>
-        </div>
+    <Modal title="Settings" onClose={onClose}>
+      <label className="flex items-center justify-between text-base font-semibold text-white" htmlFor="caption-size">
+        Caption size
+        <span className="tabular-nums text-slate-300">{fontSize} px</span>
+      </label>
+      <input
+        id="caption-size"
+        type="range"
+        min="18"
+        max="46"
+        step="2"
+        value={fontSize}
+        onChange={(e) => onChangeFontSize(Number(e.target.value))}
+        className="mt-2 h-6 w-full cursor-pointer"
+      />
+      {/* The dialog covers the captions, so show the effect here */}
+      <p
+        style={{ fontSize: `${fontSize}px`, lineHeight: 1.35 }}
+        className={`mt-2 flex h-20 items-center overflow-hidden whitespace-nowrap rounded-xl bg-slate-950 px-4 font-semibold text-white ${
+          fontFamily === 'dyslexic' ? 'font-dyslexic' : ''
+        }`}
+      >
+        Dinner is ready.
+      </p>
 
-        <div className="space-y-6">
-          {/* Font Size Slider */}
-          <div>
-            <div className="flex justify-between items-center mb-2">
-              <label className="text-sm font-bold text-slate-200 flex items-center space-x-2">
-                <Type className="w-4 h-4 text-amber-400" />
-                <span>Caption Font Size</span>
-              </label>
-              <span className="text-sm font-mono font-bold text-amber-400">{fontSize}px</span>
-            </div>
-            <input
-              type="range"
-              min="18"
-              max="46"
-              step="2"
-              value={fontSize}
-              onChange={(e) => onChangeFontSize(Number(e.target.value))}
-              className="w-full accent-amber-500 cursor-pointer h-2 bg-slate-800 rounded-lg"
-            />
-            <div className="flex justify-between text-xs text-slate-500 mt-1">
-              <span>Standard (18px)</span>
-              <span>Table Distance (28px)</span>
-              <span>Extra Large (46px)</span>
-            </div>
-          </div>
-
-          {/* Dyslexia-Friendly Font Toggle */}
-          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700">
-            <div>
-              <div className="font-bold text-sm text-slate-200">Dyslexia-Friendly Typeface</div>
-              <div className="text-xs text-slate-400">Uses Lexend high-legibility glyphs</div>
-            </div>
-            <button
-              onClick={() => onChangeFontFamily(fontFamily === 'sans' ? 'dyslexic' : 'sans')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-                fontFamily === 'dyslexic'
-                  ? 'bg-amber-500 text-slate-950 font-bold'
-                  : 'bg-slate-700 text-slate-300'
-              }`}
-            >
-              {fontFamily === 'dyslexic' ? 'Enabled' : 'Off'}
-            </button>
-          </div>
-
-          {/* Mark Low Confidence Words */}
-          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700">
-            <div>
-              <div className="font-bold text-sm text-slate-200">Mark Low-Confidence Words</div>
-              <div className="text-xs text-slate-400">Subtle dotted underline on uncertain words</div>
-            </div>
-            <button
-              onClick={onToggleLowConfidence}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-                lowConfidenceUnderline
-                  ? 'bg-amber-500 text-slate-950 font-bold'
-                  : 'bg-slate-700 text-slate-300'
-              }`}
-            >
-              {lowConfidenceUnderline ? 'Enabled' : 'Off'}
-            </button>
-          </div>
-
-          {/* Audio Chime and Haptic Alert */}
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={onToggleSoundAlerts}
-              className={`p-3 rounded-2xl border text-left transition ${
-                soundAlerts
-                  ? 'bg-indigo-950/50 border-indigo-500/70 text-indigo-200'
-                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
-              }`}
-            >
-              <div className="flex items-center space-x-2 font-bold text-sm mb-1">
-                <Volume2 className="w-4 h-4 text-indigo-400" />
-                <span>Audio Chime</span>
-              </div>
-              <div className="text-xs text-slate-400">Soft bell on name alerts</div>
-            </button>
-
-            <button
-              onClick={onToggleHapticAlerts}
-              className={`p-3 rounded-2xl border text-left transition ${
-                hapticAlerts
-                  ? 'bg-amber-950/50 border-amber-500/70 text-amber-200'
-                  : 'bg-slate-800/60 border-slate-700 text-slate-400'
-              }`}
-            >
-              <div className="flex items-center space-x-2 font-bold text-sm mb-1">
-                <Smartphone className="w-4 h-4 text-amber-400" />
-                <span>Haptic Pulse</span>
-              </div>
-              <div className="text-xs text-slate-400">Vibration API double-pulse</div>
-            </button>
-          </div>
-
-          {/* Device Role */}
-          <div>
-            <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-              Device Operating Mode
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                onClick={() => onChangeDeviceRole('all')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                  deviceRole === 'all'
-                    ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
-                    : 'bg-slate-800 border-slate-700 text-slate-300'
-                }`}
-              >
-                All-in-One
-              </button>
-              <button
-                onClick={() => onChangeDeviceRole('display')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                  deviceRole === 'display'
-                    ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
-                    : 'bg-slate-800 border-slate-700 text-slate-300'
-                }`}
-              >
-                Tablet Display
-              </button>
-              <button
-                onClick={() => onChangeDeviceRole('mic')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                  deviceRole === 'mic'
-                    ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
-                    : 'bg-slate-800 border-slate-700 text-slate-300'
-                }`}
-              >
-                Table Mic Only
-              </button>
-            </div>
-          </div>
-        </div>
+      <div className="mt-4 divide-y divide-slate-800">
+        <Switch
+          label="Dyslexia-friendly typeface"
+          hint="OpenDyslexic if it is installed, otherwise Comic Sans"
+          on={fontFamily === 'dyslexic'}
+          onToggle={() => onChangeFontFamily(fontFamily === 'sans' ? 'dyslexic' : 'sans')}
+        />
+        <Switch label="Mark uncertain words" hint="Dotted underline; tap a word to correct it" on={lowConfidenceUnderline} onToggle={onToggleLowConfidence} />
+        <Switch label="Sound when someone calls you" hint="A soft chime" on={soundAlerts} onToggle={onToggleSoundAlerts} />
+        <Switch label="Vibrate when someone calls you" hint="On devices that can vibrate" on={hapticAlerts} onToggle={onToggleHapticAlerts} />
       </div>
-    </div>
+
+      <h3 className="mt-4 text-base font-semibold text-white">This device is used for</h3>
+      <div role="group" aria-label="This device is used for" className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {ROLES.map(({ id, label }) => (
+          <button
+            key={id}
+            onClick={() => onChangeDeviceRole(id)}
+            aria-pressed={deviceRole === id}
+            className={`btn px-2 ${deviceRole === id ? 'btn-on' : 'btn-quiet'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </Modal>
   );
 };
