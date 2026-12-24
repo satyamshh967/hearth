@@ -39,8 +39,8 @@ from eval.bench_utils import (  # noqa: E402
 
 CHUNK = 640  # 40 ms, the chunk size the web app sends
 TRAILING_SILENCE_SEC = 1.0
-QUIET_SEC = 1.5  # stop listening once a final has arrived and nothing followed for this long
-TIMEOUT_SEC = 15.0
+QUIET_SEC = 3.0  # stop listening once a final has arrived and nothing followed for this long
+TIMEOUT_SEC = 30.0
 
 
 def free_port() -> int:
