@@ -4,7 +4,7 @@ import logging
 from typing import Optional, List
 import numpy as np
 try:
-    from faster_whisper import WhisperModel
+    from .whisper_model import WhisperModel
 except Exception as _fw_err:
     WhisperModel = None
 

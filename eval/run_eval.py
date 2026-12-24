@@ -93,9 +93,12 @@ async def evaluate_intent_dataset(dataset_path: Path):
     }
 
 
-# Words a family would plausibly add by hand. Taken only from the TUNING half of the clips (odd ids),
-# so any effect on the held-out half (even ids) is not memorised from it.
-PERSONAL_WORDS = ["Dadaji", "Metformin", "Rohan", "Roti", "Paneer", "Sunita", "Khichdi", "Dadi", "Kheer", "Dal makhani"]
+# Clips 1-8 were used while developing (choosing settings, debugging). Clips 9-16 are held out.
+DEVELOPMENT_CLIPS = 8
+# Words a family would plausibly add by hand, taken only from the development clips, so any effect
+# on the held-out clips is not memorised from them.
+PERSONAL_WORDS = ["Dadaji", "Metformin", "Priya", "Dal makhani", "Rohan", "Roti", "Paneer", "Verma", "Sunita", "Aarav",
+                  "Khichdi", "Apollo Clinic"]
 
 
 def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig, runs: int = 1):
@@ -113,8 +116,8 @@ def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig, runs: int = 1
     personal_prompt = ", ".join(PERSONAL_WORDS)
 
     clips = [(m, load_clip_16k(recordings_dir / m["file"]).astype(np.float32) / 32768.0) for m in metadata]
-    splits = {"tuning": [i for i in range(len(clips)) if i % 2 == 0], "held_out": [i for i in range(len(clips)) if i % 2 == 1]}
-    splits["all"] = list(range(len(clips)))
+    everything = list(range(len(clips)))
+    splits = {"development": everything[:DEVELOPMENT_CLIPS], "held_out": everything[DEVELOPMENT_CLIPS:], "all": everything}
     truth = [m["ground_truth"] for m, _ in clips]
 
     per_run, latencies, texts = [], [], {}
@@ -168,15 +171,15 @@ async def main():
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "hardware": describe_hardware(),
         "audio": "synthetic: 16 clips, one Windows text-to-speech voice",
-        "wer_scoring": "lower-cased, punctuation removed; tuning = odd clip ids, held_out = even clip ids",
+        "wer_scoring": "lower-cased, punctuation removed; development = clips 1-8, held_out = clips 9-16",
         "intent_metrics": await evaluate_intent_dataset(here / "intent_test_dataset.json"),
         "asr_metrics": [evaluate_asr_clips(here / "recordings", load_config(p), args.runs) for p in args.profiles],
     }
     Path(args.out).write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     for m in results["asr_metrics"]:
-        print(f"\n{m['model_size']} WER %, median of {m['runs']} (held out | tuning | all)")
+        print(f"\n{m['model_size']} WER %, median of {m['runs']} (held out | development | all)")
         for arm, v in m["wer_percent"].items():
-            print(f"  {arm:28s} {v['held_out']['median']:5.1f} | {v['tuning']['median']:5.1f} | {v['all']['median']:5.1f}")
+            print(f"  {arm:28s} {v['held_out']['median']:5.1f} | {v['development']['median']:5.1f} | {v['all']['median']:5.1f}")
     print("Saved", args.out)
 
 

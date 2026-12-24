@@ -135,8 +135,16 @@ def main():
     for name, key in metrics.items():
         per_run = [summarize([r[key] for r in rows if r["run"] == n]).get("median") for n in range(1, args.runs + 1)]
         summary[name] = {**summarize([r[key] for r in rows]), "median_of_each_run": per_run}
-    run_wer = [round(100 * wer([truth[r["clip"]] for r in rows if r["run"] == n],
-                               [r["transcript"] for r in rows if r["run"] == n]), 1) for n in range(1, args.runs + 1)]
+    development = {c["file"] for c in clips[:8]}  # used while developing; the rest are held out
+
+    def run_wer(keep):
+        each = []
+        for n in range(1, args.runs + 1):
+            mine = [r for r in rows if r["run"] == n and keep(r["clip"])]
+            if mine:
+                each.append(round(100 * wer([truth[r["clip"]] for r in mine], [r["transcript"] for r in mine]), 1))
+        return {"median": float(np.median(each)), "each_run": each} if each else None
+
     result = {
         "command": "python scripts/streaming_replay_harness.py " + " ".join(sys.argv[1:]),
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -145,7 +153,8 @@ def main():
         "audio": "synthetic: 16 clips, one Windows text-to-speech voice (see docs/benchmarks.md)",
         "runs": args.runs, "clips": len(clips),
         "latency": summary,
-        "streaming_wer_percent": {"median": float(np.median(run_wer)), "each_run": run_wer},
+        "streaming_wer_percent": {"development_clips_1_to_8": run_wer(lambda c: c in development),
+                                  "held_out_clips_9_to_16": run_wer(lambda c: c not in development)},
         "updates_after_final": sum(r["late_updates"] for r in rows),
         "rows": rows,
     }

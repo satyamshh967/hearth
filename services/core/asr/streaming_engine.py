@@ -16,7 +16,7 @@ from typing import Dict, List, Optional
 import numpy as np
 
 try:
-    from faster_whisper import WhisperModel
+    from .whisper_model import WhisperModel
 except Exception:
     WhisperModel = None
 
@@ -51,7 +51,7 @@ class StreamingASREngine:
         compute_type: str = "int8",
         cpu_threads: int = 4,
         step_duration_sec: float = 0.25,
-        min_context_sec: float = 0.40,
+        min_context_sec: float = 1.0,  # less than this and Whisper mostly guesses
         max_context_sec: float = 12.0,
         initial_prompt: Optional[str] = None,
         fallback_asr: Optional[object] = None,
