@@ -38,7 +38,7 @@ class FasterWhisperProvider(ASRProvider):
             config.model_size,
             device=device,
             compute_type=compute_type,
-            download_root=None,
+            cpu_threads=config.cpu_threads,
         )
 
     def transcribe(self, audio: np.ndarray, sample_rate: int = 16000, initial_prompt: Optional[str] = None, task: str = "transcribe") -> ASRResult:

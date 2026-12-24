@@ -57,6 +57,8 @@ class StreamingASREngine:
         max_context_sec: float = 2.50,
         initial_prompt: Optional[str] = None,
         fallback_asr: Optional[object] = None,
+        model: Optional[object] = None,
+        load_model: bool = True,
     ):
         self.model_size = model_size
         self.step_duration_sec = step_duration_sec
@@ -66,21 +68,18 @@ class StreamingASREngine:
         self.sample_rate = 16000
         self.fallback_asr = fallback_asr
 
-        # Warmed model resident in memory
-        if WhisperModel is not None:
+        # Warmed model resident in memory. Reuse a caller's model rather than loading a second copy.
+        # load_model=False is for the explicit mock mode, where fallback_asr produces the text.
+        self.model = model
+        if model is None and load_model:
+            if WhisperModel is None:
+                raise RuntimeError("faster_whisper is not installed or could not be imported")
             try:
                 self.model = WhisperModel(
-                    model_size,
-                    device=device,
-                    compute_type=compute_type,
-                    cpu_threads=cpu_threads,
-                    num_workers=1,
-                    download_root=None,
+                    model_size, device=device, compute_type=compute_type, cpu_threads=cpu_threads, num_workers=1
                 )
-            except Exception:
-                self.model = None
-        else:
-            self.model = None
+            except Exception as exc:
+                raise RuntimeError(f"Could not load Whisper model '{model_size}': {exc}") from exc
 
     def create_session(self, initial_prompt: Optional[str] = None) -> "StreamingSession":
         prompt = initial_prompt or self.initial_prompt

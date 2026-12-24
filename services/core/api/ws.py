@@ -20,6 +20,7 @@ from fastapi import WebSocket, WebSocketDisconnect
 
 from ..config import HearthConfig
 from ..asr.provider import ASRProvider, ASRResult
+from ..asr.mock_provider import MockASRProvider
 from ..asr.streaming_engine import StreamingASREngine, StreamingSession, StreamingHypothesis
 from ..asr.post_processor import LexiconPostProcessor
 from ..translation.streaming_translator import StreamingTranslator
@@ -127,6 +128,7 @@ class HearthWSServer:
         profile_manager: Optional[ProfileManager] = None,
         pack_manager: Optional[LanguagePackManager] = None,
         translator: Optional[StreamingTranslator] = None,
+        streaming_engine: Optional[StreamingASREngine] = None,
     ):
         self.config = config
         self.asr_provider = asr_provider
@@ -140,8 +142,8 @@ class HearthWSServer:
         self.pack_manager = pack_manager or LanguagePackManager()
         self.translator = translator or StreamingTranslator()
 
-        # Isolated Streaming Engine
-        self.streaming_engine = StreamingASREngine(
+        # Streaming engine shares the provider's Whisper model; in mock mode there is no model to load.
+        self.streaming_engine = streaming_engine or StreamingASREngine(
             model_size=config.asr.model_size,
             device=config.asr.device,
             compute_type=config.asr.compute_type,
@@ -149,6 +151,8 @@ class HearthWSServer:
             step_duration_sec=config.asr.streaming_step_sec,
             initial_prompt=self.profile_manager.get_active_profile().get_prompt_biasing_string(),
             fallback_asr=self.asr_provider,
+            model=getattr(self.asr_provider, "model", None),
+            load_model=not isinstance(self.asr_provider, MockASRProvider),
         )
 
         self.manager = ConnectionManager()

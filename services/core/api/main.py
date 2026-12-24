@@ -64,18 +64,18 @@ session_store.auto_cleanup(retention_days=config.privacy.transcript_retention_da
 # Initialize Post Processor
 post_processor = LexiconPostProcessor(lexicon_store)
 
-# Initialize ASR Provider based on config / env
-use_mock_asr = os.environ.get("HEARTH_MOCK_ASR", "false").lower() in ("true", "1", "yes")
-if use_mock_asr or config.asr.provider == "mock":
-    logger.info("Initializing MockASRProvider (Fast / Testing Mode)")
-    asr_provider = MockASRProvider()
-else:
-    try:
-        logger.info(f"Initializing FasterWhisperProvider ({config.asr.model_size})")
-        asr_provider = FasterWhisperProvider(config.asr)
-    except Exception as exc:
-        logger.warning(f"Could not initialize FasterWhisperProvider ({exc}), falling back to MockASRProvider")
-        asr_provider = MockASRProvider()
+def build_asr_provider(cfg: HearthConfig, use_mock: bool):
+    """The mock emits a fixed sentence, so it is only ever used on explicit request.
+    A real model that fails to load must stop startup: showing invented captions is worse than none."""
+    if use_mock:
+        logger.warning("MOCK ASR ENABLED: captions are canned test text, not real speech")
+        return MockASRProvider()
+    logger.info(f"Loading Whisper model '{cfg.asr.model_size}' ({cfg.asr.device}/{cfg.asr.compute_type})")
+    return FasterWhisperProvider(cfg.asr)
+
+
+use_mock_asr = os.environ.get("HEARTH_MOCK_ASR", "false").lower() in ("true", "1", "yes") or config.asr.provider == "mock"
+asr_provider = build_asr_provider(config, use_mock_asr)
 
 # Initialize Diarizer
 diarizer = LightweightCentroidDiarizer(config.diarization)
@@ -145,6 +145,7 @@ def health():
         "mode": config.mode,
         "active_profile": profile_manager.get_active_profile().name,
         "asr_model": config.asr.model_size,
+        "asr_provider": "mock" if isinstance(asr_provider, MockASRProvider) else "faster_whisper",
         "friend": config.target_friend,
         "offline_verified": True
     }
