@@ -179,15 +179,20 @@ class SessionStore:
         cutoff_str = cutoff.strftime("%Y-%m-%d %H:%M:%S")
         with self._get_conn() as conn:
             conn.execute("DELETE FROM sessions WHERE created_at < ?", (cutoff_str,))
+            # Deleted explicitly: SQLite ignores ON DELETE CASCADE unless each connection turns it on.
+            conn.execute("DELETE FROM utterances WHERE session_id NOT IN (SELECT session_id FROM sessions)")
+            conn.execute("DELETE FROM memories WHERE session_id NOT IN (SELECT session_id FROM sessions)")
             conn.commit()
 
     def delete_everything(self):
-        """Privacy proof: completely clear all sessions, utterances, and memories."""
+        """Clear every conversation, and rewrite the file so the text is not left in unused pages."""
         with self._get_conn() as conn:
             conn.execute("DELETE FROM memories")
             conn.execute("DELETE FROM utterances")
             conn.execute("DELETE FROM sessions")
+            conn.execute("DELETE FROM speaker_names")
             conn.commit()
+            conn.execute("VACUUM")
 
     def export_markdown(self, session_id: str) -> str:
         session = self.get_session(session_id)

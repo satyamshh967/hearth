@@ -1,6 +1,7 @@
-import os
-import sys
+import asyncio
 import logging
+import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional, List
 from fastapi import FastAPI, WebSocket, Query, HTTPException, Response, Request
@@ -26,8 +27,33 @@ from .security import refusal_reason, is_loopback, PAIRING_TOKEN
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("hearth")
 
+CLEANUP_INTERVAL_SEC = 3600.0
+
+
+def apply_retention():
+    days = config.privacy.transcript_retention_days
+    session_store.auto_cleanup(retention_days=days)
+    lexicon_store.forget_old_context(days)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    async def keep_cleaning():
+        while True:
+            try:
+                await asyncio.to_thread(apply_retention)
+            except Exception:
+                logger.exception("Retention cleanup failed; will retry")
+            await asyncio.sleep(CLEANUP_INTERVAL_SEC)
+
+    task = asyncio.create_task(keep_cleaning())
+    yield
+    task.cancel()
+
+
 # Initialize app
 app = FastAPI(
+    lifespan=lifespan,
     title="Hearth Live Assistant",
     description="Private, offline, live captioning and instant speech translation.",
     version="2.0.0"
@@ -59,7 +85,6 @@ translator = StreamingTranslator()
 
 lexicon_store = LexiconStore()
 session_store = SessionStore()
-session_store.auto_cleanup(retention_days=config.privacy.transcript_retention_days)
 
 # Initialize Post Processor
 post_processor = LexiconPostProcessor(lexicon_store)
@@ -336,7 +361,11 @@ async def simplify_plain_language(req: PlainLanguageRequest):
 @app.post("/api/privacy/delete-all")
 def delete_all_data():
     session_store.delete_everything()
-    return {"success": True, "message": "All session transcripts and memories have been permanently deleted."}
+    lexicon_store.reset()
+    diarizer.reset()
+    for state in ws_server.states.values():
+        state.recent_utterance_history.clear()
+    return {"success": True, "message": "All transcripts, memories, speaker names, corrections and added words were deleted."}
 
 
 @app.get("/api/privacy/verify-offline")

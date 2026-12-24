@@ -102,16 +102,30 @@ class LexiconStore:
             """)
             conn.commit()
 
-            # Seed default lexicon if empty
-            cursor = conn.execute("SELECT COUNT(*) as count FROM lexicon")
-            if cursor.fetchone()["count"] == 0:
-                for item in DEFAULT_LEXICON:
-                    phonetic = item.get("phonetic") or soundex(item["word"])
-                    conn.execute("""
-                        INSERT OR IGNORE INTO lexicon (word, phonetic, category, user_confirmed)
-                        VALUES (?, ?, ?, 1)
-                    """, (item["word"], phonetic, item["category"]))
-                conn.commit()
+            self._seed_if_empty(conn)
+
+    def _seed_if_empty(self, conn: sqlite3.Connection):
+        if conn.execute("SELECT COUNT(*) AS count FROM lexicon").fetchone()["count"] == 0:
+            conn.executemany(
+                "INSERT INTO lexicon (word, phonetic, category, user_confirmed) VALUES (?, ?, ?, 1)",
+                [(item["word"], item["phonetic"], item["category"]) for item in DEFAULT_LEXICON])
+            conn.commit()
+
+    def forget_old_context(self, retention_days: int):
+        """Corrections keep the sentence they came from; that sentence expires like any transcript."""
+        with self._get_conn() as conn:
+            conn.execute("UPDATE corrections SET context = NULL WHERE timestamp < datetime('now', ?)",
+                         (f"-{retention_days} days",))
+            conn.commit()
+
+    def reset(self):
+        """Forget every word and correction the user added; keep the built-in words."""
+        with self._get_conn() as conn:
+            conn.execute("DELETE FROM corrections")
+            conn.execute("DELETE FROM lexicon")
+            conn.commit()
+            self._seed_if_empty(conn)
+            conn.execute("VACUUM")
 
     def get_all(self) -> List[Dict]:
         with self._get_conn() as conn:
