@@ -14,14 +14,15 @@ import logging
 import struct
 import time
 import uuid
+from dataclasses import dataclass, field
 from typing import Dict, Set, Optional, List
 import numpy as np
 from fastapi import WebSocket, WebSocketDisconnect
 
 from ..config import HearthConfig
-from ..asr.provider import ASRProvider, ASRResult
+from ..asr.provider import ASRProvider
 from ..asr.mock_provider import MockASRProvider
-from ..asr.streaming_engine import StreamingASREngine, StreamingSession, StreamingHypothesis
+from ..asr.streaming_engine import StreamingASREngine, StreamingSession
 from ..asr.post_processor import LexiconPostProcessor
 from ..translation.streaming_translator import StreamingTranslator
 from ..profiles.profile_manager import ProfileManager, Profile
@@ -32,6 +33,15 @@ from ..store.sessions import SessionStore
 from ..store.lexicon import LexiconStore
 
 logger = logging.getLogger(__name__)
+
+SAMPLE_RATE = 16000
+SPEECH_RMS = 140.0  # int16 scale
+END_OF_SPEECH_SEC = 0.50
+PRE_ROLL_SEC = 0.30  # audio kept from before speech was detected, so soft first sounds are not clipped
+# shortcut: a hard split can cut a word in half; look for the quietest moment if that shows up in practice
+MAX_UTTERANCE_SEC = 30.0
+ROOM_GRACE_SEC = 60.0  # how long an empty room keeps its session, so a dropped client can come back to it
+MODES = {"captions", "listening", "conversation", "text_only", "custom"}
 
 
 class ConnectionManager:
@@ -64,14 +74,21 @@ class ConnectionManager:
         if room_id not in self.rooms:
             return
         msg_json = json.dumps(message)
-        dead = set()
-        for ws in self.rooms[room_id]:
+        # Copy: clients can join or leave while a send is awaited.
+        for ws in list(self.rooms[room_id]):
             try:
                 await ws.send_text(msg_json)
             except Exception:
-                dead.add(ws)
-        for ws in dead:
-            self.disconnect(ws)
+                self.disconnect(ws)
+
+
+@dataclass
+class Utterance:
+    """One stretch of speech. Everything sent about it uses this id, however late the work finishes."""
+    started_at: float  # capture time of its first frame
+    start_sample: int
+    id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
+    closed: bool = False
 
 
 class AudioSessionState:
@@ -85,7 +102,6 @@ class AudioSessionState:
     ):
         self.room_id = room_id
         self.session_id = str(uuid.uuid4())[:8]
-        self.current_utt_id = str(uuid.uuid4())[:8]
 
         # Mode and Language Pair
         self.mode: str = config.mode
@@ -98,19 +114,15 @@ class AudioSessionState:
             initial_prompt=self.profile.get_prompt_biasing_string()
         )
 
-        # Audio tracking & VAD
-        self.audio_accumulator = bytearray()
-        self.last_speech_time = time.time()
-        self.speech_start_time = 0.0
-        self.is_speaking = False
-        self.is_processing_chunk = False
+        # The utterance being spoken now, and how much silence has followed it (in audio time,
+        # so network jitter or a slow server cannot fake or hide a pause).
+        self.utterance: Optional[Utterance] = None
+        self.silent_samples = 0
+        # Decodes and finalizations of a room run one at a time, in order.
+        self.decode_lock = asyncio.Lock()
+        self.step_scheduled = False
+        self.unfinished_utterances = 0
 
-        self.first_capture_time: float = 0.0
-        self.last_capture_time: float = 0.0
-        self.last_translate_time: float = 0.0
-
-        self.last_committed_source: str = ""
-        self.last_committed_translated: str = ""
         self.active_speaker: str = "Speaker 1"
         self.recent_utterance_history: List[Dict] = []
 
@@ -157,6 +169,13 @@ class HearthWSServer:
 
         self.manager = ConnectionManager()
         self.states: Dict[str, AudioSessionState] = {}
+        self._tasks: Set[asyncio.Task] = set()  # asyncio keeps only weak references to tasks
+
+    def _spawn(self, coro) -> asyncio.Task:
+        task = asyncio.create_task(coro)
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+        return task
 
     def get_or_create_state(self, room_id: str) -> AudioSessionState:
         if room_id not in self.states:
@@ -190,26 +209,48 @@ class HearthWSServer:
         try:
             while True:
                 message = await websocket.receive()
-                if "bytes" in message and message["bytes"]:
-                    await self._process_audio_bytes(state, message["bytes"])
-                elif "text" in message and message["text"]:
-                    await self._process_json_message(websocket, state, message["text"])
+                if message["type"] == "websocket.disconnect":
+                    break
+                try:
+                    if message.get("bytes"):
+                        self._process_audio_bytes(state, message["bytes"])
+                    elif message.get("text"):
+                        await self._process_json_message(websocket, state, message["text"])
+                except WebSocketDisconnect:
+                    raise
+                except Exception:
+                    logger.exception(f"Skipped a message that could not be handled in room {room_id}")
+                # Handling audio never waits, so without this a client that sends a burst
+                # would keep the event loop from running anything else.
+                await asyncio.sleep(0)
         except WebSocketDisconnect:
+            pass
+        finally:
             self.manager.disconnect(websocket)
-        except Exception as e:
-            logger.error(f"WebSocket error in room {room_id}: {e}", exc_info=True)
-            self.manager.disconnect(websocket)
+            if room_id not in self.manager.rooms:
+                finishing = self._end_utterance(state)
+                asyncio.get_running_loop().call_later(ROOM_GRACE_SEC, self._forget_if_empty, room_id, state)
+                if finishing:
+                    await finishing
+
+    def _forget_if_empty(self, room_id: str, state: AudioSessionState):
+        if room_id not in self.manager.rooms and self.states.get(room_id) is state:
+            del self.states[room_id]
 
     async def _process_json_message(self, websocket: WebSocket, state: AudioSessionState, text: str):
         try:
             data = json.loads(text)
-        except Exception:
+        except ValueError:
+            return
+        if not isinstance(data, dict):
             return
 
         msg_type = data.get("type")
 
         if msg_type == "set_mode":
             mode = data.get("mode", "captions")
+            if mode not in MODES:
+                return
             state.mode = mode
             await self.manager.broadcast(state.room_id, {
                 "type": "status",
@@ -297,244 +338,154 @@ class HearthWSServer:
                     "terms": simplified.key_terms_explained,
                 }))
 
-    async def _process_audio_bytes(self, state: AudioSessionState, raw_bytes: bytes):
-        t_ws_recv = time.time()
-        t_capture = t_ws_recv
-        audio_payload = raw_bytes
-
-        # Extract 8-byte Float64 t_capture header if present
+    def _process_audio_bytes(self, state: AudioSessionState, raw_bytes: bytes):
+        """Buffer one frame of 16 kHz mono int16 PCM and schedule whatever decoding it makes due."""
+        t_capture = time.time()
+        # The web app puts an 8-byte capture time in front of the samples.
         if len(raw_bytes) > 8:
-            try:
-                candidate_ts = struct.unpack("<d", raw_bytes[:8])[0]
-                if 1577836800.0 < candidate_ts < 2524608000.0:
-                    t_capture = candidate_ts
-                    audio_payload = raw_bytes[8:]
-            except Exception:
-                pass
-
-        state.last_capture_time = t_capture
-
-        # Audio is 16kHz 16-bit mono PCM
-        samples = np.frombuffer(audio_payload, dtype=np.int16).astype(np.float32) / 32768.0
-        if len(samples) == 0:
+            candidate_ts = struct.unpack("<d", raw_bytes[:8])[0]
+            if 1577836800.0 < candidate_ts < 2524608000.0:
+                t_capture = candidate_ts
+                raw_bytes = raw_bytes[8:]
+        if len(raw_bytes) < 2 or len(raw_bytes) % 2:
+            logger.warning(f"Ignored a malformed audio frame of {len(raw_bytes)} bytes")
             return
 
-        # 1. ALWAYS add audio samples immediately into session buffer (never dropped!)
-        state.streaming_session.add_audio_samples(samples, t_capture)
+        session = state.streaming_session
+        pcm = np.frombuffer(raw_bytes, dtype=np.int16).astype(np.float32)
+        frame_start = session.total_samples
+        session.add_audio_samples(pcm / 32768.0)
 
-        rms = np.sqrt(np.mean((samples * 32768.0) ** 2))
-        energy_threshold = 140.0  # sensitive to natural conversational speech
+        if np.sqrt(np.mean(pcm ** 2)) > SPEECH_RMS:
+            state.silent_samples = 0
+            if state.utterance is None:
+                state.utterance = Utterance(started_at=t_capture, start_sample=frame_start)
+                state.unfinished_utterances += 1
+        else:
+            state.silent_samples += len(pcm)
 
-        now = time.time()
-        if rms > energy_threshold:
-            state.last_speech_time = now
-            if not state.is_speaking:
-                state.is_speaking = True
-                state.speech_start_time = now
-                state.first_capture_time = t_capture
-                state.current_utt_id = str(uuid.uuid4())[:8]
+        if state.utterance is None:
+            if state.unfinished_utterances == 0:
+                session.keep_last(PRE_ROLL_SEC)
+        elif (state.silent_samples >= END_OF_SPEECH_SEC * SAMPLE_RATE
+              or session.total_samples - state.utterance.start_sample >= MAX_UTTERANCE_SEC * SAMPLE_RATE):
+            self._end_utterance(state)
+        else:
+            self._schedule_step(state)
 
-        # 2. Trigger decode step if ready and worker is idle
-        task = "translate" if (state.mode == "listening" and state.target_lang == "en") else "transcribe"
-        lang = None if state.source_lang == "auto" else state.source_lang
+    def _asr_options(self, state: AudioSessionState) -> dict:
+        return {
+            "task": "translate" if state.mode == "listening" and state.target_lang == "en" else "transcribe",
+            "language": None if state.source_lang == "auto" else state.source_lang,
+        }
 
-        if not state.is_processing_chunk and state.streaming_session.can_decode():
-            state.is_processing_chunk = True
-            asyncio.create_task(
-                self._run_streaming_step(state, t_capture=t_capture, task=task, language=lang)
-            )
+    def _schedule_step(self, state: AudioSessionState):
+        if not state.step_scheduled and state.streaming_session.can_decode():
+            state.step_scheduled = True
+            self._spawn(self._run_streaming_step(state, state.utterance))
 
-        # 3. Utterance endpoint check (silence duration >= 500ms)
-        silence_duration = now - state.last_speech_time
-        if state.is_speaking and silence_duration >= 0.50:
-            state.is_speaking = False
-            asyncio.create_task(self._run_endpoint_finalization(state))
+    def _end_utterance(self, state: AudioSessionState) -> Optional[asyncio.Task]:
+        """Close the current utterance at this point in the stream and finalize it in the background."""
+        utterance, state.utterance = state.utterance, None
+        if utterance is None:
+            return None
+        utterance.closed = True
+        return self._spawn(self._finalize_utterance(state, utterance, state.streaming_session.total_samples))
 
-    async def _run_streaming_step(
-        self,
-        state: AudioSessionState,
-        t_capture: float,
-        task: str,
-        language: Optional[str]
-    ):
-        """Asynchronously runs a streaming decode step on worker thread pool."""
+    async def _translate(self, state: AudioSessionState, text: str, task: str, is_final: bool) -> str:
+        if not text or state.mode not in ("listening", "conversation", "text_only"):
+            return ""
+        if task == "translate":
+            return text  # Whisper already produced English
+        source = "en" if state.source_lang == "auto" else state.source_lang
+        return await asyncio.to_thread(self.translator.translate_text, text, source, state.target_lang,
+                                       profile=state.profile, is_final=is_final)
+
+    async def _run_streaming_step(self, state: AudioSessionState, utterance: Utterance):
+        """Decode the utterance so far and show the result while the person is still speaking."""
+        options = self._asr_options(state)
         try:
-            t0 = time.time()
-            hyp: Optional[StreamingHypothesis] = await asyncio.to_thread(
-                state.streaming_session.decode_step,
-                task=task,
-                language=language,
-            )
+            async with state.decode_lock:
+                if utterance.closed:
+                    return
+                hyp = await asyncio.to_thread(state.streaming_session.decode_step, **options)
+                if utterance.closed or not hyp or not (hyp.committed_text or hyp.tentative_text):
+                    return
 
-            if hyp and (hyp.committed_text or hyp.tentative_text):
-                # Update speaker diarization dynamically if new audio accumulated
-                if len(state.streaming_session.audio_buffer) >= 16000 * 0.5:
-                    speaker_seg = await asyncio.to_thread(
-                        self.diarizer.assign_speaker,
-                        state.streaming_session.audio_buffer[-16000*2:]
-                    )
-                    state.active_speaker = speaker_seg.display_name
+                recent_audio = state.streaming_session.audio_buffer[-SAMPLE_RATE * 2:]
+                speaker_seg = await asyncio.to_thread(self.diarizer.assign_speaker, recent_audio)
+                state.active_speaker = speaker_seg.display_name
 
-                # Translation path (if in translation mode and target is not English via task='translate')
-                committed_trans = ""
-                tentative_trans = ""
-                if state.mode in ("listening", "conversation", "text_only"):
-                    tgt = state.target_lang
-                    src = "en" if state.source_lang == "auto" else state.source_lang
-                    
-                    if task == "translate":
-                        # Direct Whisper speech-to-English translation
-                        committed_trans = hyp.committed_text
-                        tentative_trans = hyp.tentative_text
-                    else:
-                        if hyp.committed_text:
-                            committed_trans = await asyncio.to_thread(
-                                self.translator.translate_text,
-                                hyp.committed_text,
-                                src,
-                                tgt,
-                                profile=state.profile,
-                                is_final=False,
-                            )
-                        if hyp.tentative_text:
-                            tentative_trans = await asyncio.to_thread(
-                                self.translator.translate_text,
-                                hyp.tentative_text,
-                                src,
-                                tgt,
-                                profile=state.profile,
-                                is_final=False,
-                            )
-
-                state.last_committed_source = hyp.committed_text
-                state.last_committed_translated = committed_trans
-
-                total_spoken_to_partial = (time.time() - hyp.t_first_capture) * 1000
-
-                # Broadcast live streaming update (solid committed words + ~55% opacity tentative tail)
-                msg = {
+                await self.manager.broadcast(state.room_id, {
                     "type": "streaming_update",
-                    "utt_id": state.current_utt_id,
+                    "utt_id": utterance.id,
                     "committed_source": hyp.committed_text,
                     "tentative_source": hyp.tentative_text,
-                    "committed_translated": committed_trans,
-                    "tentative_translated": tentative_trans,
+                    "committed_translated": await self._translate(state, hyp.committed_text, options["task"], False),
+                    "tentative_translated": await self._translate(state, hyp.tentative_text, options["task"], False),
                     "speaker": state.active_speaker,
                     "source_lang": state.source_lang,
                     "target_lang": state.target_lang,
                     "mode": state.mode,
-                    "t_capture": round(hyp.t_first_capture, 4),
-                    "latency_breakdown": {
-                        "asr_inference_ms": hyp.latency_breakdown.get("asr_inference_ms", 0.0),
-                        "total_spoken_to_partial_ms": round(total_spoken_to_partial, 1),
-                    }
-                }
-                await self.manager.broadcast(state.room_id, msg)
+                    "t_capture": round(utterance.started_at, 4),
+                    "latency_breakdown": hyp.latency_breakdown,
+                })
+        except Exception:
+            logger.exception("Streaming step failed")
+        finally:
+            state.step_scheduled = False
+            if state.utterance is not None:
+                self._schedule_step(state)
 
-                # Also emit backward-compatible 'partial' event
-                full_display_text = f"{hyp.committed_text} {hyp.tentative_text}".strip()
-                await self.manager.broadcast(state.room_id, {
-                    "type": "partial",
-                    "utt_id": state.current_utt_id,
-                    "text": full_display_text,
+    async def _finalize_utterance(self, state: AudioSessionState, utterance: Utterance, end_sample: int):
+        """Decode the rest of a finished utterance, then show and store its final text."""
+        options = self._asr_options(state)
+        try:
+            # Broadcast inside the lock: no update for this utterance can follow its final.
+            async with state.decode_lock:
+                final_hyp = await asyncio.to_thread(state.streaming_session.finalize, end_sample, **options)
+                state.unfinished_utterances -= 1
+                full_text = final_hyp.committed_text.strip()
+                if not full_text:
+                    return
+                words = final_hyp.all_words
+                record = {
+                    "utt_id": utterance.id,
+                    "speaker": state.active_speaker,
+                    "text": full_text,
+                    "translated_text": await self._translate(state, full_text, options["task"], True),
                     "lang": state.source_lang,
+                }
+                await self.manager.broadcast(state.room_id, {
+                    "type": "final",
+                    **record,
+                    "task": options["task"],
+                    "start": round(words[0].start, 2),
+                    "end": round(words[-1].end, 2),
+                    "words": [{"w": w.word, "conf": w.confidence} for w in words],
+                    "latency_ms": round((time.time() - utterance.started_at) * 1000, 1),
+                    "t_capture": round(utterance.started_at, 4),
+                    "latency_breakdown": final_hyp.latency_breakdown,
                 })
 
-        except Exception as e:
-            logger.debug(f"Streaming step error: {e}")
-        finally:
-            state.is_processing_chunk = False
-            # Self-pump: if more audio accumulated while decoding, immediately run next decode step
-            if state.streaming_session.can_decode():
-                state.is_processing_chunk = True
-                asyncio.create_task(
-                    self._run_streaming_step(state, t_capture=t_capture, task=task, language=language)
-                )
+            state.recent_utterance_history.append({**record, "time": time.time()})
+            del state.recent_utterance_history[:-30]
 
-    async def _run_endpoint_finalization(self, state: AudioSessionState):
-        """Finalizes the utterance upon VAD endpoint (silence), refines translation, and persists."""
-        try:
-            # Await any in-flight streaming step so all spoken audio frames are fully transcribed
-            wait_start = time.time()
-            while state.is_processing_chunk and (time.time() - wait_start < 2.5):
-                await asyncio.sleep(0.03)
-
-            final_hyp: StreamingHypothesis = await asyncio.to_thread(state.streaming_session.finalize)
-            full_text = final_hyp.committed_text.strip()
-            if not full_text:
-                return
-
-            # Apply terminology & lexicon post-processor
-            words_tokens = [
-                {"w": w.word, "conf": w.confidence} for w in final_hyp.all_words
-            ]
-
-            # Refined translation pass
-            refined_trans = ""
-            if state.mode in ("listening", "conversation", "text_only"):
-                src = "en" if state.source_lang == "auto" else state.source_lang
-                tgt = state.target_lang
-                refined_trans = await asyncio.to_thread(
-                    self.translator.translate_text,
-                    full_text,
-                    src,
-                    tgt,
-                    profile=state.profile,
-                    is_final=True,
-                )
-
-            total_latency = (time.time() - (final_hyp.t_first_capture or time.time())) * 1000
-
-            # Emit final caption
-            final_msg = {
-                "type": "final",
-                "utt_id": state.current_utt_id,
-                "speaker": state.active_speaker,
-                "text": full_text,
-                "translated_text": refined_trans,
-                "lang": state.source_lang,
-                "task": "translate" if state.mode == "listening" else "transcribe",
-                "start": 0.0,
-                "end": round(len(full_text.split()) * 0.35, 2),
-                "words": words_tokens,
-                "latency_ms": round(total_latency, 1),
-                "t_capture": round(final_hyp.t_first_capture, 4),
-            }
-            await self.manager.broadcast(state.room_id, final_msg)
-
-            # Record in session history
-            now = time.time()
-            utt_record = {
-                "speaker": state.active_speaker,
-                "text": full_text,
-                "translated_text": refined_trans,
-                "utt_id": state.current_utt_id,
-                "lang": state.source_lang,
-                "time": now,
-            }
-            state.recent_utterance_history.append(utt_record)
-            if len(state.recent_utterance_history) > 30:
-                state.recent_utterance_history.pop(0)
-
-            # Persist to SQLite in threadpool
             await asyncio.to_thread(
                 self.session_store.append_utterance,
                 session_id=state.session_id,
-                utt_id=state.current_utt_id,
-                speaker=state.active_speaker,
+                utt_id=utterance.id,
+                speaker=record["speaker"],
                 text=full_text,
-                translation=refined_trans if refined_trans else None,
+                translation=record["translated_text"] or None,
                 lang=state.source_lang,
-                start_sec=0.0,
-                end_sec=round(len(full_text.split()) * 0.35, 2),
-                confidence=0.92,
+                start_sec=round(words[0].start, 2),
+                end_sec=round(words[-1].end, 2),
+                confidence=round(sum(w.confidence for w in words) / len(words), 3),
             )
-
-            # Trigger asynchronous intelligence checks
-            asyncio.create_task(self._run_async_intelligence(state, state.current_utt_id, full_text))
-
-        except Exception as e:
-            logger.error(f"Error in endpoint finalization: {e}", exc_info=True)
+            self._spawn(self._run_async_intelligence(state, utterance.id, full_text))
+        except Exception:
+            logger.exception("Finalizing an utterance failed")
 
     async def _run_async_intelligence(self, state: AudioSessionState, utt_id: str, text: str):
         """Asynchronous intelligence layer: Addressed-to-me alert & Quick replies."""
