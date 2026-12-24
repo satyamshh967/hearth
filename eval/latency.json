@@ -1,74 +1,886 @@
 {
-  "hardware": "Intel 32 Cores CPU (int8 CTranslate2, cpu_threads=4)",
-  "timestamp": "2026-10-05T01:34:14Z",
-  "total_clips_evaluated": 6,
-  "p50_time_to_first_word_ms": 0.4,
-  "p95_time_to_first_word_ms": 845.5,
-  "p50_word_commit_latency_ms": 0.4,
-  "p95_word_commit_latency_ms": 3072.7,
-  "target_budgets": {
-    "first_partial_budget_ms": 500.0,
-    "word_committed_budget_ms": 1200.0,
-    "ui_render_budget_ms": 16.0
+  "command": "python scripts/streaming_replay_harness.py --runs 5",
+  "timestamp": "2026-12-24T15:25:36+0530",
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel(R) Core(TM) i9-14900HX",
+    "logical_cpus": 32,
+    "python": "3.12.10"
   },
-  "budget_status": {
-    "ttfw_met": true,
-    "commit_met": true
+  "profile": "balanced",
+  "audio": "synthetic: 16 clips, one Windows text-to-speech voice (see docs/benchmarks.md)",
+  "runs": 5,
+  "clips": 16,
+  "latency": {
+    "time_to_first_word_ms": {
+      "n": 80,
+      "missing": 0,
+      "median": 1127.6,
+      "p95": 1178.5,
+      "min": 962.3,
+      "max": 1264.9,
+      "median_of_each_run": [
+        1146.3,
+        1138.2,
+        1122.4,
+        1120.2,
+        1129.8
+      ]
+    },
+    "time_to_first_commit_ms": {
+      "n": 80,
+      "missing": 0,
+      "median": 1713.5,
+      "p95": 2389.9,
+      "min": 1148.3,
+      "max": 2910.5,
+      "median_of_each_run": [
+        1867.0,
+        1780.7,
+        1707.5,
+        1623.0,
+        1681.2
+      ]
+    },
+    "final_caption_after_speech_ms": {
+      "n": 80,
+      "missing": 0,
+      "median": 933.6,
+      "p95": 1149.5,
+      "min": 687.9,
+      "max": 1262.4,
+      "median_of_each_run": [
+        924.0,
+        937.0,
+        958.7,
+        881.5,
+        943.2
+      ]
+    }
   },
-  "per_clip_measurements": [
+  "streaming_wer_percent": {
+    "development_clips_1_to_8": {
+      "median": 12.0,
+      "each_run": [
+        14.5,
+        14.5,
+        12.0,
+        12.0,
+        12.0
+      ]
+    },
+    "held_out_clips_9_to_16": {
+      "median": 17.6,
+      "each_run": [
+        18.8,
+        17.6,
+        17.6,
+        17.6,
+        17.6
+      ]
+    }
+  },
+  "updates_after_final": 0,
+  "rows": [
     {
+      "run": 1,
       "clip": "clip_01.wav",
-      "duration_sec": 4.42,
-      "ttfw_ms": 1127.0,
-      "commit_ms": 4096.6,
-      "total_final_latency_ms": 3143.9,
-      "transcript": "Did you turn war?",
-      "streaming_events_count": 4
+      "ttfw_ms": 1177.3,
+      "first_commit_ms": 1858.6,
+      "final_ms": 1046.2,
+      "transcript": "Donnergy, did you take your metform in today with warm water?",
+      "finals": 1,
+      "late_updates": 0
     },
     {
+      "run": 1,
       "clip": "clip_02.wav",
-      "duration_sec": 4.51,
-      "ttfw_ms": 0.0,
-      "commit_ms": 0.0,
-      "total_final_latency_ms": 3493.6,
-      "transcript": "Help!",
-      "streaming_events_count": 2
+      "ttfw_ms": 1082.2,
+      "first_commit_ms": 1295.3,
+      "final_ms": 912.8,
+      "transcript": "Priya is coming for dinner. Shall we prepare Dal Makhani?",
+      "finals": 1,
+      "late_updates": 0
     },
     {
+      "run": 1,
       "clip": "clip_03.wav",
-      "duration_sec": 4.52,
-      "ttfw_ms": 0.0,
-      "commit_ms": 0.0,
-      "total_final_latency_ms": 1603.6,
-      "transcript": "Prepared.",
-      "streaming_events_count": 2
+      "ttfw_ms": 1206.2,
+      "first_commit_ms": 1433.3,
+      "final_ms": 938.8,
+      "transcript": "Rohan Please pass the roti and fresh painter to Dottagee.",
+      "finals": 2,
+      "late_updates": 0
     },
     {
+      "run": 1,
       "clip": "clip_04.wav",
-      "duration_sec": 4.17,
-      "ttfw_ms": 0.8,
-      "commit_ms": 0.8,
-      "total_final_latency_ms": 2610.3,
-      "transcript": "The Road to Me.",
-      "streaming_events_count": 3
+      "ttfw_ms": 1154.8,
+      "first_commit_ms": 1933.0,
+      "final_ms": 1115.9,
+      "transcript": "Dr. Varmatt told us to check blood pressure tomorrow morning",
+      "finals": 1,
+      "late_updates": 0
     },
     {
+      "run": 1,
       "clip": "clip_05.wav",
-      "duration_sec": 4.26,
-      "ttfw_ms": 0.0,
-      "commit_ms": 0.0,
-      "total_final_latency_ms": 5682.2,
-      "transcript": "Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad, Dad",
-      "streaming_events_count": 2
+      "ttfw_ms": 1137.9,
+      "first_commit_ms": 1875.4,
+      "final_ms": 909.3,
+      "transcript": "Sunita is the evening tea ready or should we make it later?",
+      "finals": 1,
+      "late_updates": 0
     },
     {
+      "run": 1,
       "clip": "clip_06.wav",
-      "duration_sec": 4.2,
-      "ttfw_ms": 0.8,
-      "commit_ms": 0.8,
-      "total_final_latency_ms": 3356.8,
-      "transcript": "R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E .R .E",
-      "streaming_events_count": 2
+      "ttfw_ms": 1200.6,
+      "first_commit_ms": 1945.2,
+      "final_ms": 935.1,
+      "transcript": "Donnagy went for a peaceful morning walk in the park with Aruv.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_07.wav",
+      "ttfw_ms": 1163.0,
+      "first_commit_ms": 1942.4,
+      "final_ms": 973.2,
+      "transcript": "Beta, please finish your bowl of kicked -e quickly.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_08.wav",
+      "ttfw_ms": 1177.3,
+      "first_commit_ms": 2114.7,
+      "final_ms": 846.0,
+      "transcript": "Listen dodgy. We are going to Apollo Clinic on Thursday morning.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_09.wav",
+      "ttfw_ms": 1174.1,
+      "first_commit_ms": 1388.8,
+      "final_ms": 997.0,
+      "transcript": "Dottie was saying that the sweet keer is very delicious tonight.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_10.wav",
+      "ttfw_ms": 1132.5,
+      "first_commit_ms": 1333.6,
+      "final_ms": 804.1,
+      "transcript": "Are you feeling cold dodgy? Should I turn down the air conditioner?",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_11.wav",
+      "ttfw_ms": 1112.5,
+      "first_commit_ms": 1313.2,
+      "final_ms": 858.9,
+      "transcript": "Could you please pass the water jug across the table?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_12.wav",
+      "ttfw_ms": 1237.1,
+      "first_commit_ms": 2314.2,
+      "final_ms": 852.2,
+      "transcript": "Tell Mr. Tantablet is kept on the dining table near your spectacles.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_13.wav",
+      "ttfw_ms": 1126.2,
+      "first_commit_ms": 2385.2,
+      "final_ms": 908.8,
+      "transcript": "Yes, dodgy. We can watch the evening cricket match together after dinner",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_14.wav",
+      "ttfw_ms": 1124.7,
+      "first_commit_ms": 2000.3,
+      "final_ms": 976.0,
+      "transcript": "Ramishji, please drink some water before taking a tour of Estadon.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_15.wav",
+      "ttfw_ms": 962.3,
+      "first_commit_ms": 1148.3,
+      "final_ms": 1232.9,
+      "transcript": "Please pass the Dell Makani and Hot Rotis across the table.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 1,
+      "clip": "clip_16.wav",
+      "ttfw_ms": 1114.0,
+      "first_commit_ms": 1724.0,
+      "final_ms": 687.9,
+      "transcript": "Dr. noted age -related presbyciosis and recommended continuing daily routine",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_01.wav",
+      "ttfw_ms": 1102.0,
+      "first_commit_ms": 1690.1,
+      "final_ms": 1024.8,
+      "transcript": "Donnogy. Did you take your metform in today with warm water?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_02.wav",
+      "ttfw_ms": 1063.1,
+      "first_commit_ms": 1295.3,
+      "final_ms": 932.7,
+      "transcript": "Priya is coming for dinner. Shall we prepare Dal Makhani?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_03.wav",
+      "ttfw_ms": 1154.6,
+      "first_commit_ms": 1364.8,
+      "final_ms": 939.6,
+      "transcript": "Rohan Please pass the roti and fresh painter to Dottagee.",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_04.wav",
+      "ttfw_ms": 1107.5,
+      "first_commit_ms": 2333.1,
+      "final_ms": 934.5,
+      "transcript": "Dr. Varmatt told us to check blood pressure tomorrow morning",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_05.wav",
+      "ttfw_ms": 1134.7,
+      "first_commit_ms": 1839.5,
+      "final_ms": 836.6,
+      "transcript": "Sunita is the evening tea ready or should we make it later?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_06.wav",
+      "ttfw_ms": 1160.6,
+      "first_commit_ms": 1892.7,
+      "final_ms": 1016.6,
+      "transcript": "Donnagy went for a peaceful morning walk in the park with Aruv.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_07.wav",
+      "ttfw_ms": 1168.8,
+      "first_commit_ms": 2068.0,
+      "final_ms": 1106.8,
+      "transcript": "Beta, please finish your bowl of kicked -e quickly.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_08.wav",
+      "ttfw_ms": 1264.9,
+      "first_commit_ms": 2259.4,
+      "final_ms": 977.0,
+      "transcript": "Listen dodgy. we are going to Apollo Clinic on Thursday morning.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_09.wav",
+      "ttfw_ms": 1130.5,
+      "first_commit_ms": 1336.9,
+      "final_ms": 833.1,
+      "transcript": "Dottie was saying that the sweet keir is very delicious tonight.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_10.wav",
+      "ttfw_ms": 1158.3,
+      "first_commit_ms": 1368.0,
+      "final_ms": 970.9,
+      "transcript": "Are you feeling cold dodgy? Should I turn down the air conditioner?",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_11.wav",
+      "ttfw_ms": 1141.7,
+      "first_commit_ms": 1359.0,
+      "final_ms": 1007.7,
+      "transcript": "Could you please pass the water jug across the table?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_12.wav",
+      "ttfw_ms": 1147.7,
+      "first_commit_ms": 1980.0,
+      "final_ms": 880.7,
+      "transcript": "Tell missurton tablet is kept on the dining table near your spectacles.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_13.wav",
+      "ttfw_ms": 1111.7,
+      "first_commit_ms": 1915.6,
+      "final_ms": 930.0,
+      "transcript": "Yes, dodgy We can watch the evening cricket match together after dinner",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_14.wav",
+      "ttfw_ms": 1142.7,
+      "first_commit_ms": 1990.0,
+      "final_ms": 920.6,
+      "transcript": "Ramishji, please drink some water before taking a tour of Estadon.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_15.wav",
+      "ttfw_ms": 986.3,
+      "first_commit_ms": 1177.4,
+      "final_ms": 1145.4,
+      "transcript": "Please pass the Dell Makani and Hot Rotis across the table.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 2,
+      "clip": "clip_16.wav",
+      "ttfw_ms": 1117.7,
+      "first_commit_ms": 1721.9,
+      "final_ms": 863.8,
+      "transcript": "Dr. noted age -related presbyciosis and recommended continuing daily routine",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_01.wav",
+      "ttfw_ms": 1107.6,
+      "first_commit_ms": 1717.6,
+      "final_ms": 996.1,
+      "transcript": "Donnergy. did you take your metformin today with warm water?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_02.wav",
+      "ttfw_ms": 1042.7,
+      "first_commit_ms": 1235.5,
+      "final_ms": 845.5,
+      "transcript": "Priya is coming for dinner. Shall we prepare Dal Makhani?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_03.wav",
+      "ttfw_ms": 1134.8,
+      "first_commit_ms": 1318.0,
+      "final_ms": 813.5,
+      "transcript": "Rohan Please pass the roti and fresh painter to Dottagee.",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_04.wav",
+      "ttfw_ms": 1124.6,
+      "first_commit_ms": 2167.6,
+      "final_ms": 953.8,
+      "transcript": "Dr. Varmatt told us to check blood pressure tomorrow morning",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_05.wav",
+      "ttfw_ms": 1104.8,
+      "first_commit_ms": 1709.4,
+      "final_ms": 998.3,
+      "transcript": "Sunita is the evening tea ready or should we make it later?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_06.wav",
+      "ttfw_ms": 1112.5,
+      "first_commit_ms": 1324.0,
+      "final_ms": 988.3,
+      "transcript": "Donnagy went for a peaceful morning walk in the park with Aruv.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_07.wav",
+      "ttfw_ms": 1122.0,
+      "first_commit_ms": 1733.2,
+      "final_ms": 945.5,
+      "transcript": "Beta, please finish your bowl of kicked -e quickly.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_08.wav",
+      "ttfw_ms": 1148.2,
+      "first_commit_ms": 2143.0,
+      "final_ms": 963.6,
+      "transcript": "Listen dodgy. We are going to Apollo Clinic on Thursday morning.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_09.wav",
+      "ttfw_ms": 1143.5,
+      "first_commit_ms": 1365.7,
+      "final_ms": 905.2,
+      "transcript": "Dottie was saying that the sweet keir is very delicious tonight.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_10.wav",
+      "ttfw_ms": 1147.9,
+      "first_commit_ms": 1353.6,
+      "final_ms": 785.9,
+      "transcript": "Are you feeling cold dodgy? Should I turn down the air conditioner?",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_11.wav",
+      "ttfw_ms": 1108.6,
+      "first_commit_ms": 1304.2,
+      "final_ms": 975.7,
+      "transcript": "Could you please pass the water jug across the table?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_12.wav",
+      "ttfw_ms": 1169.3,
+      "first_commit_ms": 2479.7,
+      "final_ms": 989.1,
+      "transcript": "Tell missurton tablet is kept on the dining table near your spectacles.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_13.wav",
+      "ttfw_ms": 1122.8,
+      "first_commit_ms": 1909.6,
+      "final_ms": 1013.5,
+      "transcript": "Yes, dodgy We can watch the evening cricket match together after dinner",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_14.wav",
+      "ttfw_ms": 1123.1,
+      "first_commit_ms": 1904.1,
+      "final_ms": 894.2,
+      "transcript": "Ramishji, please drink some water before taking a tour of Estadon.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_15.wav",
+      "ttfw_ms": 982.0,
+      "first_commit_ms": 1174.2,
+      "final_ms": 1262.4,
+      "transcript": "Please pass the Dell Makani and Hot Rotis across the table.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 3,
+      "clip": "clip_16.wav",
+      "ttfw_ms": 1103.8,
+      "first_commit_ms": 1705.5,
+      "final_ms": 816.2,
+      "transcript": "Dr. noted age -related presbyciosis and recommended continuing daily routine",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_01.wav",
+      "ttfw_ms": 1112.0,
+      "first_commit_ms": 1707.7,
+      "final_ms": 881.8,
+      "transcript": "Donnergy. did you take your metformin today with warm water?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_02.wav",
+      "ttfw_ms": 1034.9,
+      "first_commit_ms": 1225.5,
+      "final_ms": 970.3,
+      "transcript": "Priya is coming for dinner. Shall we prepare Dal Makhani?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_03.wav",
+      "ttfw_ms": 1139.4,
+      "first_commit_ms": 1323.6,
+      "final_ms": 845.0,
+      "transcript": "Rohan Please pass the roti and fresh painter to Dottagee.",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_04.wav",
+      "ttfw_ms": 1092.3,
+      "first_commit_ms": 2140.4,
+      "final_ms": 953.3,
+      "transcript": "Dr. Varmatt told us to check blood pressure tomorrow morning",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_05.wav",
+      "ttfw_ms": 1131.8,
+      "first_commit_ms": 1736.9,
+      "final_ms": 774.2,
+      "transcript": "Sunita is the evening tea ready or should we make it later?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_06.wav",
+      "ttfw_ms": 1120.4,
+      "first_commit_ms": 1323.6,
+      "final_ms": 927.9,
+      "transcript": "Donnagy went for a peaceful morning walk in the park with Aruv.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_07.wav",
+      "ttfw_ms": 1095.5,
+      "first_commit_ms": 1696.9,
+      "final_ms": 921.9,
+      "transcript": "Beta, please finish your bowl of kicked -e quickly.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_08.wav",
+      "ttfw_ms": 1124.8,
+      "first_commit_ms": 2157.7,
+      "final_ms": 794.2,
+      "transcript": "Listen dodgy. We are going to Apollo Clinic on Thursday morning.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_09.wav",
+      "ttfw_ms": 1130.9,
+      "first_commit_ms": 1332.1,
+      "final_ms": 1000.1,
+      "transcript": "Dottie was saying that the sweet keir is very delicious tonight.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_10.wav",
+      "ttfw_ms": 1116.4,
+      "first_commit_ms": 1304.3,
+      "final_ms": 755.9,
+      "transcript": "Are you feeling cold dodgy? Should I turn down the air conditioner?",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_11.wav",
+      "ttfw_ms": 1105.9,
+      "first_commit_ms": 1305.3,
+      "final_ms": 848.1,
+      "transcript": "Could you please pass the water jug across the table?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_12.wav",
+      "ttfw_ms": 1139.1,
+      "first_commit_ms": 1549.0,
+      "final_ms": 1028.7,
+      "transcript": "Tell Missurton tablet is kept on the dining table near your spectacles.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_13.wav",
+      "ttfw_ms": 1129.2,
+      "first_commit_ms": 2910.5,
+      "final_ms": 881.1,
+      "transcript": "Yes, Dodaji. We can watch the evening cricket match together after dinner",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_14.wav",
+      "ttfw_ms": 1136.9,
+      "first_commit_ms": 1940.3,
+      "final_ms": 815.3,
+      "transcript": "Ramishji, please drink some water before taking a tour of Estadon.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_15.wav",
+      "ttfw_ms": 994.1,
+      "first_commit_ms": 1206.0,
+      "final_ms": 1249.1,
+      "transcript": "Please pass the Dell Makani and Hot Rotis across the table.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 4,
+      "clip": "clip_16.wav",
+      "ttfw_ms": 1119.9,
+      "first_commit_ms": 1756.6,
+      "final_ms": 847.8,
+      "transcript": "Dr. noted age -related presbyciosis and recommended continuing daily routine",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_01.wav",
+      "ttfw_ms": 1137.5,
+      "first_commit_ms": 1796.5,
+      "final_ms": 991.7,
+      "transcript": "Donnergy. Did you take your metformin today with warm water?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_02.wav",
+      "ttfw_ms": 1055.5,
+      "first_commit_ms": 1269.4,
+      "final_ms": 807.5,
+      "transcript": "Priya is coming for dinner. Shall we prepare Dal Makhani?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_03.wav",
+      "ttfw_ms": 1151.0,
+      "first_commit_ms": 1353.8,
+      "final_ms": 821.0,
+      "transcript": "Rohan Please pass the roti and fresh painter to Dottagee.",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_04.wav",
+      "ttfw_ms": 1160.7,
+      "first_commit_ms": 2062.3,
+      "final_ms": 1061.3,
+      "transcript": "Dr. Varmatt told us to check blood pressure tomorrow morning",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_05.wav",
+      "ttfw_ms": 1149.6,
+      "first_commit_ms": 1963.7,
+      "final_ms": 977.2,
+      "transcript": "Sunita is the evening tea ready or should we make it later?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_06.wav",
+      "ttfw_ms": 1135.6,
+      "first_commit_ms": 2000.8,
+      "final_ms": 1080.6,
+      "transcript": "Donnogy went for a peaceful morning walk in the park with Aruv.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_07.wav",
+      "ttfw_ms": 1111.8,
+      "first_commit_ms": 1740.2,
+      "final_ms": 839.3,
+      "transcript": "Beta, please finish your bowl of kicked -e quickly.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_08.wav",
+      "ttfw_ms": 1134.0,
+      "first_commit_ms": 2162.0,
+      "final_ms": 855.6,
+      "transcript": "Listen dodgy. We are going to Apollo Clinic on Thursday morning.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_09.wav",
+      "ttfw_ms": 1129.0,
+      "first_commit_ms": 1335.6,
+      "final_ms": 1037.0,
+      "transcript": "Dottie was saying that the sweet keir is very delicious tonight.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_10.wav",
+      "ttfw_ms": 1124.2,
+      "first_commit_ms": 1315.8,
+      "final_ms": 932.2,
+      "transcript": "Are you feeling cold dodgy? Should I turn down the air conditioner?",
+      "finals": 2,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_11.wav",
+      "ttfw_ms": 1091.1,
+      "first_commit_ms": 1283.0,
+      "final_ms": 983.2,
+      "transcript": "Could you please pass the water jug across the table?",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_12.wav",
+      "ttfw_ms": 1121.1,
+      "first_commit_ms": 1517.1,
+      "final_ms": 814.1,
+      "transcript": "Tell missurton tablet is kept on the dining table near your spectacles.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_13.wav",
+      "ttfw_ms": 1102.1,
+      "first_commit_ms": 2723.6,
+      "final_ms": 820.1,
+      "transcript": "Yes, Dodaji. We can watch the evening cricket match together after dinner",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_14.wav",
+      "ttfw_ms": 1130.5,
+      "first_commit_ms": 2548.3,
+      "final_ms": 900.8,
+      "transcript": "Ramishji, please drink some water before taking a tour of Estadon.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_15.wav",
+      "ttfw_ms": 971.7,
+      "first_commit_ms": 1164.0,
+      "final_ms": 1227.2,
+      "transcript": "Please pass the Dell Makani and Hot Rotis across the table.",
+      "finals": 1,
+      "late_updates": 0
+    },
+    {
+      "run": 5,
+      "clip": "clip_16.wav",
+      "ttfw_ms": 1146.6,
+      "first_commit_ms": 1622.2,
+      "final_ms": 954.2,
+      "transcript": "Dr. noted age -related presbyciosis and recommended continuing daily routine",
+      "finals": 1,
+      "late_updates": 0
     }
   ]
 }

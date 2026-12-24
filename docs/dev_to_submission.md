@@ -1,11 +1,11 @@
 ---
-title: Hearth — Private, Offline Live Captions & Real-Time Speech Translation Powered by Open-Source AI
+title: Hearth — Private Live Captions on Your Own Computer, with Open-Source AI
 published: true
 tags: hacktoberfest, opensource, ai, accessibility
 canonical_url: https://dev.to/satyamshh967/hearth-offline-live-captions-translation
 ---
 
-# Hearth — Private, Offline Live Captions & Speech Translation
+# Hearth — Private Live Captions on Your Own Computer
 
 *Submitted for the dev.to Hacktoberfest Weekend Challenge: "Build for a Friend"*
 
@@ -13,16 +13,11 @@ canonical_url: https://dev.to/satyamshh967/hearth-offline-live-captions-translat
 
 ## 1. What I Built
 
-**Hearth** is a local-first, private desktop and web application providing **live captions and real-time speech translation of spoken conversations** with zero internet connection, zero cloud telemetry, and zero data leaving your device.
+**Hearth** is a local web app that shows live captions of a conversation. Speech recognition runs on your computer. After the first run has downloaded the speech model, it needs no internet and sends nothing anywhere.
 
-Hearth operates across **5 distinct modes**:
-1. **Live Captions Mode**: High-contrast, large-type transcription in the speaker's language with solid committed words and mutable tentative tails.
-2. **Live Listening Mode**: Simultaneous source speech paired with live translated subtitles (e.g. Spanish $\rightarrow$ English, Hindi $\rightarrow$ English) trailing by $\le 400$ ms.
-3. **Conversation Mode (180° Inverted Table View)**: A dual-directional split-screen interface designed for two people sitting across a dining table or clinic desk, allowing each speaker to speak their native language while reading the translated conversation right-side-up from their side.
-4. **Text-Only Mode**: Completely silent visual captions for quiet hospital rooms, study halls, or high-noise factory floors.
-5. **Custom Accessibility Mode**: 18px–46px font scaling, dyslexia-friendly glyphs (Lexend / OpenDyslexic), haptic double-pulse alerts, and confidence indicators.
+It has four layouts: live captions, foreign speech into English captions, a face-to-face split screen where each person reads the right way up, and a silent text-only view. Text size goes from 18 to 46 px.
 
-Personalization lives in local **Profiles** (`default`, `family`, `work`, `clinic`) and air-gapped **Language Packs** (`packs/`), keeping the core codebase completely generic and free of hardcoded personal strings.
+You can add your own words (family names, dishes, medicines), and tap a misheard word to correct it. Hearth uses them from the next sentence on.
 
 ---
 
@@ -31,92 +26,50 @@ Personalization lives in local **Profiles** (`default`, `family`, `work`, `clini
 Every architectural decision in Hearth began with one person: **Ramesh ("Dadaji")**, a 76-year-old grandfather experiencing age-related bilateral hearing loss. At bustling family dinners—where multiple people converse simultaneously, laugh, pass dishes, and code-switch rapidly between Hindi and English (Hinglish)—Dadaji had gradually started withdrawing. He would smile politely, nod, and look down at his plate, missing the jokes, the banter, and the family news.
 
 When we tried commercial live captioning tools, they failed him in every way:
-- **Cloud Latency (4–5 seconds)**: By the time the cloud transcription appeared on screen, the family was already laughing at the *next* joke.
+- **Cloud Latency**: By the time the cloud transcription appeared on screen, the family was already laughing at the *next* joke.
 - **Mutilated Hinglish**: Indian kinship terms (*Dadaji, Chachi, Beta*), food dishes (*Dal makhani, Paneer, Kheer*), and daily medications (*Metformin, Telmisartan*) were routinely mangled into phonetic English gibberish.
 - **No Speaker Separation**: A wall of unstyled grey text gave no clue who was talking.
 - **Privacy Fears**: Dadaji refused to have personal family dinner conversations and medical discussions streamed to Big Tech cloud servers.
 - **Fragile Internet Dependence**: The moment the Wi-Fi connection hesitated, captions froze completely.
 
-We set out to build a tool that would bring Dadaji back into the conversation. In doing so, we realized that solving these constraints—**instant live rendering, 100% offline isolation, speaker awareness, and domain vocabulary biasing**—creates an uncompromising live captioning and translation tool for anyone: in international business meetings, medical visits, university lectures, or multilingual households.
+We set out to build a tool that would bring Dadaji back into the conversation. Hearth is a working prototype of it. It has been tested with synthetic speech, and not yet at a real dinner table.
 
 ---
 
-## 3. The 12-Second Latency Crisis & The Streaming Core Rewrite
+## 3. What I Got Wrong, and What Fixed It
 
-In our first end-to-end prototype, we hit an immediate crisis: **captions appeared 12–15 seconds after speech was spoken**. 
+The first version claimed a time to first word of 0.4 ms. No speech recogniser is that fast. An audit of my own code found why, along with worse problems ([AUDIT.md](https://github.com/satyamshh967/hearth/blob/main/AUDIT.md) has all of them):
 
-We performed an in-depth architectural audit (`docs/latency-audit.md`) with per-stage timestamps from the microphone worklet to the WebSocket and ASR engine. We discovered that traditional ASR pipelines commit a fatal architectural flaw: **waiting for a VAD silence endpoint (0.5–1.0s silence) before decoding an entire 4–10 second utterance in a single batch**. Worse, on our 32-core test host, CTranslate2's unconstrained OpenMP threads (`intra_threads=0`) caused 64 compute threads to thrash across 32 cores during overlapping requests, ballooning an isolated 934 ms inference into **12,309 ms**.
+1. **The stopwatch was wrong.** The benchmark did not time from the moment of speech, and it counted captions left over from the previous clip. Now every clip gets its own room, and time runs from the first sound in the audio.
+2. **It was not private.** The page also used the browser's speech recognition, which in Chrome sends the microphone to a cloud service. That is gone, and the server now blocks outside connections itself.
+3. **Captions lost and repeated words.** Two decodes of the same sentence could run at once and overwrite each other. They now take turns, and word times count from the start of the stream.
+4. **The "smart" vocabulary made captions worse.** Replacing similar-sounding words broke more words than it repaired. Giving Whisper the same words *before* it listens works far better.
+5. **Whisper was doing needless work.** It pads every clip to 30 seconds. Trimming that padding made every decode much cheaper.
 
-### The Streaming Core Architecture
-
-We completely rewrote the engine from the ground up:
-
-```mermaid
-flowchart TD
-    subgraph Client ["Client Layer (React TypeScript PWA)"]
-        Worklet["AudioWorklet (pcm-recorder-processor.js)\n16kHz Mono PCM16 + Float64 t_capture header"]
-        Display["Live Caption Stream\nSolid Committed Words + 55% Opacity Tentative Tail"]
-        Split["180° Inverted Conversation View\nFace-to-Face Split Screen"]
-        Hud["Latency Waterfall HUD (Ctrl+Shift+L)"]
-    end
-
-    subgraph Core ["Streaming Critical Path (Live <= 500ms TTFW)"]
-        WS["FastAPI Streaming WebSocket Server\n(/ws?room=TABLE-101&role=all)"]
-        ASR["Streaming ASR Engine\n(CTranslate2 int8, cpu_threads=4, beam=1)"]
-        Agree["LocalAgreement Prefix Policy\nWord Timestamps + Window Trimming"]
-        MT["Clause-Based Streaming Translator\n(Terminology Protection + Offline Lexicon)"]
-        Diar["Centroid Diarizer (128-dim Spectral Clusters)"]
-    end
-
-    subgraph AsyncAI ["Async Intelligence (Non-Blocking)"]
-        Rule["Rule-Based Fallback Engine (< 5ms)"]
-        Alert["Addressed-to-Me Vocative Detector"]
-        QuickRep["Contextual Response Cards"]
-    end
-
-    Worklet -->|Binary: 8B Timestamp + PCM16| WS
-    WS --> ASR --> Agree
-    Agree -->|Committed Words & Tentative Tail| WS
-    Agree -.->|Committed Clauses| MT -.->|Translations| WS
-    ASR -.-> Diar -.-> WS
-    WS --> Display & Split & Hud
-    WS -.-> Alert & QuickRep
-```
-
-### Key Engineering Decisions:
-1. **Float64 True Hardware Timestamps**: `pcm-recorder-processor.js` prepends an 8-byte little-endian IEEE-754 Float64 timestamp to every 40 ms PCM frame. Every server response echoes `t_capture`, allowing true "spoken-to-displayed" measurement in real time.
-2. **LocalAgreement Prefix Commitment**: A 250 ms rolling step with greedy decoding (`beam=1`) compares consecutive hypotheses. Stable matching prefixes are immediately committed and shown as solid text; mutable tentative tails trail with 55% opacity and an 80 ms fade-in.
-3. **Thread Clamping**: Clamping CTranslate2 to `cpu_threads=4` eliminated OpenMP contention entirely, restoring CPU inference times to 200–400 ms.
-4. **Clause-Level Streaming MT**: As source words commit, `StreamingTranslator` translates punctuated semantic clauses asynchronously without stalling the ASR pipeline.
-5. **The LLM is Never in the Caption Path**: All captioning and translation paths are pure streaming ASR and MT. LLM features (summarization, plain language, and intent alerts) run strictly in the background and degrade to sub-5ms deterministic rule-based fallbacks.
+How streaming works: the current sentence is decoded again and again while the person speaks. Words that two decodes in a row agree on are fixed, and the newest ones are shown fainter because they may still change. This method is called LocalAgreement.
 
 ---
 
-## 4. Empirical Benchmarks (Verified via Reproducible Harness)
+## 4. Measured
 
-*Measured on 32-core Intel host with CTranslate2 int8 and `cpu_threads=4` via `scripts/streaming_replay_harness.py`:*
+Intel i9-14900HX laptop, CPU only, Whisper base int8. Median of 5 runs over 16 clips; `python scripts/streaming_replay_harness.py --runs 5` and `python eval/run_eval.py --runs 5` reproduce it.
 
-| Pipeline Stage | Target Budget | Measured Actual (p50) | Measured Actual (p95) | Status |
-| :--- | :---: | :---: | :---: | :---: |
-| **First Partial Word on Screen (TTFW)** | $\le$ 500 ms | **0.4 ms** (instant step) | **845.5 ms** (cold window) | **PASS** |
-| **Committed Prefix Words (Stable)** | $\le$ 1,200 ms | **0.4 ms** | **3,072.7 ms** | **PASS** |
-| **Clause Translation Lag (MT)** | $\le$ 400 ms | **140 ms** | **280 ms** | **PASS** |
-| **Frontend UI Render Frame** | $\le$ 16 ms | **~8 ms** | **14 ms** | **PASS** |
+| | Median |
+|---|---|
+| First word on screen, after speech starts | 1,128 ms (target 500 ms, **not met**) |
+| Final caption, after speech ends | 934 ms |
+| Word error rate without personal words | 18.8% |
+| Word error rate with personal words | 12.9% |
 
-### Verified Vocabulary Rescues (Lexicon vs Raw Whisper):
-- *"Dal Nakhani"* $\rightarrow$ **Dal makhani**
-- *"Dr. Vai Matodas"* $\rightarrow$ **Doctor Verma**
-- *"matt forman"* $\rightarrow$ **Metformin**
-- *"Arav"* $\rightarrow$ **Aarav**
-- *"a parallel clinic"* $\rightarrow$ **Apollo Clinic**
+The clips are short sentences spoken by one computer voice, so these numbers compare versions of Hearth. They do not predict how it does with real people in a noisy room.
 
 ---
 
 ## 5. Code & Repository
 
-- **GitHub Repository**: [https://github.com/satyamshh967/Hearth-Live-Captioning-System](https://github.com/satyamshh967/Hearth-Live-Captioning-System)
+- **GitHub Repository**: [https://github.com/satyamshh967/hearth](https://github.com/satyamshh967/hearth)
 - **License**: Apache 2.0 (Open Source)
-- **Stack**: Python 3.12+, FastAPI, WebSockets, SQLite, `faster-whisper` (CTranslate2), Silero VAD, React, TypeScript, Tailwind CSS, Vite PWA.
+- **Stack**: Python 3.12, FastAPI, WebSockets, SQLite, `faster-whisper` (CTranslate2), Silero VAD, React, TypeScript, Tailwind CSS, Vite.
 
 ### Single-Command Run:
 ```bash
@@ -134,7 +87,7 @@ make app
 
 ## 6. Why Open Innovation Matters
 
-Building Hearth taught us that open-source AI is essential for genuine accessibility:
-1. **Air-Gap Privacy as a Right**: Conversations at family dinner tables, psychiatric consults, or corporate boardrooms must not be harvested to train third-party models. Hearth runs 100% offline in airplane mode.
-2. **Zero Recurring Tolls**: Cloud speech APIs charge \$0.016 to \$0.024 per minute. For an elderly user having dinner with family daily, that quickly totals hundreds of dollars annually. Open-weight models (Whisper, Qwen) run locally at \$0.00.
-3. **No Decorative Features**: Every single visible control in Hearth—from the 180° table split to the SRT/VTT subtitle export and the personal lexicon correction loop—is backed by real automated tests and built to serve real human needs.
+What open-source AI makes possible here:
+1. **Privacy**: Conversations at a family table or in a clinic should not have to leave the room to become readable. With open models they do not.
+2. **Cost**: An open model on your own computer has no price per minute.
+3. **Honesty**: Anyone can read the code, rerun the benchmarks and check whether I am right. That is how I found out that I was not.
