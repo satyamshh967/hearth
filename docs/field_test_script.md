@@ -3,7 +3,7 @@
 > **None of these sessions has taken place yet.** This is the most useful thing missing from the project: every accuracy
 > number so far comes from a computer voice.
 
-*Protocol for pairing with Ramesh ("Dadaji") across three real-world dinner sessions.*
+*Protocol for three real-world dinner sessions with the person who reads the captions, called "Dadaji" (grandpa) here.*
 *Note: To preserve absolute empirical authenticity, zero quotes or reactions are fabricated. Placeholders `[QUOTE]` and `[RESULT]` are reserved for real user observation logs.*
 
 ---
@@ -13,8 +13,8 @@
 - [ ] **Display Setup**: 10" Android tablet placed in landscape mode on a sturdy 45-degree angled stand at Dadaji's dining seat.
 - [ ] **Table-Mic Setup**: Family member's smartphone opened to Hearth via QR code (`role=mic`) and placed flat on a coaster at the center of the dining table.
 - [ ] **Network**: Both devices connected to the same local home Wi-Fi network.
-- [ ] **Font Configuration**: Caption size verified at **28px** (readable from 3.5 feet away).
-- [ ] **Lexicon Pre-check**: Switched to the Family profile and added the missing family names (Sunita, Priya, Rohan, Aarav), dishes (dal makhani, paneer, roti, kheer), and medicines (Metformin, Telmisartan). At most 40 words are used, newest first.
+- [ ] **Font Configuration**: Caption size set in Settings so that it can be read from the seat (3.5 feet away).
+- [ ] **Lexicon Pre-check**: Chose **Settings, Listen for: Family words** and added the family's own names, dishes (dal makhani, paneer, roti, kheer), and names of medicines. At most 40 words are used, newest first.
 
 ---
 
@@ -32,18 +32,18 @@
 ### Session 2: Direct Addressing & Question Detection
 - **Setting**: Active conversational dinner where family members alternately speak to each other and address Dadaji.
 - **Tasks**:
-  1. Sunita speaks to Rohan across the table: *"Dadaji went for a morning walk earlier."* Verify **NO** addressed-to-me alert fires.
-  2. Priya asks Dadaji directly: *"Dadaji, aap thodi aur dal makhani lenge?"* Verify amber pulse, gentle chime, and 3 quick replies appear.
-  3. Dadaji taps Option 1 (*"Haan beta, bas thodi si de do"*) to test the "Show Large" flashcard or speech output.
+  1. One person speaks to another across the table: *"Dadaji went for a morning walk earlier."* Verify **NO** addressed-to-me alert fires.
+  2. Someone asks Dadaji directly: *"Dadaji, aap thodi aur dal makhani lenge?"* Verify that a yellow notice, a gentle chime and 3 quick replies appear.
+  3. Dadaji taps Option 1 (*"Haan beta, bas thodi si de do"*) to test the large reply card or speech output.
 - **Observed Result**: `[RESULT]`
 - **Dadaji Direct Feedback**: `[QUOTE]`
 
 ### Session 3: "What Did I Miss?" Catch-up & Tap-to-Correct Loop
 - **Setting**: Fast-paced conversation where Dadaji pauses to eat and looks away from the screen for ~90 seconds.
 - **Tasks**:
-  1. Dadaji presses the prominent purple **"What did I miss?"** button upon re-engaging.
+  1. Dadaji presses the **Recap** button at the bottom of the screen upon re-engaging.
   2. Review the 2-sentence conversational summary: did it capture who was talking and the topic?
-  3. If a medical term or family nickname is misheard, have Dadaji or Rohan tap the word to trigger the popover and save the correction.
+  3. If a medical term or family nickname is misheard, have Dadaji or someone else tap the word to trigger the popover and save the correction.
 - **Observed Result**: `[RESULT]`
 - **Dadaji Direct Feedback**: `[QUOTE]`
 
@@ -57,12 +57,12 @@
 - **Adjustment Made**: `[RESULT]`
 
 ### Question 2: Addressed-to-Me Notification
-*"When Priya or Sunita spoke to you while you were looking at your plate, did the screen glow and chime help you realize they were talking to you?"*
+*"When someone spoke to you while you were looking at your plate, did the yellow notice and the chime help you realize they were talking to you?"*
 - **Dadaji Response**: `[QUOTE]`
 - **Adjustment Made**: `[RESULT]`
 
 ### Question 3: Speaker Distinction
-*"Could you easily tell who was speaking based on the colored name bubbles (Priya in green, Rohan in blue)?"*
+*"Could you easily tell who was speaking based on the names above the captions (each person in their own colour)?"*
 - **Dadaji Response**: `[QUOTE]`
 - **Adjustment Made**: `[RESULT]`
 

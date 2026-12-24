@@ -54,7 +54,7 @@ uvicorn services.core.api.main:app \
 
 1. **Ensure both devices are connected to the same local home Wi-Fi network.**
 2. Open Hearth on the primary display (e.g. tablet or laptop) at `https://localhost:8443` or `https://<YOUR_LAN_IP>:8443`.
-3. Click the **Table-Mic** button in the header (or open Settings $\rightarrow$ Table-Mic Mode).
+3. Press **Start**, open **Menu**, then **Phone microphone**.
 4. Point your phone camera at the displayed QR code (it contains the pairing token, without which the server refuses the phone).
 5. **Accept the self-signed certificate warning** (tap *Advanced* $\rightarrow$ *Proceed to 192.168.x.x*).
 6. Grant microphone permission when prompted.

@@ -6,25 +6,25 @@ This log records architecture decisions, milestones, benchmark results, and fiel
 > **Correction, 2026-12-24.** Entries dated October 2026 are kept as they were written, but many of their numbers and
 > claims were wrong: the latency script measured incorrectly, translation and language packs were simulated, and the
 > offline test did not cover the browser. See the last entry, [AUDIT.md](AUDIT.md) and
-> [docs/benchmarks.md](docs/benchmarks.md).
+> [docs/benchmarks.md](docs/benchmarks.md). Names of people and personal details have since been taken out of all entries.
 
 ---
 
 ## 2026-10-04 — Project Kickoff & Persona Definition
 
 ### The Friend
-- **Name / Alias**: Ramesh ("Dadaji")
-- **Age & Situation**: 76 years old, progressive bilateral sensorineural age-related hearing loss. Struggles at lively family dinners where 4–6 people speak simultaneously, laugh, and code-switch rapidly between Hindi and English mid-sentence. Tends to quietly withdraw from dinner conversations because he cannot follow fast-moving banter.
-- **Language Profile**: Hinglish (Hindi + English colloquial code-switching, e.g., *"Dadaji, aapne Metformin li kya with warm water?"* or *"Priya is coming from Gurgaon for dinner, hum dal makhani banayein?"*).
+- **Who**: An older family member with hearing loss, called "Dadaji" (grandpa) below.
+- **Situation**: Struggles at lively family dinners where 4–6 people speak at once, laugh, and switch between Hindi and English mid-sentence.
+- **Language Profile**: Hinglish (Hindi + English colloquial code-switching, e.g., *"Dadaji, aap chai piyenge with less sugar?"*).
 - **Physical Environment**: Family dining table, 3 to 6 feet distance from speakers, background ambient noise (cutlery, ceiling fan, distant pressure cooker).
 - **Devices**:
   - Tablet: 10-inch Android tablet (display unit prop up on table stand).
   - Phone: Budget Android smartphone (table-mic mode placed in the center of the table).
   - Backup: Windows / Linux laptop.
 - **Key Vocabulary (40+ terms)**:
-  - *Names & Kinship*: Dadaji, Dadi, Ramesh, Sunita, Rohan, Priya, Aarav, Ananya, Chachi, Chacha, Bhabhi, Bhaiya, Maasi, Nana, Nani, Mausi, Tauji
+  - *Names & Kinship*: Dadaji, Dadi, Chachi, Chacha, Bhabhi, Bhaiya, Maasi, Nana, Nani, Mausi, Tauji, and the family's own names
   - *Dishes & Food*: Dal makhani, Paneer, Roti, Chai, Kheer, Subzi, Khana, Pulao, Paratha
-  - *Medicines & Health*: Metformin, Telmisartan, Atorvastatin, Ecosprin, BP, Blood Sugar, Clinic, Apollo, Doctor Verma, Prescription
+  - *Medicines & Health*: Names of common medicines, BP, Blood Sugar, Clinic, Prescription
   - *Conversational Hindi*: Haanji, Nahin, Shukriya, Achha, Theek hai, Jaldi, Thoda, Bahut, Shanti, Kripya, Beta, Beti, Bachho
 - **Frustrations with Existing Captioning Tools**:
   - Cloud latency (4–5s delay ruins the punchline of family jokes).
@@ -63,9 +63,7 @@ This log records architecture decisions, milestones, benchmark results, and fiel
   - **p95 Latency**: **1,634.2 ms** (achieving the sub-2s target on CPU)
 - Demonstrated concrete vocabulary recoveries:
   - *"Dal Nakhani"* -> **Dal makhani**
-  - *"Dr. Vai Matodas"* -> **Doctor Verma**
   - *"metformant"* -> **Metformin**
-  - *"Arav"* -> **Aarav**
   - *"a parallel clinic"* -> **Apollo Clinic**
   - *"sweet key"* -> **sweet Kheer**
   - *"root use"* -> **Roti**
@@ -155,5 +153,9 @@ every finding with its evidence and the commit that fixed it.
 - **Vocabulary:** replacing similar-sounding words made accuracy worse. The user's words now go into Whisper's prompt.
 - **Speed:** a shorter encoder window and one encoding instead of two. The 500 ms target is still not met.
 - **Speech detection:** Silero VAD instead of a volume threshold, so noise is no longer captioned.
+- **Interface:** redesigned as a radio: a red front, a dark window where the words appear, one round Start knob, and a
+  speaker grille that swells with the voice, so you can see that it hears. A new home page replays a real run
+  (`python scripts/record_home_demo.py` records it) and lists what Hearth cannot do yet. Captions are set in Atkinson
+  Hyperlegible Next, made for readers with low vision.
 
 Numbers and the commands behind them: [docs/benchmarks.md](docs/benchmarks.md).

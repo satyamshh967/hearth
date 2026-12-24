@@ -52,7 +52,7 @@ That made accuracy worse, so the server no longer does it; it survives in `asr/p
 
 ## Translation
 
-- **Speech into English** (Listening mode, target English): Whisper's own translation. Its quality has not been
+- **Speech into English** (Translate mode, target English): Whisper's own translation. Its quality has not been
   measured.
 - **Everything else is a demo:** a phrasebook of about 50 phrases. A sentence that is not in it is shown untranslated.
 
@@ -64,7 +64,7 @@ the same time are not separated.
 
 ## Modes
 
-Live Captions, Live Listening, Face-to-Face Split and Text Only. They share one pipeline and differ in layout and
+Live Captions, Translate, Face to Face and Text Only. They share one pipeline and differ in layout and
 in whether a translation is requested.
 
 ## Where data goes
