@@ -6,7 +6,7 @@ help:
 	@echo "  make app          Single-command launcher (builds, starts backend, opens browser)"
 	@echo "  make dev          Start backend API and Vite web dev server"
 	@echo "  make test         Run backend and web tests"
-	@echo "  make eval         Run the WER and streaming latency benchmarks, 5 runs each (about 15 minutes)"
+	@echo "  make eval         Run the WER and streaming latency benchmarks, 5 runs each (about 15 minutes in total)"
 	@echo "  make build        Build frontend PWA bundle"
 	@echo "  make docker-build Build Docker container"
 	@echo "  make docker-up    Run via docker-compose"

@@ -21,6 +21,14 @@ def test_speech_bounds_ignore_leading_and_trailing_silence():
     assert end == pytest.approx(1.5, abs=0.03)
 
 
+def test_speech_bounds_do_not_count_steady_background_noise():
+    tone = 8000 * np.sin(2 * np.pi * 300 * np.arange(16000) / 16000)
+    x = np.concatenate([np.zeros(8000), tone, np.zeros(16000)]) + np.random.default_rng(0).normal(0, 900, 40000)
+    start, end = speech_bounds(x.astype(np.int16))
+    assert start == pytest.approx(0.5, abs=0.03)
+    assert end == pytest.approx(1.5, abs=0.03)
+
+
 def test_latency_is_measured_from_speech_onset_and_offset():
     m = measure_clip([_upd(11.0, tentative="hi"), _upd(11.4, "hi", "there"), _final(13.0, "hi there")],
                      onset_wall=10.5, offset_wall=12.5)

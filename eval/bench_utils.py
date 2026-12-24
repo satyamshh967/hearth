@@ -21,11 +21,12 @@ def load_clip_16k(wav_path: str) -> np.ndarray:
 
 
 def speech_bounds(samples: np.ndarray, frame_sec: float = 0.02, rel_db: float = -35.0):
-    """(start, end) in seconds of the audible part: frames within rel_db of the loudest frame."""
+    """(start, end) in seconds of the speech: frames within rel_db of the loudest frame, and well above
+    the background noise, taken to be the level of the quietest tenth."""
     n = int(SAMPLE_RATE * frame_sec)
     frames = samples[: len(samples) // n * n].reshape(-1, n).astype(np.float64)
     rms = np.sqrt((frames ** 2).mean(axis=1))
-    voiced = np.flatnonzero(rms > rms.max() * 10 ** (rel_db / 20))
+    voiced = np.flatnonzero(rms > max(rms.max() * 10 ** (rel_db / 20), 3 * np.percentile(rms, 10)))
     return voiced[0] * frame_sec, (voiced[-1] + 1) * frame_sec
 
 
