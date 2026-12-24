@@ -37,10 +37,13 @@ def server_pid(proc: subprocess.Popen, port: int) -> int:
 
 
 def memory_mb(pid: int) -> float:
+    """Memory the process has reserved. Not what is in RAM: Windows moves idle memory out, which would hide a leak."""
     if sys.platform == "win32":
-        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
-        return int("".join(ch for ch in out.strip().split('","')[-1] if ch.isdigit())) / 1024
-    return int(subprocess.run(["ps", "-o", "rss=", "-p", str(pid)], capture_output=True, text=True).stdout) / 1024
+        command = f"(Get-Process -Id {pid}).PrivateMemorySize64"
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", command], capture_output=True, text=True, check=True).stdout
+        return int(out) / 2**20
+    status = Path(f"/proc/{pid}/status").read_text()  # shortcut: Windows and Linux only, macOS has no /proc
+    return sum(int(line.split()[1]) for line in status.splitlines() if line.startswith(("RssAnon", "VmSwap"))) / 1024
 
 
 async def soak(port: int, pid: int, clips: list, minutes: float) -> dict:
