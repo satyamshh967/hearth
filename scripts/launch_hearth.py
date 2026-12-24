@@ -7,32 +7,18 @@ and opens the browser directly to the live interface.
 import os
 import sys
 import time
-import socket
 import argparse
 import subprocess
 import webbrowser
 from pathlib import Path
 
 
-def install_egress_guard():
-    """
-    Enforces air-gap network isolation at the Python runtime level.
-    Any attempt to open a socket connection to a non-loopback IP raises PermissionError.
-    """
-    orig_connect = socket.socket.connect
-
-    def guarded_connect(self, address):
-        host = address[0] if isinstance(address, tuple) else address
-        allowed_hosts = ("127.0.0.1", "localhost", "::1", "0.0.0.0")
-        if host not in allowed_hosts and not host.startswith("127."):
-            raise PermissionError(
-                f"[EGRESS GUARD TRIGGERED] Outbound network connection blocked to {address}. "
-                "Hearth is running in strict offline air-gap mode."
-            )
-        return orig_connect(self, address)
-
-    socket.socket.connect = guarded_connect
-    print("[HEARTH] Strict Egress Guard enabled: Zero non-loopback network calls allowed.")
+def server_env(profile: str, strict_offline: bool) -> dict:
+    """Environment of the server process, which enforces offline mode itself."""
+    env = dict(os.environ, HEARTH_PROFILE=profile)
+    if strict_offline:
+        env["HEARTH_OFFLINE"] = "1"
+    return env
 
 
 def check_and_build_frontend(workspace_root: Path):
@@ -63,16 +49,12 @@ def main():
     parser = argparse.ArgumentParser(description="Hearth - Private Offline Live Captions & Speech Translation")
     parser.add_argument("--host", default="127.0.0.1", help="Binding host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8000, help="Port to listen on (default: 8000)")
-    parser.add_argument("--offline", action="store_true", help="Enforce runtime egress isolation")
+    parser.add_argument("--offline", action="store_true", help="Block all outbound connections from the start (the speech model must already be downloaded)")
     parser.add_argument("--no-browser", action="store_true", help="Do not automatically launch web browser")
     parser.add_argument("--profile", default="balanced", choices=["tiny", "balanced", "quality"], help="Hardware profile")
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parent.parent
-    os.environ["HEARTH_PROFILE"] = args.profile
-
-    if args.offline:
-        install_egress_guard()
 
     print("=" * 68)
     print("  HEARTH — Private, Offline Live Captions & Speech Translation")
@@ -91,7 +73,7 @@ def main():
     ]
 
     print(f"[*] Starting local backend server on http://{args.host}:{args.port} ...")
-    proc = subprocess.Popen(server_cmd, cwd=str(root))
+    proc = subprocess.Popen(server_cmd, cwd=str(root), env=server_env(args.profile, args.offline))
 
     health_url = f"http://{args.host}:{args.port}/api/health"
     app_url = f"http://{args.host}:{args.port}"

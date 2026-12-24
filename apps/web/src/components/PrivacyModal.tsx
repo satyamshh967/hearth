@@ -28,6 +28,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
       const data = await verifyOfflineApi();
       setOfflineStatus(data);
     } catch (e) {
+      setOfflineStatus(null);
       console.error(e);
     }
   };
@@ -58,7 +59,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
             </div>
             <div>
               <h3 className="text-xl font-bold text-white">Privacy Guarantee</h3>
-              <p className="text-xs text-slate-400">Zero telemetry • 100% on-device local execution</p>
+              <p className="text-xs text-slate-400">Speech is recognised on this computer</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800">
@@ -71,7 +72,15 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
           <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-800/50 space-y-3">
             <div className="flex items-center space-x-2 text-emerald-400 font-bold text-sm">
               <Lock className="w-4 h-4" />
-              <span>Runtime Verification Status: PASS</span>
+              <span>
+                {!offlineStatus
+                  ? 'Could not check: the Hearth server did not answer'
+                  : offlineStatus.local_only
+                    ? 'Network guard is on'
+                    : offlineStatus.guard_active
+                      ? `Network guard is on, except for ${offlineStatus.allowed_remote_hosts.join(', ')}`
+                      : 'Network guard is OFF'}
+              </span>
             </div>
 
             <div className="text-xs space-y-1.5 text-slate-300">
@@ -81,11 +90,11 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                <span>External cloud network calls: <strong>{offlineStatus?.network_call_count ?? 0} (Verified)</strong></span>
+                <span>Outbound connections blocked since start: <strong>{offlineStatus?.blocked_attempts ?? 'unknown'}</strong></span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                <span>ASR engine: Local CTranslate2 faster-whisper on {offlineStatus?.asr_device ?? 'device'}</span>
+                <span>Speech recognition: {offlineStatus?.asr_provider === 'mock' ? 'TEST MODE, captions are not real' : `faster-whisper on this computer (${offlineStatus?.asr_device ?? 'unknown'})`}</span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
@@ -97,7 +106,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
           <div className="p-4 rounded-2xl bg-slate-850 border border-slate-800 text-xs text-slate-300 space-y-2">
             <div className="font-bold text-slate-200">Local Data Retention</div>
             <p>
-              Transcripts and learned word corrections are kept strictly in your local SQLite database and automatically purged after 7 days.
+              Transcripts are kept in a database on this computer and erased after {offlineStatus?.retention_days ?? 7} days. Words you add and corrections stay until you delete everything.
             </p>
           </div>
 
@@ -109,7 +118,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
                 className="w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-2xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/60 text-rose-300 text-sm font-bold transition"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>Delete Everything (Clear All Transcripts)</span>
+                <span>Delete Everything (Transcripts, Names, Learned Words)</span>
               </button>
             ) : (
               <div className="p-4 rounded-2xl bg-rose-950/60 border border-rose-700 space-y-3">

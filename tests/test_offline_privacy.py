@@ -1,3 +1,4 @@
+import asyncio
 import socket
 import pytest
 import numpy as np
@@ -41,8 +42,8 @@ def test_offline_privacy_proof_network_blocked(monkeypatch):
     assert resp_privacy.status_code == 200
     p_data = resp_privacy.json()
     assert p_data["local_only"] is True
-    assert p_data["network_call_count"] == 0
-    assert p_data["cloud_telemetry_disabled"] is True
+    assert p_data["guard_active"] is True
+    assert p_data["allowed_remote_hosts"] == []
 
     # 2. Test End-to-End Assistive Pipeline completely offline
     lex_store = LexiconStore()
@@ -67,8 +68,8 @@ def test_offline_privacy_proof_network_blocked(monkeypatch):
     assert spk_seg.speaker_id == "Speaker 1"
 
     # Run Intelligence Checks
-    alert = pytest.helpers.async_run(llm.check_addressed_to_me(corrected_res.text, ["Dadaji", "Ramesh"])) \
-        if hasattr(pytest, "helpers") else None
+    alert = asyncio.run(llm.check_addressed_to_me(corrected_res.text, ["Dadaji", "Ramesh"]))
+    assert alert.addressed_to_user is True
 
     # Test Session Cleanup and "Delete Everything"
     sess_store = SessionStore()

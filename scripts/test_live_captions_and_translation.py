@@ -57,7 +57,7 @@ async def test_rest_endpoints():
         res = await client.get("/api/privacy/verify-offline")
         assert res.status_code == 200
         pdata = res.json()
-        print(f"  [PASS] /api/privacy/verify-offline -> local_only={pdata['local_only']}, telemetry={not pdata['cloud_telemetry_disabled']}")
+        print(f"  [PASS] /api/privacy/verify-offline -> local_only={pdata['local_only']}, blocked={pdata['blocked_attempts']}")
 
         # 3. Plain language translation (Doctor visit mode)
         medical_jargon = "Patient demonstrates chronic essential hypertension with bilateral pedal edema and mild dyspnea, advised to monitor BP daily and take furosemide 20mg."

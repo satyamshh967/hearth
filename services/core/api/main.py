@@ -8,7 +8,9 @@ from fastapi import FastAPI, WebSocket, Query, HTTPException, Response, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from urllib.parse import urlsplit
 
+from .. import offline
 from ..config import load_config, HearthConfig
 from ..store.lexicon import LexiconStore
 from ..store.sessions import SessionStore
@@ -100,6 +102,8 @@ def build_asr_provider(cfg: HearthConfig, use_mock: bool):
 
 
 use_mock_asr = os.environ.get("HEARTH_MOCK_ASR", "false").lower() in ("true", "1", "yes") or config.asr.provider == "mock"
+if offline.STRICT:
+    offline.install()
 asr_provider = build_asr_provider(config, use_mock_asr)
 
 # Initialize Diarizer
@@ -108,8 +112,13 @@ diarizer = LightweightCentroidDiarizer(config.diarization)
 # Initialize LLM Provider
 if config.llm.provider == "openai_local":
     llm_provider = OpenAILocalLLMProvider(config.llm)
+    llm_hosts = {urlsplit(config.llm.endpoint).hostname}  # may be another machine, if the user configured that
 else:
     llm_provider = RuleBasedLLMFallback()
+    llm_hosts = set()
+
+# The model is loaded, so nothing below needs the network again.
+offline.install(allowed_hosts=llm_hosts)
 
 # Initialize WebSocket Server
 ws_server = HearthWSServer(
@@ -172,7 +181,7 @@ def health():
         "asr_model": config.asr.model_size,
         "asr_provider": "mock" if isinstance(asr_provider, MockASRProvider) else "faster_whisper",
         "friend": config.target_friend,
-        "offline_verified": True
+        "offline_verified": offline.status()["guard_active"]
     }
 
 
@@ -370,19 +379,16 @@ def delete_all_data():
 
 @app.get("/api/privacy/verify-offline")
 def verify_offline():
-    """
-    Privacy proof verification:
-    Confirms zero external outgoing network traffic, zero cloud telemetry,
-    and all providers bound strictly to localhost.
-    """
+    """What the in-process network guard has actually observed; see services/core/offline.py for its limits."""
+    guard = offline.status()
+    remote_hosts = [h for h in guard["allowed_remote_hosts"] if h not in ("localhost", "127.0.0.1", "::1")]
     return {
-        "local_only": True,
-        "cloud_telemetry_disabled": True,
-        "asr_provider": config.asr.provider,
+        **guard,
+        "allowed_remote_hosts": remote_hosts,
+        "local_only": guard["guard_active"] and not remote_hosts,
+        "asr_provider": "mock" if isinstance(asr_provider, MockASRProvider) else "faster_whisper",
         "asr_device": config.asr.device,
-        "diarization_local": True,
-        "network_call_count": 0,
-        "retention_days": config.privacy.transcript_retention_days
+        "retention_days": config.privacy.transcript_retention_days,
     }
 
 
