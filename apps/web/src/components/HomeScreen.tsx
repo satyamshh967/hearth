@@ -4,7 +4,6 @@ import {
   Headphones,
   Users2,
   FileText,
-  Sliders,
   Check,
   ArrowRightLeft,
   Play,
@@ -36,37 +35,30 @@ const MODES: {
   {
     id: 'captions',
     title: 'Live Captions',
-    description: 'Sub-500ms same-language captions with speaker chips and domain vocabulary.',
+    description: 'Same-language captions with speaker labels and your own vocabulary.',
     icon: Subtitles,
     tag: 'Same Language',
   },
   {
     id: 'listening',
     title: 'Live Listening',
-    description: 'Listen to foreign speakers; read real-time translated captions on screen.',
+    description: 'Foreign speech into English captions. Other target languages are a demo.',
     icon: Headphones,
     tag: 'One-Way Translate',
   },
   {
     id: 'conversation',
     title: 'Conversation Split',
-    description: '180° inverted split screen for face-to-face table conversations across 2 languages.',
+    description: '180° split screen for two people face to face. Translation is a demo.',
     icon: Users2,
     tag: 'Two-Way Table',
   },
   {
     id: 'text_only',
     title: 'Text Only',
-    description: 'Silent high-contrast visual display with pure translation and zero audio output.',
+    description: 'Silent, high-contrast captions with no audio output. Translation is a demo.',
     icon: FileText,
     tag: 'Silent Focus',
-  },
-  {
-    id: 'custom',
-    title: 'Custom Engine',
-    description: 'Adjust model profile, TTS voice, speed-vs-accuracy, and terminology protection.',
-    icon: Sliders,
-    tag: 'Settings',
   },
 ];
 
@@ -97,13 +89,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <div className="text-center mb-6">
         <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 text-xs font-semibold mb-3">
           <ShieldCheck className="w-4 h-4" />
-          <span>Local Engine · Zero Cloud Telemetry · Offline Ready</span>
+          <span>Speech is recognised on this computer</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
           Hearth Live
         </h1>
         <p className="text-slate-400 text-sm sm:text-base mt-1">
-          Private, live captioning and instant offline speech translation for conversations.
+          Private live captions for conversations, with experimental translation.
         </p>
       </div>
 
@@ -219,9 +211,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <span>{modelProfile.toUpperCase()} ASR (int8)</span>
         </span>
         <span>•</span>
-        <span>Sub-500ms Streaming</span>
+        <span>Captions appear while you speak</span>
         <span>•</span>
-        <span>Airplane Mode Ready</span>
+        <span>Works offline after the first download</span>
       </div>
     </div>
   );

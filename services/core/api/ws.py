@@ -89,6 +89,11 @@ class Utterance:
     id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     closed: bool = False
     speaker: Optional[SpeakerSegment] = None
+    speech_end_sample: int = 0  # last sample that was not silence
+
+    def time_at(self, sample: int) -> float:
+        """When a sample was captured, on the clock of the device with the microphone."""
+        return self.started_at + (sample - self.start_sample) / SAMPLE_RATE
 
 
 class AudioSessionState:
@@ -191,7 +196,6 @@ class HearthWSServer:
         # Send initial status
         await websocket.send_text(json.dumps({
             "type": "status",
-            "latency_ms": 0.0,
             "profile": self.config.profile,
             "model": self.config.asr.model_size,
             "mode": state.mode,
@@ -387,16 +391,17 @@ class HearthWSServer:
         if utterance is None:
             return None
         utterance.closed = True
-        return self._spawn(self._finalize_utterance(state, utterance, state.streaming_session.total_samples))
+        end = state.streaming_session.total_samples
+        utterance.speech_end_sample = end - state.silent_samples
+        return self._spawn(self._finalize_utterance(state, utterance, end))
 
-    async def _translate(self, state: AudioSessionState, text: str, task: str, is_final: bool) -> str:
+    async def _translate(self, state: AudioSessionState, text: str, task: str) -> str:
         if not text or state.mode not in ("listening", "conversation", "text_only"):
             return ""
         if task == "translate":
             return text  # Whisper already produced English
         source = "en" if state.source_lang == "auto" else state.source_lang
-        return await asyncio.to_thread(self.translator.translate_text, text, source, state.target_lang,
-                                       profile=state.profile, is_final=is_final)
+        return self.translator.translate_text(text, source, state.target_lang)
 
     async def _identify_speaker(self, state: AudioSessionState, utterance: Utterance, audio: np.ndarray):
         """Once per utterance: every call also moves the stored voice profile towards this audio."""
@@ -421,14 +426,15 @@ class HearthWSServer:
                     "utt_id": utterance.id,
                     "committed_source": hyp.committed_text,
                     "tentative_source": hyp.tentative_text,
-                    "committed_translated": await self._translate(state, hyp.committed_text, options["task"], False),
-                    "tentative_translated": await self._translate(state, hyp.tentative_text, options["task"], False),
+                    "committed_translated": await self._translate(state, hyp.committed_text, options["task"]),
+                    "tentative_translated": await self._translate(state, hyp.tentative_text, options["task"]),
                     "speaker_id": utterance.speaker.speaker_id,
                     "speaker": utterance.speaker.display_name,
                     "source_lang": state.source_lang,
                     "target_lang": state.target_lang,
                     "mode": state.mode,
                     "t_capture": round(utterance.started_at, 4),
+                    "t_audio": round(utterance.time_at(hyp.decoded_until), 4),
                     "latency_breakdown": hyp.latency_breakdown,
                 })
         except Exception:
@@ -459,7 +465,7 @@ class HearthWSServer:
                     "utt_id": utterance.id,
                     "speaker": state.diarizer.get_speakers().get(utterance.speaker.speaker_id, utterance.speaker.display_name),
                     "text": full_text,
-                    "translated_text": await self._translate(state, full_text, options["task"], True),
+                    "translated_text": await self._translate(state, full_text, options["task"]),
                     "lang": state.source_lang,
                 }
                 await self.manager.broadcast(state.room_id, {
@@ -470,7 +476,7 @@ class HearthWSServer:
                     "start": round(words[0].start, 2),
                     "end": round(words[-1].end, 2),
                     "words": [{"w": w.word, "conf": w.confidence} for w in words],
-                    "latency_ms": round((time.time() - utterance.started_at) * 1000, 1),
+                    "latency_ms": round((time.time() - utterance.time_at(utterance.speech_end_sample)) * 1000, 1),
                     "t_capture": round(utterance.started_at, 4),
                     "latency_breakdown": final_hyp.latency_breakdown,
                 })

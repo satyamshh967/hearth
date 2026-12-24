@@ -52,7 +52,7 @@ export const App: React.FC = () => {
   const [deviceRole, setDeviceRole] = useState<DeviceRole>(initialRole);
   const [modelProfile, setModelProfile] = useState('balanced');
   const [latencyMs, setLatencyMs] = useState(0);
-  const [totalSpokenToDisplayMs, setTotalSpokenToDisplayMs] = useState(0);
+  const [captionLagMs, setCaptionLagMs] = useState(0);
   const [activeProfileName, setActiveProfileName] = useState('Default (General)');
 
   // Mode and Language Selection
@@ -206,11 +206,8 @@ export const App: React.FC = () => {
         latency_breakdown: msg.latency_breakdown,
       });
 
-      // Compute true spoken -> displayed latency
-      if (msg.t_capture) {
-        const trueLatency = (renderTime - msg.t_capture) * 1000;
-        setTotalSpokenToDisplayMs(trueLatency);
-      }
+      // How old the newest audio behind this caption is.
+      if (msg.t_audio) setCaptionLagMs((renderTime - msg.t_audio) * 1000);
 
     } else if (msg.type === 'final') {
       // Utterance finalized at silence endpoint
@@ -238,11 +235,6 @@ export const App: React.FC = () => {
 
       setUtterances((prev) => keepRecent(prev, newUtt));
       if (msg.latency_ms) setLatencyMs(msg.latency_ms);
-
-      if (msg.t_capture) {
-        const trueLatency = (renderTime - msg.t_capture) * 1000;
-        setTotalSpokenToDisplayMs(trueLatency);
-      }
 
       // Auto speech output if in Listening mode and user desires voice
       if (activeMode === 'listening' && msg.translated_text) {
@@ -407,6 +399,8 @@ export const App: React.FC = () => {
     }
   };
 
+  const whisperTranslates = activeMode === 'listening' && targetLang === 'en';
+
   // Decide if showing onboarding Home screen
   const showHomeScreen = !hasStartedSession && utterances.length === 0 && !isListening;
 
@@ -434,6 +428,13 @@ export const App: React.FC = () => {
       {connection === 'reconnecting' && (
         <div role="alert" className="px-4 py-2 bg-rose-900 text-white text-base font-bold text-center">
           Connection lost. Reconnecting… Anything said now is not being captioned.
+        </div>
+      )}
+
+      {activeMode !== 'captions' && activeMode !== 'custom' && !whisperTranslates && (
+        <div role="note" className="px-4 py-2 bg-indigo-950 text-indigo-100 text-sm text-center">
+          Demo translation: only a few built-in English phrases are translated. Everything else stays in the original
+          language. Live Listening into English is translated by the speech model.
         </div>
       )}
 
@@ -513,7 +514,7 @@ export const App: React.FC = () => {
         activeMode={activeMode}
         sourceLang={sourceLang}
         targetLang={targetLang}
-        totalSpokenToDisplayMs={totalSpokenToDisplayMs}
+        captionLagMs={captionLagMs}
       />
 
       {/* Modals */}

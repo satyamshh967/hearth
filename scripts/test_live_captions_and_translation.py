@@ -230,7 +230,7 @@ async def main():
     await test_rest_endpoints()
     await test_live_captioning_and_translation()
     print("\n" + "="*60)
-    print("ALL LIVE CAPTIONING & TRANSLATOR TESTS PASSED WITH 100% SUCCESS!")
+    print("Acceptance run finished: every assertion in this script held.")
     print("="*60)
 
 

@@ -43,6 +43,7 @@ class StreamingHypothesis:
     committed_text: str
     tentative_text: str
     all_words: List[StreamingWord]
+    decoded_until: int  # stream position of the newest audio behind this result, in samples
     latency_breakdown: Dict[str, float] = field(default_factory=dict)
 
 
@@ -189,11 +190,12 @@ class StreamingSession:
             w.is_committed = True
         self.committed_words.extend(words)
 
-    def _hypothesis(self, pending: List[StreamingWord], asr_ms: float) -> StreamingHypothesis:
+    def _hypothesis(self, pending: List[StreamingWord], asr_ms: float, decoded_until: int) -> StreamingHypothesis:
         return StreamingHypothesis(
             committed_text=" ".join(w.word for w in self.committed_words),
             tentative_text=" ".join(w.word for w in pending),
             all_words=self.committed_words + pending,
+            decoded_until=decoded_until,
             latency_breakdown={"asr_inference_ms": round(asr_ms, 1)},
         )
 
@@ -228,7 +230,7 @@ class StreamingSession:
             self._drop_before(keep_from)
 
         self.last_hypothesis_words = words
-        return self._hypothesis(words, asr_ms)
+        return self._hypothesis(words, asr_ms, start + len(audio))
 
     def finalize(self, end: Optional[int] = None, task: str = "transcribe",
                  language: Optional[str] = None) -> StreamingHypothesis:
@@ -244,7 +246,7 @@ class StreamingSession:
                 logger.exception("Final decode failed; keeping the words already recognised")
                 words = self.last_hypothesis_words
             self._commit(words)
-        final = self._hypothesis([], (time.time() - t0) * 1000)
+        final = self._hypothesis([], (time.time() - t0) * 1000, end)
         self._drop_before(end)
         self.committed_words, self.last_hypothesis_words, self.detected_language = [], [], None
         return final

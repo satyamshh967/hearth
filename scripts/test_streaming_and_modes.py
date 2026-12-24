@@ -43,7 +43,7 @@ def load_clip_16k(wav_path: str) -> bytes:
 
 async def test_rest_and_pack_apis():
     print("\n" + "=" * 70)
-    print("STEP 1: Testing REST APIs (Health, Profiles, Packs, Calibration)")
+    print("STEP 1: Testing REST APIs (Health, Profiles)")
     print("=" * 70)
 
     async with httpx.AsyncClient(base_url=BASE_URL, timeout=10.0) as client:
@@ -63,18 +63,6 @@ async def test_rest_and_pack_apis():
         res = await client.post("/api/profiles/active", json={"profile_id": "family"})
         assert res.status_code == 200
         print(f"  [PASS] /api/profiles/active -> switched to 'family' profile")
-
-        # 3. Language Packs API
-        res = await client.get("/api/packs")
-        assert res.status_code == 200
-        packs_data = res.json()
-        print(f"  [PASS] /api/packs -> {len(packs_data['packs'])} packs cataloged, installed langs: {packs_data['installed_languages']}")
-
-        # 4. Hardware Calibration API
-        res = await client.get("/api/calibrate")
-        assert res.status_code == 200
-        calib = res.json()
-        print(f"  [PASS] /api/calibrate -> measured_rtf={calib['measured_rtf']}, recommended={calib['recommended_profile']}, threads={calib['cpu_threads']}")
 
 
 async def test_streaming_captions_mode():
@@ -267,7 +255,7 @@ async def main():
     await test_streaming_listening_and_translation_mode()
     await test_conversation_mode_and_word_correction()
     print("\n" + "=" * 70)
-    print("ALL ACCEPTANCE TESTS PASSED WITH 100% SUCCESS!")
+    print("Acceptance run finished: every assertion in this script held.")
     print("=" * 70)
 
 

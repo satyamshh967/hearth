@@ -73,17 +73,5 @@ export interface ProfileItem {
   is_active: boolean;
 }
 
-export interface LanguagePack {
-  id: string;
-  name: string;
-  version: string;
-  description: string;
-  languages: string[];
-  size_mb: number;
-  license: string;
-  tts_voice: string;
-  is_installed: boolean;
-}
-
 export type ThemeMode = 'midnight-blue' | 'high-contrast-light' | 'oled-dark' | 'warm-amber';
 export type DeviceRole = 'all' | 'display' | 'mic';

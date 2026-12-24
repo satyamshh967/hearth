@@ -61,13 +61,13 @@ export const Header: React.FC<HeaderProps> = ({
             <h1 className="text-xl font-bold tracking-tight text-white">Hearth</h1>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-400 font-semibold flex items-center space-x-1">
               <ShieldCheck className="w-3 h-3" />
-              <span>{modelProfile.toUpperCase()} · Offline ready</span>
+              <span>{modelProfile.toUpperCase()} · Runs on this computer</span>
             </span>
           </div>
           <div className="flex items-center space-x-2 text-xs text-slate-400">
             <span>Live Streaming Core</span>
             <span>•</span>
-            <span>{latencyMs > 0 ? `${latencyMs.toFixed(0)}ms` : 'sub-500ms target'}</span>
+            <span>{latencyMs > 0 ? `Last caption final ${(latencyMs / 1000).toFixed(1)} s after speech` : 'Waiting for speech'}</span>
           </div>
         </div>
       </div>
@@ -169,7 +169,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           onClick={onOpenPrivacy}
           className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900/60 transition text-xs font-semibold"
-          title="Local Only - Verified Zero Telemetry"
+          title="Privacy and stored data"
         >
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
           <span className="hidden xl:inline">Local Only</span>

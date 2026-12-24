@@ -7,10 +7,9 @@ import pytest
 from services.core.packs.manager import LanguagePackManager
 
 
-def _manifest(lpm, **over):
-    m = lpm.installed_packs["pack-en"].model_dump()
-    m.update(over)
-    return m
+def _manifest(**over):
+    return {"id": "pack-xx", "name": "X", "version": "1", "description": "", "languages": ["xx"], "size_mb": 1.0,
+            "checksum_sha256": "0" * 64, "license": "MIT", "license_url": "", "asr_model": "", "tts_voice": "", **over}
 
 
 def _content_sha256(folder):
@@ -27,7 +26,7 @@ def test_manifest_id_cannot_escape_packs_dir(tmp_path):
     lpm = LanguagePackManager(packs_dir=str(tmp_path / "app" / "packs"))
     evil = tmp_path / "evil"
     evil.mkdir()
-    (evil / "manifest.json").write_text(json.dumps(_manifest(lpm, id="../../victim")))
+    (evil / "manifest.json").write_text(json.dumps(_manifest(id="../../victim")))
     with pytest.raises(ValueError):
         lpm.import_pack_from_folder(str(evil))
     assert (victim / "keep.txt").read_text() == "important"
@@ -38,7 +37,7 @@ def test_checksum_mismatch_is_rejected(tmp_path):
     src = tmp_path / "src"
     src.mkdir()
     (src / "model.bin").write_bytes(b"real weights")
-    (src / "manifest.json").write_text(json.dumps(_manifest(lpm, id="pack-xx", checksum_sha256="0" * 64)))
+    (src / "manifest.json").write_text(json.dumps(_manifest(id="pack-xx", checksum_sha256="0" * 64)))
     with pytest.raises(ValueError):
         lpm.import_pack_from_folder(str(src))
     assert not (tmp_path / "packs" / "pack-xx").exists()
@@ -49,6 +48,8 @@ def test_valid_pack_imports(tmp_path):
     src = tmp_path / "src"
     src.mkdir()
     (src / "model.bin").write_bytes(b"real weights")
-    (src / "manifest.json").write_text(json.dumps(_manifest(lpm, id="pack-xx", checksum_sha256=_content_sha256(src))))
+    (src / "manifest.json").write_text(json.dumps(_manifest(id="pack-xx", checksum_sha256=_content_sha256(src))))
     assert lpm.import_pack_from_folder(str(src)).id == "pack-xx"
     assert (tmp_path / "packs" / "pack-xx" / "model.bin").read_bytes() == b"real weights"
+    again = LanguagePackManager(packs_dir=str(tmp_path / "packs"))
+    assert [p["id"] for p in again.list_packs()] == ["pack-xx"] and again.get_installed_languages() == ["xx"]

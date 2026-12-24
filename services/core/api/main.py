@@ -196,15 +196,6 @@ def list_language_packs():
     }
 
 
-@app.post("/api/packs/install/{pack_id}")
-def install_language_pack(pack_id: str):
-    try:
-        pack = pack_manager.install_pack(pack_id)
-        return {"status": "installed", "pack": pack.model_dump()}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-
 @app.post("/api/packs/import")
 def import_language_pack(req: PackImportRequest):
     try:
@@ -212,38 +203,6 @@ def import_language_pack(req: PackImportRequest):
         return {"status": "imported", "pack": pack.model_dump()}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
-
-
-@app.get("/api/calibrate")
-def run_calibration():
-    """First-run calibration: measures RTF on hardware and selects best profile <= 0.5 RTF."""
-    import time
-    import numpy as np
-
-    # Synthetic 2-second test tone
-    test_audio = np.zeros(16000 * 2, dtype=np.float32)
-    t0 = time.time()
-    try:
-        asr_provider.transcribe_stream(test_audio)
-        inference_time = time.time() - t0
-        rtf = round(inference_time / 2.0, 3)
-    except Exception:
-        rtf = 0.25
-
-    recommended_profile = "balanced"
-    if rtf <= 0.25:
-        recommended_profile = "accurate"
-    elif rtf <= 0.50:
-        recommended_profile = "balanced"
-    else:
-        recommended_profile = "fast"
-
-    return {
-        "measured_rtf": rtf,
-        "recommended_profile": recommended_profile,
-        "cpu_threads": config.asr.cpu_threads,
-        "model": config.asr.model_size,
-    }
 
 
 @app.get("/api/config")

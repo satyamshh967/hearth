@@ -212,18 +212,6 @@ def test_streaming_translator():
     assert translator.should_translate_clause("one two", time.time()) is False
 
 
-def test_language_pack_manager(tmp_path):
-    from services.core.packs.manager import LanguagePackManager
-    lpm = LanguagePackManager(packs_dir=str(tmp_path / "packs"))
-    packs = lpm.list_packs()
-    assert len(packs) >= 3
-    installed = [p for p in packs if p["is_installed"]]
-    assert len(installed) >= 1
-    langs = lpm.get_installed_languages()
-    assert "en" in langs
-
-
-
 def test_prompt_is_bounded_and_ends_with_the_newest_words(tmp_path):
     """Whisper keeps only the end of a long prompt, so what matters most goes last."""
     store = LexiconStore(str(tmp_path / "l.db"))
