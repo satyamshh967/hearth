@@ -22,6 +22,7 @@ from fastapi import WebSocket, WebSocketDisconnect
 from ..config import HearthConfig
 from ..asr.provider import ASRProvider
 from ..asr.mock_provider import MockASRProvider
+from ..asr.voice_detector import VolumeDetector
 from ..asr.streaming_engine import StreamingASREngine, StreamingSession
 from ..translation.streaming_translator import StreamingTranslator
 from ..profiles.profile_manager import ProfileManager, Profile
@@ -34,7 +35,6 @@ from ..store.lexicon import LexiconStore
 logger = logging.getLogger(__name__)
 
 SAMPLE_RATE = 16000
-SPEECH_RMS = 140.0  # int16 scale
 END_OF_SPEECH_SEC = 0.50
 PRE_ROLL_SEC = 0.30  # audio kept from before speech was detected, so soft first sounds are not clipped
 # shortcut: a hard split can cut a word in half; look for the quietest moment if that shows up in practice
@@ -105,6 +105,7 @@ class AudioSessionState:
         profile_manager: ProfileManager,
         config: HearthConfig,
         diarizer: DiarizerProvider,
+        voice_detector: Callable[[np.ndarray], bool],
     ):
         self.room_id = room_id
         self.session_id = str(uuid.uuid4())[:8]
@@ -118,6 +119,7 @@ class AudioSessionState:
         # Streaming Session
         self.streaming_session: StreamingSession = streaming_engine.create_session()
         self.diarizer = diarizer
+        self.voice_detector = voice_detector
 
         # The utterance being spoken now, and how much silence has followed it (in audio time,
         # so network jitter or a slow server cannot fake or hide a pause).
@@ -144,10 +146,12 @@ class HearthWSServer:
         pack_manager: Optional[LanguagePackManager] = None,
         translator: Optional[StreamingTranslator] = None,
         streaming_engine: Optional[StreamingASREngine] = None,
+        make_voice_detector: Callable[[], Callable[[np.ndarray], bool]] = VolumeDetector,
     ):
         self.config = config
         self.asr_provider = asr_provider
         self.make_diarizer = make_diarizer  # one per room: "Speaker 1" of one table is not that of another
+        self.make_voice_detector = make_voice_detector
         self.llm_provider = llm_provider
         self.session_store = session_store
         self.lexicon_store = lexicon_store
@@ -186,6 +190,7 @@ class HearthWSServer:
                 profile_manager=self.profile_manager,
                 config=self.config,
                 diarizer=self.make_diarizer(),
+                voice_detector=self.make_voice_detector(),
             )
         return self.states[room_id]
 
@@ -354,7 +359,7 @@ class HearthWSServer:
         frame_start = session.total_samples
         session.add_audio_samples(pcm / 32768.0)
 
-        if np.sqrt(np.mean(pcm ** 2)) > SPEECH_RMS:
+        if state.voice_detector(pcm):
             state.silent_samples = 0
             if state.utterance is None:
                 state.utterance = Utterance(started_at=t_capture, start_sample=frame_start)

@@ -15,6 +15,7 @@ from ..config import load_config, HearthConfig
 from ..store.lexicon import LexiconStore
 from ..store.sessions import SessionStore
 from ..asr.faster_whisper_provider import FasterWhisperProvider
+from ..asr.voice_detector import SileroDetector, VolumeDetector
 from ..asr.mock_provider import MockASRProvider
 from ..diar.lightweight_centroid import LightweightCentroidDiarizer
 from ..llm.rule_fallback import RuleBasedLLMFallback
@@ -98,6 +99,10 @@ def build_asr_provider(cfg: HearthConfig, use_mock: bool):
     return FasterWhisperProvider(cfg.asr)
 
 
+def voice_detector_for(use_mock: bool):
+    return VolumeDetector if use_mock else SileroDetector
+
+
 use_mock_asr = os.environ.get("HEARTH_MOCK_ASR", "false").lower() in ("true", "1", "yes") or config.asr.provider == "mock"
 if offline.STRICT:
     offline.install()
@@ -125,6 +130,7 @@ ws_server = HearthWSServer(
     profile_manager=profile_manager,
     pack_manager=pack_manager,
     translator=translator,
+    make_voice_detector=voice_detector_for(use_mock_asr),
 )
 
 
