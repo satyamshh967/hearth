@@ -1,20 +1,7 @@
 id: default
 name: Default (General)
 description: Everyday conversational speech with standard vocabulary.
-vocabulary:
-- Hello
-- Thank you
-- Please
-- Welcome
-- Excuse me
-- 'Yes'
-- 'No'
-- Tomorrow
-- Today
-- Meeting
-- Family
-- Coffee
-- Water
+vocabulary: []
 protected_terms: []
 vocative_triggers:
 - hey

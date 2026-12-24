@@ -100,6 +100,10 @@ DEVELOPMENT_CLIPS = 8
 PERSONAL_WORDS = ["Dadaji", "Metformin", "Priya", "Dal makhani", "Rohan", "Roti", "Paneer", "Verma", "Sunita", "Aarav",
                   "Khichdi", "Apollo Clinic"]
 
+# What the default profile used to prompt with. Kept as an arm because it is the evidence for removing it.
+GENERIC_WORDS = ("Hello, Thank you, Please, Welcome, Excuse me, Yes, No, Tomorrow, Today, Meeting, Family, "
+                 "Coffee, Water")
+
 
 def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig, runs: int = 1):
     """Offline WER of arms that differ in exactly one thing each, scored on normalised text."""
@@ -112,10 +116,8 @@ def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig, runs: int = 1
     for w in PERSONAL_WORDS:
         personal_store.add_or_update(w)
     personal_post = LexiconPostProcessor(personal_store)
-    # Built by the same code as in the live app, before and after the user adds their words.
-    profile_words = DEFAULT_PROFILES["default"].vocabulary
-    default_prompt = LexiconStore(str(lex_dir / "default.db")).build_prompt(profile_words)
-    personal_prompt = personal_store.build_prompt(profile_words)
+    # Built by the same code as in the live app once the user has added their words.
+    personal_prompt = personal_store.build_prompt(DEFAULT_PROFILES["default"].vocabulary)
 
     clips = [(m, load_clip_16k(recordings_dir / m["file"]).astype(np.float32) / 32768.0) for m in metadata]
     everything = list(range(len(clips)))
@@ -125,7 +127,7 @@ def evaluate_asr_clips(recordings_dir: Path, config: HearthConfig, runs: int = 1
     per_run, latencies, texts = [], [], {}
     for run in range(runs):
         texts = {}
-        for prompt_name, prompt in (("no_prompt", ""), ("default_prompt", default_prompt), ("personal_prompt", personal_prompt)):
+        for prompt_name, prompt in (("no_prompt", ""), ("generic_words_prompt", GENERIC_WORDS), ("personal_prompt", personal_prompt)):
             out = []
             for m, audio in clips:
                 t0 = time.perf_counter()

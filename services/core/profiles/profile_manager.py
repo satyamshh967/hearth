@@ -52,10 +52,7 @@ DEFAULT_PROFILES = {
         id="default",
         name="Default (General)",
         description="Everyday conversational speech with standard vocabulary.",
-        vocabulary=[
-            "Hello", "Thank you", "Please", "Welcome", "Excuse me", "Yes", "No",
-            "Tomorrow", "Today", "Meeting", "Family", "Coffee", "Water"
-        ],
+        vocabulary=[],  # everyday words need no help, and a list of them made Whisper Capitalise At Random
         protected_terms=[],
         vocative_triggers=["hey", "listen", "excuse me"],
         preferred_source_lang="en",

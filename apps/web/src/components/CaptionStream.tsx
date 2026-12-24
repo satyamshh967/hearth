@@ -138,16 +138,17 @@ export const CaptionStream: React.FC<CaptionStreamProps> = ({
                   utt.words.map((w, wIdx) => {
                     const isLowConf = lowConfidenceUnderline && w.conf < 0.65;
                     return (
+                      <React.Fragment key={wIdx}>
                       <span
-                        key={wIdx}
                         onClick={() => onCorrectWord(w.w, utt.text)}
-                        className={`inline-block mr-1.5 cursor-pointer rounded px-0.5 hover:bg-amber-400/20 transition-all ${
+                        className={`inline-block cursor-pointer rounded px-0.5 hover:bg-amber-400/20 transition-all ${
                           isLowConf ? 'underline decoration-dotted decoration-amber-400/80' : ''
                         }`}
                         title={`Confidence: ${(w.conf * 100).toFixed(0)}%. Tap to correct.`}
                       >
                         {w.w}
-                      </span>
+                      </span>{' '}
+                      </React.Fragment>
                     );
                   })
                 ) : (

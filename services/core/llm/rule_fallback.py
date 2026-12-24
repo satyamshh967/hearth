@@ -27,11 +27,13 @@ MEDICAL_SIMPLIFICATIONS = {
 }
 
 
+def mentions(text: str, words: List[str]) -> bool:
+    """Whole words only, plurals included: "ac" is not in "across", nor "tea" in "team"."""
+    return re.search(rf"\b({'|'.join(map(re.escape, words))})s?\b", text, re.IGNORECASE) is not None
+
+
 class RuleBasedLLMFallback(LLMProvider):
-    """
-    Deterministic, high-speed, zero-dependency rule-based engine.
-    Guarantees sub-15ms response latency with 0 external network dependencies.
-    """
+    """Keyword and pattern rules. The default, and the fallback when no local language model answers."""
 
     async def check_addressed_to_me(self, text: str, user_names: List[str]) -> AddressedAlert:
         lower = text.lower()
@@ -112,26 +114,26 @@ class RuleBasedLLMFallback(LLMProvider):
         lower = text.lower()
         is_question = bool(
             "?" in text or
-            re.search(r"\b(kya|kyun|kab|kaise|kahan|kitna|did you|do you|are you|will you|have you|want|need|shall we|should I)\b", lower)
+            re.search(r"\b(kya|kyun|kab|kaise|kahan|kitna|did you|do you|are you|will you|have you|want|need|shall we|should i)\b", lower)
         )
 
         if not is_question:
             return QuestionReplies(is_question=False, replies=[])
 
         # Tailor 3 quick replies based on topic
-        if any(w in lower for w in ["chai", "tea", "coffee", "khana", "dinner", "roti", "dal", "paneer", "kheer", "sweet", "eat", "food"]):
+        if mentions(lower, ["chai", "tea", "coffee", "khana", "dinner", "roti", "dal", "paneer", "kheer", "sweet", "eat", "food"]):
             replies = [
                 QuickReply(label="Yes, a little", text="Haan beta, bas thodi si de do."),
                 QuickReply(label="No, full", text="Nahin beta, mera pet bhar gaya hai, shukriya."),
                 QuickReply(label="Later please", text="Thoda baad mein lena, abhi theek hai.")
             ]
-        elif any(w in lower for w in ["medicine", "tablet", "dawa", "metformin", "telmisartan", "bp", "sugar", "dose", "doctor"]):
+        elif mentions(lower, ["medicine", "tablet", "dawa", "metformin", "telmisartan", "bp", "sugar", "dose", "doctor"]):
             replies = [
                 QuickReply(label="Already taken", text="Haan beta, khane se pehle le li thi."),
                 QuickReply(label="Will take after food", text="Nahin, abhi khane ke baad turant loonga."),
                 QuickReply(label="Remind in 10 mins", text="Zara 10 minute mein yaad dila dena please.")
             ]
-        elif any(w in lower for w in ["cold", "hot", "ac", "fan", "blanket", "chadar", "hawa", "comfortable"]):
+        elif mentions(lower, ["cold", "hot", "ac", "fan", "blanket", "chadar", "hawa", "comfortable"]):
             replies = [
                 QuickReply(label="AC is too cold", text="Thoda AC kam kar do, thand lag rahi hai."),
                 QuickReply(label="Comfortable", text="Bilkul theek hai, koi dikkat nahin."),
@@ -161,12 +163,12 @@ class RuleBasedLLMFallback(LLMProvider):
         lower = combined.lower()
 
         # Identify prominent topics
-        topic = "General family dinner conversation"
-        if "doctor" in lower or "medicine" in lower or "sugar" in lower or "bp" in lower:
+        topic = "General conversation"
+        if mentions(lower, ["doctor", "medicine", "sugar", "bp"]):
             topic = "Health & medication updates"
-        elif "dinner" in lower or "dal" in lower or "paneer" in lower or "khana" in lower:
+        elif mentions(lower, ["dinner", "dal", "paneer", "khana"]):
             topic = "Dinner dishes and food preferences"
-        elif "trip" in lower or "office" in lower or "train" in lower or "gurgaon" in lower or "flight" in lower:
+        elif mentions(lower, ["trip", "office", "train", "gurgaon", "flight"]):
             topic = "Travel plans and work schedules"
 
         speaker_str = ", ".join(speakers[:3])
